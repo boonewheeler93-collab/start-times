@@ -2051,12 +2051,14 @@ body.watch-mode .dt-k { font-size: 9vw; } body.watch-mode .dt-n { font-size: 48v
 
   // this weekend's Resi cues (from MSG START), with the message starting right at +23:00
   // Resi cues for 11/21-22, measured from MSG START (1:22:19.23); no HANDS cue this week, Transition to CP is last
-  var WEEK_RESI = { id: "2026-11-28-resi0", newWeek: true, msgParts: [
+  // Resi cues for 2026/11/29 (Because of You), measured from MSG START
+  var WEEK_RESI = { id: "2026-11-28-resi1", newWeek: true, msgParts: [
     { name: "Message Start", at: "0:00" },
-    { name: "Keys Start", at: "" },
-    { name: "Prayer Start", at: "" },
-    { name: "HANDS", at: "" },
-    { name: "Keys End", at: "" }
+    { name: "Keys Start", at: "30:02" },
+    { name: "Prayer Start", at: "33:32" },
+    { name: "HANDS", at: "37:06" },
+    { name: "Message End", at: "38:12" },
+    { name: "Keys End", at: "40:41" }
   ] };
   if (state.weekResi !== WEEK_RESI.id) {
     state.msgParts = JSON.parse(JSON.stringify(WEEK_RESI.msgParts)); state.weekResi = WEEK_RESI.id;
@@ -2064,7 +2066,7 @@ body.watch-mode .dt-k { font-size: 9vw; } body.watch-mode .dt-n { font-size: 48v
     try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) {}
   }
   // the weekly data this version of the app carries; older data in sync never overwrites it
-  var DATA_VER = "2026-11-28b";
+  var DATA_VER = "2026-11-28c";
   // how long Keys lasts (Keys to Keys End), from the message cues, or null
   function keysLasts() {
     var k = null, e = null;
@@ -2075,7 +2077,7 @@ body.watch-mode .dt-k { font-size: 9vw; } body.watch-mode .dt-n { font-size: 48v
     });
     return k !== null && e !== null && e > k ? e - k : null;
   }
-  var APP_BUILD = "v158";
+  var APP_BUILD = "v159";
   function alignCueHeads() {
     Array.prototype.forEach.call(document.querySelectorAll(".cue-h"), function (h) {
       var card = h.closest(".b-right") || h.closest("section") || h.parentElement, rail = card && card.querySelector(".lcs-rail");
