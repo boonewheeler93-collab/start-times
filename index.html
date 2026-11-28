@@ -1949,22 +1949,24 @@ body.watch-mode .dt-k { font-size: 9vw; } body.watch-mode .dt-n { font-size: 48v
   // this weekend's message times from Resi, pushed with the app; each device picks them up once
   // this weekend's session (from the ProTools markers), applied once per device
   // ProTools session !NKC.11.21-22 (markers): lengths chosen so each part lands on its rounded marker
-  var WEEK = { id: "2026-11-21", len: "26:34", countdown: "4:58", mode: "song",
+  // !NKC.11.28-29: END at 28:02.451; songs measured marker to marker
+  var WEEK = { id: "2026-11-28", len: "28:02", countdown: "4:58", mode: "song",
     items: [
-      { t: "song", label: "The Joy", len: "4:51", lead: "Tara" },
-      { t: "song", label: "I Know A Name", len: "4:42", lead: "Boone" },
-      { t: "toss", label: "Pastoral Moment", len: "0:39" },
-      { t: "song", label: "More Than Able", len: "7:36", lead: "Boone / Ana" }
+      { t: "song", label: "Alleluia", len: "4:13" },
+      { t: "song", label: "So Much", len: "5:22" },
+      { t: "toss", label: "Pastoral Moment", len: "1:02" },
+      { t: "song", label: "The Love of Jesus", len: "7:10" }
     ],
     // Resi cues come later in the week
     msgParts: [
       { name: "Message Start", at: "0:00" },
-      { name: "Keys", at: "" },
+      { name: "Keys Start", at: "" },
       { name: "Prayer Start", at: "" },
-      { name: "Hands", at: "" }
+      { name: "HANDS", at: "" },
+      { name: "Keys End", at: "" }
     ] };
-  // Begins Now leads into the first song by 28.8 s this week
-  if (state.weekB2f !== "2026-11-21") { state.b2f = "0:29"; state.weekB2f = "2026-11-21"; }
+  // Begins Now leads into the first song by 27.2 s this week
+  if (state.weekB2f !== "2026-11-28") { state.b2f = "0:27"; state.weekB2f = "2026-11-28"; }
   var WEEK_STAGE = { id: "2026-10-31-stage", stageAt: "" };
   if (state.weekStage !== WEEK_STAGE.id) {
     state.stageAt = WEEK_STAGE.stageAt; state.target = "17:45"; state.weekStage = WEEK_STAGE.id;
@@ -1976,7 +1978,7 @@ body.watch-mode .dt-k { font-size: 9vw; } body.watch-mode .dt-n { font-size: 48v
     try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) {}
   }
   // leaders from the printout (added after the songs were loaded, so apply on its own)
-  var WEEK_LEAD = { id: "2026-11-21-leads", walkSong: { name: "Waiting On The World To Change", lead: "Boone" } };
+  var WEEK_LEAD = { id: "2026-11-28-leads", walkSong: { name: "Listen To The Music", lead: "Ana" } };
   if (state.weekLead !== WEEK_LEAD.id) {
     state.walkSong = WEEK_LEAD.walkSong;
     if (Array.isArray(state.items) && Array.isArray(WEEK.items)) state.items.forEach(function (it) {
@@ -2049,19 +2051,20 @@ body.watch-mode .dt-k { font-size: 9vw; } body.watch-mode .dt-n { font-size: 48v
 
   // this weekend's Resi cues (from MSG START), with the message starting right at +23:00
   // Resi cues for 11/21-22, measured from MSG START (1:22:19.23); no HANDS cue this week, Transition to CP is last
-  var WEEK_RESI = { id: "2026-11-21-resi6", msgParts: [
+  var WEEK_RESI = { id: "2026-11-28-resi0", newWeek: true, msgParts: [
     { name: "Message Start", at: "0:00" },
-    { name: "Keys Start", at: "26:58" },
-    { name: "Prayer Start", at: "31:05" },
-    { name: "Transition to CP", at: "32:46" },
-    { name: "Keys End", at: "42:09" }
+    { name: "Keys Start", at: "" },
+    { name: "Prayer Start", at: "" },
+    { name: "HANDS", at: "" },
+    { name: "Keys End", at: "" }
   ] };
   if (state.weekResi !== WEEK_RESI.id) {
-    state.msgParts = JSON.parse(JSON.stringify(WEEK_RESI.msgParts)); state.weekResi = WEEK_RESI.id;   // keeps any Message Start adjustment
+    state.msgParts = JSON.parse(JSON.stringify(WEEK_RESI.msgParts)); state.weekResi = WEEK_RESI.id;
+    if (WEEK_RESI.newWeek && String(state.weekResi).slice(0, 10) !== String(state.msgLateWeek || "")) { state.msgLateKey = null; state.msgLateWeek = WEEK_RESI.id.slice(0, 10); }
     try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) {}
   }
   // the weekly data this version of the app carries; older data in sync never overwrites it
-  var DATA_VER = "2026-11-22c";
+  var DATA_VER = "2026-11-28a";
   // how long Keys lasts (Keys to Keys End), from the message cues, or null
   function keysLasts() {
     var k = null, e = null;
@@ -2072,7 +2075,7 @@ body.watch-mode .dt-k { font-size: 9vw; } body.watch-mode .dt-n { font-size: 48v
     });
     return k !== null && e !== null && e > k ? e - k : null;
   }
-  var APP_BUILD = "v157";
+  var APP_BUILD = "v158";
   function alignCueHeads() {
     Array.prototype.forEach.call(document.querySelectorAll(".cue-h"), function (h) {
       var card = h.closest(".b-right") || h.closest("section") || h.parentElement, rail = card && card.querySelector(".lcs-rail");
@@ -3035,7 +3038,7 @@ body.watch-mode .dt-k { font-size: 9vw; } body.watch-mode .dt-n { font-size: 48v
   }
   var PC = null;
   try { PC = JSON.parse(localStorage.getItem("start-times-pco") || "null"); } catch (e) { PC = null; }
-  function normTitle(t) { return String(t || "").toLowerCase().replace(/\([^)]*\)|\[[^\]]*\]/g, "").replace(/[\u2018\u2019']/g, "").replace(/[^a-z0-9]+/g, " ").trim(); }
+  function normTitle(t) { return String(t || "").toLowerCase().replace(/\([^)]*\)|\[[^\]]*\]|\*[^*]*\*/g, "").replace(/[\u2018\u2019']/g, "").replace(/[^a-z0-9]+/g, " ").trim(); }
   function pcSongs() { return PC && PC.weekend ? PC.weekend.items.filter(function (i) { return i.type === "song"; }) : []; }
   function pcLeadSw(label) {
     var n = normTitle(label); if (!n || !PC || !PC.switch) return null;
@@ -3550,8 +3553,8 @@ body.watch-mode .dt-k { font-size: 9vw; } body.watch-mode .dt-n { font-size: 48v
   // Memory Locations from each session's markers (seconds into the session)
   var MARKERS = {
     weekend: [
-      { n: "Start", t: 0 }, { n: "Cover", t: 298.000 }, { n: "Begins Now", t: 497.091 }, { n: "The Joy", t: 525.891 },
-      { n: "I Know A Name", t: 816.800 }, { n: "Pastoral Moment", t: 1098.660 }, { n: "More Than Able", t: 1137.730 }, { n: "End", t: 1593.895 }
+      { n: "Start", t: 0 }, { n: "Cover", t: 298.000 }, { n: "Begins Now", t: 587.811 }, { n: "Alleluia", t: 615.011 },
+      { n: "So Much", t: 868.451 }, { n: "Pastoral Moment", t: 1190.737 }, { n: "The Love of Jesus", t: 1252.451 }, { n: "End", t: 1682.451 }
     ],
     "switch": [
       { n: "10-Minute Countdown", t: 0 }, { n: "Begins Now", t: 672.000 }, { n: "Thank God I\u2019m Free", t: 698.000 },
