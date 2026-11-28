@@ -1949,13 +1949,13 @@ body.watch-mode .dt-k { font-size: 9vw; } body.watch-mode .dt-n { font-size: 48v
   // this weekend's message times from Resi, pushed with the app; each device picks them up once
   // this weekend's session (from the ProTools markers), applied once per device
   // ProTools session !NKC.11.21-22 (markers): lengths chosen so each part lands on its rounded marker
-  // !NKC.11.28-29: END at 28:02.451; songs measured marker to marker
-  var WEEK = { id: "2026-11-28", len: "28:02", countdown: "4:58", mode: "song",
+  // !NKC.11.28-29: final downbeat at 27:43 (the END marker in the session sits at 28:02); songs measured marker to marker
+  var WEEK = { id: "2026-11-28b", len: "27:43", countdown: "4:58", mode: "song",
     items: [
       { t: "song", label: "Alleluia", len: "4:13" },
       { t: "song", label: "So Much", len: "5:22" },
       { t: "toss", label: "Pastoral Moment", len: "1:02" },
-      { t: "song", label: "The Love of Jesus", len: "7:10" }
+      { t: "song", label: "The Love of Jesus", len: "6:51" }
     ],
     // Resi cues come later in the week
     msgParts: [
@@ -2064,7 +2064,7 @@ body.watch-mode .dt-k { font-size: 9vw; } body.watch-mode .dt-n { font-size: 48v
     try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) {}
   }
   // the weekly data this version of the app carries; older data in sync never overwrites it
-  var DATA_VER = "2026-11-28a";
+  var DATA_VER = "2026-11-28b";
   // how long Keys lasts (Keys to Keys End), from the message cues, or null
   function keysLasts() {
     var k = null, e = null;
@@ -3554,7 +3554,7 @@ body.watch-mode .dt-k { font-size: 9vw; } body.watch-mode .dt-n { font-size: 48v
   var MARKERS = {
     weekend: [
       { n: "Start", t: 0 }, { n: "Cover", t: 298.000 }, { n: "Begins Now", t: 587.811 }, { n: "Alleluia", t: 615.011 },
-      { n: "So Much", t: 868.451 }, { n: "Pastoral Moment", t: 1190.737 }, { n: "The Love of Jesus", t: 1252.451 }, { n: "End", t: 1682.451 }
+      { n: "So Much", t: 868.451 }, { n: "Pastoral Moment", t: 1190.737 }, { n: "The Love of Jesus", t: 1252.451 }, { n: "End", t: 1663.000 }
     ],
     "switch": [
       { n: "10-Minute Countdown", t: 0 }, { n: "Begins Now", t: 672.000 }, { n: "Thank God I\u2019m Free", t: 698.000 },
