@@ -1,11 +1,41 @@
 {
-  "ran": "2026-11-19T22:11:24Z",
-  "plan": "91142211",
+  "ran": "2026-11-28T19:21:01Z",
+  "plan": "91142212",
   "changes": [
     {
-      "item": "Walk-in:  Waiting On The World To Change - John Mayer",
+      "item": "Walk-in:  Listen To The Music - The Doobie Brothers",
       "before": 240,
-      "after": 199,
+      "after": 290,
+      "status": "updated"
+    },
+    {
+      "item": "BEGINS NOW",
+      "before": 40,
+      "after": 27,
+      "status": "updated"
+    },
+    {
+      "item": "Alleluia",
+      "before": 258,
+      "after": 253,
+      "status": "updated"
+    },
+    {
+      "item": "So Much",
+      "before": 309,
+      "after": 322,
+      "status": "updated"
+    },
+    {
+      "item": "Pastoral Moment ",
+      "before": 0,
+      "after": 62,
+      "status": "updated"
+    },
+    {
+      "item": "The Love of Jesus *NEW SONG*",
+      "before": 336,
+      "after": 430,
       "status": "updated"
     }
   ]
