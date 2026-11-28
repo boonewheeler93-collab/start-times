@@ -1,5 +1,5 @@
 {
-  "note": "Lengths from the ProTools markers (!NKC.11.28-29)",
+  "note": "Lengths from the ProTools markers (!NKC.11.28-29, final downbeat 27:43)",
   "service_type": "890623",
   "plan_id": "91142212",
   "items": [
@@ -8,6 +8,6 @@
     { "match": "Alleluia", "length": 253 },
     { "match": "So Much", "length": 322 },
     { "match": "Pastoral Moment", "length": 62 },
-    { "match": "The Love of Jesus", "length": 430 }
+    { "match": "The Love of Jesus", "length": 411 }
   ]
 }
