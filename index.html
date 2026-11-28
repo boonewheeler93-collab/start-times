@@ -1546,6 +1546,9 @@ body.watch-mode .vx-then .vx-lead { display: none; }
 body.watch-mode.drop-take .drop-take-box, body.watch-mode.drop-now .drop-take-box { display: flex; position: fixed; inset: 0; z-index: 90; flex-direction: column; align-items: center; justify-content: center; background: #8f0f0b; color: #fff; text-align: center; }
 body.watch-mode.drop-now .drop-take-box { background: #ff3b30; }
 body.watch-mode .dt-k { font-size: 9vw; } body.watch-mode .dt-n { font-size: 48vw; } body.watch-mode .dt-s { font-size: 6vw; } body.watch-mode .dt-drop { font-size: 26vw; }
+
+.pt-find { grid-column: 1 / -1; font-size: 0.92rem; line-height: 1.4; padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.10); color: var(--ink, #eef1ff); }
+.pt-find[hidden] { display: none; }
 </style>
 </head>
 <body>
@@ -1838,6 +1841,7 @@ body.watch-mode .dt-k { font-size: 9vw; } body.watch-mode .dt-n { font-size: 48v
         <span class="b-pt-tc" id="bPtTc">--:--:--</span>
         <span class="pill-s" id="bPtPill">No timecode</span>
         <button type="button" class="ghost b-pt-sync" id="bPtSync" title="Make the app and ProTools read the same spot">Sync</button>
+        <button type="button" class="ghost b-pt-sync" id="bPtFind" title="Listen on every MIDI port for ProTools' timecode (sends nothing)">Find ProTools</button>
         <button type="button" class="ghost b-pt-link" id="bLinkTog" aria-pressed="true">Link on</button>
       </div>
       <p class="b-pt-note" id="bPtNote"></p>
@@ -1845,6 +1849,7 @@ body.watch-mode .dt-k { font-size: 9vw; } body.watch-mode .dt-n { font-size: 48v
         <button type="button" class="ghost hold-btn b-pt-play" id="bPtPlay">Hold to play from here</button>
         <div class="cued-bar" id="bCued" hidden><div class="cued-t"><small>Cued</small><span id="bCuedName"></span></div><button type="button" class="hold-btn cued-play" id="bCuedPlay">▶ Play from here</button><button type="button" class="nudge-btn" data-nudge="-10">−10 s</button><button type="button" class="nudge-btn" data-nudge="10">+10 s</button><button type="button" class="cued-x" id="bCuedX" aria-label="Close">✕</button></div>
         <button type="button" class="ghost hold-btn b-pt-stop" id="bPtStop">Hold to stop</button>
+        <div class="pt-find" id="bPtFindR" hidden></div>
         <div class="b-pt-nudge"><button type="button" class="nudge-btn" data-nudge="-10">−10 s</button><button type="button" class="nudge-btn" data-nudge="10">+10 s</button></div>
       </div>
       <p class="b-mem-h">Hold a moment on the cue sheet for 1 second to cue ProTools there.</p>
@@ -2077,7 +2082,7 @@ body.watch-mode .dt-k { font-size: 9vw; } body.watch-mode .dt-n { font-size: 48v
     });
     return k !== null && e !== null && e > k ? e - k : null;
   }
-  var APP_BUILD = "v159";
+  var APP_BUILD = "v160";
   function alignCueHeads() {
     Array.prototype.forEach.call(document.querySelectorAll(".cue-h"), function (h) {
       var card = h.closest(".b-right") || h.closest("section") || h.parentElement, rail = card && card.querySelector(".lcs-rail");
@@ -4269,6 +4274,11 @@ body.watch-mode .dt-k { font-size: 9vw; } body.watch-mode .dt-n { font-size: 48v
     if (linkOff()) return "Link is off";
     if (ptMoving()) return "ProTools is playing";
     if (inServiceWindow(nowMs())) return "Not during a service";
+    if (lastCalc && lastCalc.program !== "switch") {
+      var nowT = nowMs(), inMsg = false, endRel = Math.max(lastCalc.finalRel || 0, lastCalc.handsRel != null ? lastCalc.handsRel : 0, lastCalc.tail || 0);
+      occurrences(nowT - 4 * 3600000).forEach(function (o) { var a = svcT(o); if (nowT > a + lastCalc.finalRel * 1000 && nowT < a + (endRel + 180) * 1000) inMsg = true; });
+      if (inMsg) return "Not during the message";
+    }
     var n = nextAuto(nowMs()); if (n && n.pt - nowMs() < 120000 && n.pt - nowMs() > -60000) return "Too close to hit play";
     if (sessionEndPT() === null) return "No session loaded";
     return null;
@@ -4455,6 +4465,45 @@ body.watch-mode .dt-k { font-size: 9vw; } body.watch-mode .dt-n { font-size: 48v
     setPtOut(os.value); setPtIn(is.value);
   }
   function setPtOut(id) { link.out = id && link.midi ? link.midi.outputs.get(id) || null : null; state.ptOut = id; persist(); renderLink(); }
+  // FIND PROTOOLS: listen on every MIDI input for ProTools' timecode for 20 seconds. Sends nothing to ProTools.
+  var finder = null;
+  function startFind() {
+    var out = $("bPtFindR"), btn = $("bPtFind");
+    if (!link.midi) { out.hidden = false; out.textContent = "MIDI isn\u2019t connected in this browser yet: turn the ProTools link on from the main page first."; return; }
+    if (finder) return;
+    finder = { counts: {}, any: {}, until: Date.now() + 20000, listeners: [] };
+    link.midi.inputs.forEach(function (inp) {
+      var fn = function (e) {
+        var d = e.data; finder.any[inp.id] = (finder.any[inp.id] || 0) + 1;
+        if (d[0] === 0xF1 || (d[0] === 0xF0 && d[1] === 0x7F && d[3] === 0x01 && d[4] === 0x01)) finder.counts[inp.id] = (finder.counts[inp.id] || 0) + 1;
+      };
+      inp.addEventListener("midimessage", fn); finder.listeners.push([inp, fn]);
+    });
+    btn.disabled = true; out.hidden = false;
+    var tick = setInterval(function () {
+      var left = Math.ceil((finder.until - Date.now()) / 1000), best = null;
+      Object.keys(finder.counts).forEach(function (id) { if (!best || finder.counts[id] > finder.counts[best]) best = id; });
+      if (best && finder.counts[best] >= 16) return finish(best);
+      if (left <= 0) return finish(null);
+      out.textContent = "Listening on " + link.midi.inputs.size + " MIDI port" + (link.midi.inputs.size === 1 ? "" : "s") + " (" + left + " s). Press Play in ProTools now, from the middle of the session, then Stop. Nothing is sent to ProTools.";
+    }, 250);
+    function name(id) { var i = link.midi.inputs.get(id); return i ? i.name : id; }
+    function finish(best) {
+      clearInterval(tick);
+      finder.listeners.forEach(function (x) { x[0].removeEventListener("midimessage", x[1]); });
+      var other = Object.keys(finder.any).filter(function (id) { return id !== best; }).map(function (id) { return name(id) + " (" + finder.any[id] + " messages, no timecode)"; });
+      if (best) {
+        var was = link.inp ? link.inp.id : null;
+        if (was !== best) setPtIn(best);
+        out.textContent = "\u2713 ProTools\u2019 timecode is arriving on \u201c" + name(best) + "\u201d" + (was === best ? ", the port the app already listens on." : ". The app now listens there (it was on \u201c" + (was ? name(was) : "none") + "\u201d).");
+        ptLog("Find ProTools: timecode found on " + name(best));
+      } else {
+        out.textContent = "No timecode arrived on any MIDI port" + (other.length ? " (other MIDI seen: " + other.join("; ") + ")" : "") + ". So ProTools isn\u2019t sending MTC anywhere this Mac can hear: check Setup \u203a Peripherals \u203a Synchronization \u203a MTC Generator Port, and that ProTools actually played.";
+        ptLog("Find ProTools: no timecode on any port");
+      }
+      finder = null; btn.disabled = false;
+    }
+  }
   function setPtIn(id) {
     if (link.inp) link.inp.onmidimessage = null;
     link.inp = id && link.midi ? link.midi.inputs.get(id) || null : null;
@@ -5170,6 +5219,7 @@ body.watch-mode .dt-k { font-size: 9vw; } body.watch-mode .dt-n { font-size: 48v
   holdToFire($("bCuedPlay"), function () { cuedAct($("bCuedPlay")); });
   $("bCuedPlay").addEventListener("click", function () { var el = this; if (!inServiceWindow(nowMs()) && Date.now() - (el._fired || 0) > 1500) cuedAct(el); });
   $("bCuedX").addEventListener("click", function () { $("bCued").hidden = true; });
+  $("bPtFind").addEventListener("click", startFind);
   // Sync: playing, snap the app straight onto ProTools' newest timecode (nothing is sent);
   // stopped, send ProTools to the app's spot on the nearest frame so both read exactly the same
   $("bPtSync").addEventListener("click", function () {
