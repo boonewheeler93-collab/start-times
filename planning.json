@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-27T20:22:51Z",
+  "updated": "2026-11-28T19:11:32Z",
   "weekend": {
     "plan_id": "91142212",
     "title": null,
@@ -84,10 +84,13 @@
         "section": "WORSHIP",
         "length": 258,
         "position": "during",
-        "description": "+ Boone",
+        "description": "+ Ana (SAT)\n+ Boone (SUN)\n*KEY OF D ON SATURDAY*",
         "key": "A",
         "notes": [],
-        "lead": "Boone"
+        "lead": {
+          "Saturday": "Ana",
+          "Sunday": "Boone"
+        }
       },
       {
         "title": "So Much",
@@ -106,10 +109,13 @@
         "section": "WORSHIP",
         "length": 0,
         "position": "during",
-        "description": "+ Boone\n*pad in C",
+        "description": "+ Ady (SAT)\n+ Boone (SUN)\n*pad in G (SAT) \n*pad in C (SUN)",
         "key": null,
         "notes": [],
-        "lead": "Boone"
+        "lead": {
+          "Saturday": "Ady",
+          "Sunday": "Boone"
+        }
       },
       {
         "title": "The Love of Jesus *NEW SONG*",
@@ -117,10 +123,13 @@
         "section": "WORSHIP",
         "length": 336,
         "position": "during",
-        "description": "+ Boone",
+        "description": "+ Ady (SAT)\n+ Boone (SUN)\n*KEY OF G ON SATURDAY*\n* Swell out big band",
         "key": "C",
         "notes": [],
-        "lead": "Boone"
+        "lead": {
+          "Saturday": "Ady",
+          "Sunday": "Boone"
+        }
       },
       {
         "title": "Offering + Stage Time",
