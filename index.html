@@ -1955,7 +1955,8 @@ body.watch-mode .dt-k { font-size: 9vw; } body.watch-mode .dt-n { font-size: 48v
   // this weekend's session (from the ProTools markers), applied once per device
   // ProTools session !NKC.11.21-22 (markers): lengths chosen so each part lands on its rounded marker
   // !NKC.11.28-29: final downbeat at 27:43 (the END marker in the session sits at 28:02); songs measured marker to marker
-  var WEEK = { id: "2026-11-28b", len: "27:43", countdown: "4:58", mode: "song",
+  // target 17:35 for Sunday 11/29: everything in the set 10 seconds earlier (standard is 17:45)
+  var WEEK = { id: "2026-11-28b", len: "27:43", target: "17:35", countdown: "4:58", mode: "song",
     items: [
       { t: "song", label: "Alleluia", len: "4:13" },
       { t: "song", label: "So Much", len: "5:22" },
@@ -2071,7 +2072,7 @@ body.watch-mode .dt-k { font-size: 9vw; } body.watch-mode .dt-n { font-size: 48v
     try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) {}
   }
   // the weekly data this version of the app carries; older data in sync never overwrites it
-  var DATA_VER = "2026-11-28c";
+  var DATA_VER = "2026-11-28d";
   // how long Keys lasts (Keys to Keys End), from the message cues, or null
   function keysLasts() {
     var k = null, e = null;
@@ -2082,7 +2083,7 @@ body.watch-mode .dt-k { font-size: 9vw; } body.watch-mode .dt-n { font-size: 48v
     });
     return k !== null && e !== null && e > k ? e - k : null;
   }
-  var APP_BUILD = "v160";
+  var APP_BUILD = "v161";
   function alignCueHeads() {
     Array.prototype.forEach.call(document.querySelectorAll(".cue-h"), function (h) {
       var card = h.closest(".b-right") || h.closest("section") || h.parentElement, rail = card && card.querySelector(".lcs-rail");
