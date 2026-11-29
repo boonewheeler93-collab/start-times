@@ -1556,6 +1556,10 @@ body.watch-mode .dt-k { font-size: 9vw; } body.watch-mode .dt-n { font-size: 48v
 .tgt-adj.off-plan .tgt-v { color: #ffd59a; }
 .tgt-adj button { font: inherit; font-weight: 800; padding: 6px 14px; min-height: 38px; border-radius: 999px; }
 .tgt-adj button:disabled { opacity: 0.45; }
+
+#bPtsl.on { border-color: rgba(74,222,128,0.6); color: #b8f5c8; }
+.ptsl-s { font-size: 0.88rem; color: var(--ink-2, #b8c0dc); }
+.ptsl-s.bad { color: #ffd2cf; border-color: rgba(255,107,98,0.55); background: rgba(255,90,79,0.08); }
 </style>
 </head>
 <body>
@@ -1849,6 +1853,7 @@ body.watch-mode .dt-k { font-size: 9vw; } body.watch-mode .dt-n { font-size: 48v
         <span class="pill-s" id="bPtPill">No timecode</span>
         <button type="button" class="ghost b-pt-sync" id="bPtSync" title="Make the app and ProTools read the same spot">Sync</button>
         <button type="button" class="ghost b-pt-sync" id="bPtFind" title="Listen on every MIDI port for ProTools' timecode (sends nothing)">Find ProTools</button>
+        <button type="button" class="ghost b-pt-sync" id="bPtsl" aria-pressed="false" title="Read ProTools' play/stop state and session settings from the PTSL helper on this Mac (read-only)">PTSL Off</button>
         <button type="button" class="ghost b-pt-link" id="bLinkTog" aria-pressed="true">Link on</button>
       </div>
       <p class="b-pt-note" id="bPtNote"></p>
@@ -1857,6 +1862,7 @@ body.watch-mode .dt-k { font-size: 9vw; } body.watch-mode .dt-n { font-size: 48v
         <div class="cued-bar" id="bCued" hidden><div class="cued-t"><small>Cued</small><span id="bCuedName"></span></div><button type="button" class="hold-btn cued-play" id="bCuedPlay">▶ Play from here</button><button type="button" class="nudge-btn" data-nudge="-10">−10 s</button><button type="button" class="nudge-btn" data-nudge="10">+10 s</button><button type="button" class="cued-x" id="bCuedX" aria-label="Close">✕</button></div>
         <button type="button" class="ghost hold-btn b-pt-stop" id="bPtStop">Hold to stop</button>
         <div class="pt-find" id="bPtFindR" hidden></div>
+        <div class="pt-find ptsl-s" id="bPtslS" hidden></div>
         <div class="b-pt-nudge"><button type="button" class="nudge-btn" data-nudge="-10">−10 s</button><button type="button" class="nudge-btn" data-nudge="10">+10 s</button></div>
       </div>
       <p class="b-mem-h">Hold a moment on the cue sheet for 1 second to cue ProTools there.</p>
@@ -2091,7 +2097,7 @@ body.watch-mode .dt-k { font-size: 9vw; } body.watch-mode .dt-n { font-size: 48v
     });
     return k !== null && e !== null && e > k ? e - k : null;
   }
-  var APP_BUILD = "v162";
+  var APP_BUILD = "v163";
   function alignCueHeads() {
     Array.prototype.forEach.call(document.querySelectorAll(".cue-h"), function (h) {
       var card = h.closest(".b-right") || h.closest("section") || h.parentElement, rail = card && card.querySelector(".lcs-rail");
@@ -3231,6 +3237,15 @@ body.watch-mode .dt-k { font-size: 9vw; } body.watch-mode .dt-n { font-size: 48v
           if (state.auto) ok("Auto-start on: ProTools plays itself at " + msClock(hp)); else warn("Auto-start off: press Play yourself at " + msClock(hp));
           if (state.ptLag != null) ok("Start delay learned: " + (+state.ptLag).toFixed(2) + " s"); else warn("Start delay not learned yet: the first auto-start may be a fraction late");
           if (typeof sync !== "undefined" && sync && sync.ready) ok("Sync on: other screens follow this booth"); else warn("Sync not signed in: other screens won\u2019t follow");
+          if (state.ptslOn) {
+            if (!ptslFresh()) warn("PTSL helper not answering on this Mac");
+            else {
+              var ps = ptsl.st, wt = weekTag();
+              if (ps.session) { if (!wt || String(ps.session).indexOf(wt) > -1) ok("ProTools session: " + ps.session); else bad("ProTools session \u201c" + ps.session + "\u201d isn\u2019t this weekend\u2019s (" + wt + ")"); }
+              if (ps.timecodeRate) { if (/^30(\b|\s|$|\.0)/.test(String(ps.timecodeRate)) || String(ps.timecodeRate) === "30") ok("Timecode rate 30"); else bad("Timecode rate is " + ps.timecodeRate + ": set Setup \u203a Session \u203a Timecode Rate to 30"); }
+              if (ps.sampleRate && +ps.sampleRate !== 48000) warn("Sample rate is " + ps.sampleRate + " (usually 48000)");
+            }
+          }
         }
       }
     }
@@ -3620,7 +3635,7 @@ body.watch-mode .dt-k { font-size: 9vw; } body.watch-mode .dt-n { font-size: 48v
     var tc0 = $("bTest"), tOn = !!(state.testRun && nowMs() < state.testRun.until);
     if (tc0 && tc0.hidden === tOn) tc0.hidden = !tOn;
     if (tOn) { var tt = "\u25cf Test run \u00b7 hit play " + msClock(state.testRun.hp); if ($("bTestT").textContent !== tt) $("bTestT").textContent = tt; }
-    renderReady(); renderReports(); fitBoothCountdown(); renderTgt();
+    renderReady(); renderReports(); fitBoothCountdown(); renderTgt(); renderPtsl();
     var lc = $("bLinkChip");
     if (lc) {
       var lcls, ltxt;
@@ -4513,6 +4528,44 @@ body.watch-mode .dt-k { font-size: 9vw; } body.watch-mode .dt-n { font-size: 48v
       finder = null; btn.disabled = false;
     }
   }
+  // PTSL HELPER (read-only): a small program on this Mac reads ProTools over PTSL and answers at 127.0.0.1:47800/status.
+  // Opt-in per computer (state.ptslOn is not shared). Booth mode never asks it to control anything.
+  var ptsl = { st: null, at: 0, err: null, busy: false, playNoTcSince: 0 };
+  var PTSL_URL = "http://127.0.0.1:47800/status";
+  function ptslPoll() {
+    if (!state.ptslOn || ptsl.busy) return;
+    ptsl.busy = true;
+    var ctl = typeof AbortController !== "undefined" ? new AbortController() : null, to = setTimeout(function () { if (ctl) ctl.abort(); }, 1500);
+    fetch(PTSL_URL + "?t=" + Date.now(), { cache: "no-store", signal: ctl ? ctl.signal : undefined })
+      .then(function (r) { return r.json(); })
+      .then(function (d) { ptsl.st = d; ptsl.at = Date.now(); ptsl.err = null; })
+      .catch(function (e) { ptsl.err = "The PTSL helper isn\u2019t answering on this Mac"; })
+      .then(function () { clearTimeout(to); ptsl.busy = false; renderPtsl(); });
+  }
+  setInterval(ptslPoll, 300);
+  function ptslFresh() { return !!(state.ptslOn && ptsl.st && Date.now() - ptsl.at < 3000); }
+  function ptslPlaying() { var t = ptslFresh() ? String(ptsl.st.transport || "") : ""; return /play|cued/i.test(t) && !/stop/i.test(t); }
+  function weekTag() { var m = String(WEEK.id || "").match(/^\d{4}-(\d{2})-(\d{2})/); return m ? (+m[1]) + "." + m[2] : ""; }
+  function renderPtsl() {
+    var b = $("bPtsl"), out = $("bPtslS"); if (!b || !out) return;
+    var on = !!state.ptslOn;
+    b.textContent = on ? "PTSL On" : "PTSL Off"; b.setAttribute("aria-pressed", on ? "true" : "false"); b.classList.toggle("on", on);
+    out.hidden = !on; if (!on) return;
+    // ProTools playing (per PTSL) while no timecode reaches the app: the alarm that would have caught this weekend's MTC problem
+    if (ptslPlaying() && !ptMoving()) { if (!ptsl.playNoTcSince) ptsl.playNoTcSince = Date.now(); } else ptsl.playNoTcSince = 0;
+    var t;
+    if (!ptslFresh()) t = "\u26a0 " + (ptsl.err || "Waiting for the PTSL helper\u2026");
+    else {
+      var d = ptsl.st, parts = ["PTSL: ProTools " + String(d.transport || "?").replace(/^Is/, "").toLowerCase()];
+      if (d.session) parts.push(d.session);
+      if (d.timecodeRate) parts.push("timecode " + d.timecodeRate);
+      if (d.sampleRate) parts.push(Math.round(d.sampleRate / 1000) + " kHz");
+      t = parts.join(" \u00b7 ");
+      if (ptsl.playNoTcSince && Date.now() - ptsl.playNoTcSince > 1500) t = "\u26a0 ProTools is PLAYING, but no timecode is reaching the app: check Setup \u203a Peripherals \u203a Synchronization \u203a MTC Generator Port. " + t;
+    }
+    if (out.textContent !== t) out.textContent = t;
+    out.classList.toggle("bad", /^\u26a0/.test(t));
+  }
   function setPtIn(id) {
     if (link.inp) link.inp.onmidimessage = null;
     link.inp = id && link.midi ? link.midi.inputs.get(id) || null : null;
@@ -5229,6 +5282,7 @@ body.watch-mode .dt-k { font-size: 9vw; } body.watch-mode .dt-n { font-size: 48v
   $("bCuedPlay").addEventListener("click", function () { var el = this; if (!inServiceWindow(nowMs()) && Date.now() - (el._fired || 0) > 1500) cuedAct(el); });
   $("bCuedX").addEventListener("click", function () { $("bCued").hidden = true; });
   $("bPtFind").addEventListener("click", startFind);
+  $("bPtsl").addEventListener("click", function () { state.ptslOn = !state.ptslOn; ptsl.st = null; ptsl.err = null; persist(); renderPtsl(); ptslPoll(); });
   // SET TIMING: nudge the final downbeat target (so every start in the set) by 5 s, or go back to this weekend's plan
   function planTarget() { return WEEK.target || "17:45"; }
   function tgtBlocked() {
