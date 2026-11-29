@@ -2097,7 +2097,7 @@ body.watch-mode .dt-k { font-size: 9vw; } body.watch-mode .dt-n { font-size: 48v
     });
     return k !== null && e !== null && e > k ? e - k : null;
   }
-  var APP_BUILD = "v163";
+  var APP_BUILD = "v164";
   function alignCueHeads() {
     Array.prototype.forEach.call(document.querySelectorAll(".cue-h"), function (h) {
       var card = h.closest(".b-right") || h.closest("section") || h.parentElement, rail = card && card.querySelector(".lcs-rail");
@@ -5732,7 +5732,9 @@ body.watch-mode .dt-k { font-size: 9vw; } body.watch-mode .dt-n { font-size: 48v
     tp._fitKey = key; tp.style.fontSize = ""; tp.style.maxWidth = "none";
     var size = parseFloat(getComputedStyle(tp).fontSize), max = card.clientWidth * 0.9, n = 0;
     while (tp.offsetWidth > max && size > 14 && n++ < 40) { size *= 0.94; tp.style.fontSize = size + "px"; }
+    tp._fitPx = size; tp._fitW = tp.offsetWidth;
     tp.style.maxWidth = "";
+    var cd = $("vNextCd"); if (cd) cd._fitKey = null;      // let the countdown fit re-share the height
   }
   // big screens: size the countdown to fill its card (width and height), whatever its length
   function fitCountdown() {
@@ -5757,6 +5759,11 @@ body.watch-mode .dt-k { font-size: 9vw; } body.watch-mode .dt-n { font-size: 48v
     var w = el.scrollWidth || 1;
     var label = card.querySelector(".vx-next-k"), sub = card.querySelector(".vx-at");
     var then = card.querySelector(".vx-then");
+    var tvFit = document.body.classList.contains("tv-mode");
+    if (tvFit) {                                   // measure with the label and pill at their base sizes
+      if (label) label.style.fontSize = "";
+      if (then && then._fitPx) then.style.fontSize = then._fitPx + "px";
+    }
     var cs = getComputedStyle(card), pad = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
     var subH = sub && getComputedStyle(sub).display !== "none" ? sub.offsetHeight : 0;
     var room = card.clientHeight - pad - (label ? label.offsetHeight : 0) - subH - (then ? then.offsetHeight : 0) - 24;
@@ -5764,6 +5771,18 @@ body.watch-mode .dt-k { font-size: 9vw; } body.watch-mode .dt-n { font-size: 48v
     // TV: fill 96% of the width; the line box is trimmed to the digits (line-height 0.8), so height allows room / 0.8
     var size = tvMode ? Math.min(100 * (card.clientWidth * 0.96) / w, room / 0.8) : Math.min(100 * (card.clientWidth * 0.88) / w, room * 0.8);
     el.style.fontSize = Math.max(40, Math.floor(size)) + "px";
+    // TV: when the width limits the countdown, give the spare height to the label and the Then pill (each still fits the width)
+    if (tvMode && room / 0.8 > size) {
+      var spare = room - size * 0.8, lh = label ? label.offsetHeight : 0, th = then && then.textContent ? then.offsetHeight : 0;
+      var f = Math.min(1.6, 1 + (spare * 0.8) / Math.max(1, lh + th));
+      if (label && f > 1.02) {
+        var lpx = parseFloat(getComputedStyle(label).fontSize), lw = label.scrollWidth || 1;
+        label.style.fontSize = Math.floor(Math.min(lpx * f, lpx * (card.clientWidth * 0.94) / lw)) + "px";
+      }
+      if (then && then.textContent && then._fitPx && f > 1.02) {
+        then.style.fontSize = Math.floor(Math.min(then._fitPx * f, then._fitPx * (card.clientWidth * 0.9) / Math.max(1, then._fitW))) + "px";
+      }
+    }
     centerDigits(el, tvMode);
   }
   // TV: put the digits themselves (not their text box) exactly midway between the label above and the Then pill below
