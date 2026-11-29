@@ -1504,6 +1504,7 @@ body.ready-on #bMode, body.ready-on #bLinkChip, body.ready-on #bLinkTest, body.r
 #bPtSync.b-pt-sync { min-height: 38px; height: 38px; padding-top: 0; padding-bottom: 0; }
 
 #bHoldPlay, #mHoldPlay { white-space: nowrap; }
+@media (max-width: 760px) { #bHoldPlay, #mHoldPlay { white-space: normal; line-height: 1.15; } }
 .reh-chip { padding-right: 16px; }
 .back-next { font: inherit; font-weight: 800; font-size: 0.95rem; padding: 8px 18px; min-height: 40px; border-radius: 999px; cursor: pointer; border: 0;
   background: var(--ink, #eef1ff); color: #0b1020; box-shadow: 0 6px 18px rgba(0,0,0,0.35); }
@@ -1560,6 +1561,14 @@ body.watch-mode .dt-k { font-size: 9vw; } body.watch-mode .dt-n { font-size: 48v
 #bPtsl.on { border-color: rgba(74,222,128,0.6); color: #b8f5c8; }
 .ptsl-s { font-size: 0.88rem; color: var(--ink-2, #b8c0dc); }
 .ptsl-s.bad { color: #ffd2cf; border-color: rgba(255,107,98,0.55); background: rgba(255,90,79,0.08); }
+
+/* phones: Start Times rows on two lines (service and status, then Hit Play) */
+@media (max-width: 600px) {
+  .bt-row { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "svc st" "hit hit"; row-gap: 4px; }
+  .bt-svc { grid-area: svc; overflow: hidden; text-overflow: ellipsis; }
+  .bt-st { grid-area: st; }
+  .bt-hit { grid-area: hit; text-align: left; }
+}
 </style>
 </head>
 <body>
@@ -2097,7 +2106,7 @@ body.watch-mode .dt-k { font-size: 9vw; } body.watch-mode .dt-n { font-size: 48v
     });
     return k !== null && e !== null && e > k ? e - k : null;
   }
-  var APP_BUILD = "v164";
+  var APP_BUILD = "v165";
   function alignCueHeads() {
     Array.prototype.forEach.call(document.querySelectorAll(".cue-h"), function (h) {
       var card = h.closest(".b-right") || h.closest("section") || h.parentElement, rail = card && card.querySelector(".lcs-rail");
@@ -5395,7 +5404,7 @@ body.watch-mode .dt-k { font-size: 9vw; } body.watch-mode .dt-n { font-size: 48v
     var playing = link.out ? ptMoving() : !!(rbs && rbs.playing);
     var tg = playTarget(), label = can ? playLabel(tg) : playLabel(tg) + " (connect the ProTools link first)";
     ["bHoldPlay", "mHoldPlay"].forEach(function (id) {
-      var el = $(id), show = !playing && !!tg && !!lastCalc;
+      var el = $(id), show = !playing && !!tg && !!lastCalc && can;   // only where it can actually reach ProTools
       if (el.hidden !== !show) el.hidden = !show;
       el.classList.toggle("is-off", !can);
       el.setAttribute("aria-disabled", can ? "false" : "true");
