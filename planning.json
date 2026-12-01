@@ -1,17 +1,17 @@
 {
-  "updated": "2026-11-29T19:36:27Z",
+  "updated": "2026-12-01T00:28:01Z",
   "weekend": {
-    "plan_id": "91142212",
-    "title": null,
-    "series": "Because of You",
-    "dates": "November 28 & 29, 2026",
-    "sort_date": "2026-11-28T17:00:00Z",
+    "plan_id": "93135714",
+    "title": "Lift Your Hands",
+    "series": "Come to Worship",
+    "dates": "December 5 & 6, 2026",
+    "sort_date": "2026-12-05T17:00:00Z",
     "times": [
-      "2026-11-28T23:00:00Z",
-      "2026-11-29T14:30:00Z",
-      "2026-11-29T16:00:00Z",
-      "2026-11-29T17:30:00Z",
-      "2026-11-29T19:00:00Z"
+      "2026-12-05T23:00:00Z",
+      "2026-12-06T14:30:00Z",
+      "2026-12-06T16:00:00Z",
+      "2026-12-06T17:30:00Z",
+      "2026-12-06T19:00:00Z"
     ],
     "items": [
       {
@@ -57,21 +57,10 @@
         "lead": null
       },
       {
-        "title": "Walk-in:  Listen To The Music - The Doobie Brothers",
+        "title": "Walk-in:  ",
         "type": "item",
         "section": "WALK-IN SONG",
-        "length": 290,
-        "position": "during",
-        "description": "+ Ana\n*BGVs",
-        "key": null,
-        "notes": [],
-        "lead": "Ana"
-      },
-      {
-        "title": "BEGINS NOW",
-        "type": "item",
-        "section": "WORSHIP",
-        "length": 27,
+        "length": 240,
         "position": "during",
         "description": null,
         "key": null,
@@ -79,57 +68,26 @@
         "lead": null
       },
       {
-        "title": "Alleluia",
-        "type": "song",
-        "section": "WORSHIP",
-        "length": 253,
-        "position": "during",
-        "description": "+ Ana (SAT)\n+ Boone (SUN)\n*KEY OF D ON SATURDAY*",
-        "key": "A",
-        "notes": [],
-        "lead": {
-          "Saturday": "Ana",
-          "Sunday": "Boone"
-        }
-      },
-      {
-        "title": "So Much",
-        "type": "song",
-        "section": "WORSHIP",
-        "length": 322,
-        "position": "during",
-        "description": "+ Jill",
-        "key": "D",
-        "notes": [],
-        "lead": "Jill"
-      },
-      {
-        "title": "Pastoral Moment ",
+        "title": "BEGINS NOW",
         "type": "item",
         "section": "WORSHIP",
-        "length": 62,
+        "length": 40,
         "position": "during",
-        "description": "+ Ady (SAT)\n+ Boone (SUN)\n*pad in G (SAT) \n*pad in C (SUN)",
+        "description": null,
         "key": null,
         "notes": [],
-        "lead": {
-          "Saturday": "Ady",
-          "Sunday": "Boone"
-        }
+        "lead": null
       },
       {
-        "title": "The Love of Jesus *NEW SONG*",
+        "title": "The Love of Jesus",
         "type": "song",
         "section": "WORSHIP",
-        "length": 411,
+        "length": 336,
         "position": "during",
-        "description": "+ Ady (SAT)\n+ Boone (SUN)\n*KEY OF G ON SATURDAY*\n* Swell out big band",
-        "key": "C",
+        "description": null,
+        "key": "D",
         "notes": [],
-        "lead": {
-          "Saturday": "Ady",
-          "Sunday": "Boone"
-        }
+        "lead": null
       },
       {
         "title": "Offering + Stage Time",
