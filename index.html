@@ -2107,7 +2107,7 @@ body.watch-mode .dt-k { font-size: 9vw; } body.watch-mode .dt-n { font-size: 48v
     });
     return k !== null && e !== null && e > k ? e - k : null;
   }
-  var APP_BUILD = "v168";
+  var APP_BUILD = "v169";
   function alignCueHeads() {
     Array.prototype.forEach.call(document.querySelectorAll(".cue-h"), function (h) {
       var card = h.closest(".b-right") || h.closest("section") || h.parentElement, rail = card && card.querySelector(".lcs-rail");
@@ -2675,7 +2675,24 @@ body.watch-mode .dt-k { font-size: 9vw; } body.watch-mode .dt-n { font-size: 48v
     });
     if (!state.swItems.length) host.innerHTML = '<p class="note" style="margin-top:0">No items yet.</p>';
   }
+  // the loaded ProTools session is the source of truth for its plan: synced or imported lists can't replace it
+  function swEnforceWeek() {
+    if (!WEEK_SW || !WEEK_SW.items) return;
+    if (PC && PC.switch && PC.switch.plan_id && String(PC.switch.plan_id) !== String(WEEK_SW.plan)) return;   // a newer plan is up: no session loaded for it yet
+    var want = JSON.stringify(WEEK_SW.items);
+    var keep = state.swItems && state.swItems.length === WEEK_SW.items.length && state.swItems.every(function (it, i) {
+      var w = WEEK_SW.items[i]; return it.name === w.name && String(it.pt) === String(w.pt) && !!it.hide === !!w.hide && !!it.start === !!w.start;
+    });
+    if (!keep || state.swStart !== (WEEK_SW.start || "-10:00") || state.swPlan !== WEEK_SW.plan || !state.swTrim !== !WEEK_SW.trim) {
+      // keep any length edits made on the cue rows, but restore names, ProTools spots and which rows show
+      state.swItems = JSON.parse(want);
+      state.swStart = WEEK_SW.start || "-10:00"; state.swPlan = WEEK_SW.plan; state.swTrim = !!WEEK_SW.trim; state.swWeek = WEEK_SW.id;
+      try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) {}
+      if (typeof renderSwitch === "function") setTimeout(renderSwitch, 0);
+    }
+  }
   function computeSwitch() {
+    swEnforceWeek();
     $("flags").innerHTML = "";
     var off = parseDur(state.swStart);
     if (swStartComp) swStartComp.classList.toggle("bad", off === null);
