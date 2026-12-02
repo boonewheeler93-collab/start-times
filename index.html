@@ -2042,13 +2042,14 @@ body.watch-mode .dt-k { font-size: 9vw; } body.watch-mode .dt-n { font-size: 48v
 
   // this Wednesday's SWITCH plan from Planning Center, applied once per device
   // ProTools markers from !SW.11.18 (seconds into the session)
-  var WEEK_SW = { id: "2026-11-18b", plan: "92310718", start: "-15:00", items: [
+  // !SW.12.2: Begins Now 13:52.000, I Thank God 14:18.000, I Was But God 20:10.615, Jesus Be The Name 24:39.805, END 31:02.305
+  var WEEK_SW = { id: "2026-12-02", plan: "92310720", start: "-15:00", items: [
     { sec: "Pre-Experience", name: "10-Minute Countdown", len: "10:01", start: true, pt: 0, ptEnd: 601 },
     { sec: "Opener/Introduction", name: "Welcome", len: "2:00" },
-    { sec: "Opener/Introduction", name: "Begins Now", len: "0:26", start: true, pt: 672.000 },
-    { sec: "Worship", name: "Thank God I\u2019m Free", len: "4:56", lead: "Ana", pt: 698.000 },
-    { sec: "Worship", name: "Yahweh We Love You", len: "6:20", lead: "Boone", pt: 994.250 },
-    { sec: "Worship", name: "Trust In God", len: "6:19", lead: "Ana", pt: 1374.475, ptEnd: 1753.934 },
+    { sec: "Opener/Introduction", name: "Begins Now", len: "0:26", start: true, pt: 832.000 },
+    { sec: "Worship", name: "I Thank God", len: "5:53", lead: "Ana / Kennedy", pt: 858.000 },
+    { sec: "Worship", name: "I Was But God", len: "4:29", lead: "Boone", pt: 1210.615 },
+    { sec: "Worship", name: "Jesus Be The Name", len: "6:22", lead: "Ana", pt: 1479.805, ptEnd: 1862.305 },
     { sec: "Message", name: "Transition out of Worship", len: "1:30" },
     { sec: "Message", name: "Offering + Videos", len: "2:00" },
     { sec: "Message", name: "Switch 300 (Stagetime)", len: "5:00", start: true },
@@ -2106,7 +2107,7 @@ body.watch-mode .dt-k { font-size: 9vw; } body.watch-mode .dt-n { font-size: 48v
     });
     return k !== null && e !== null && e > k ? e - k : null;
   }
-  var APP_BUILD = "v165";
+  var APP_BUILD = "v166";
   function alignCueHeads() {
     Array.prototype.forEach.call(document.querySelectorAll(".cue-h"), function (h) {
       var card = h.closest(".b-right") || h.closest("section") || h.parentElement, rail = card && card.querySelector(".lcs-rail");
@@ -3597,8 +3598,8 @@ body.watch-mode .dt-k { font-size: 9vw; } body.watch-mode .dt-n { font-size: 48v
       { n: "So Much", t: 868.451 }, { n: "Pastoral Moment", t: 1190.737 }, { n: "The Love of Jesus", t: 1252.451 }, { n: "End", t: 1663.000 }
     ],
     "switch": [
-      { n: "10-Minute Countdown", t: 0 }, { n: "Begins Now", t: 672.000 }, { n: "Thank God I\u2019m Free", t: 698.000 },
-      { n: "Yahweh We Love You", t: 994.250 }, { n: "Trust In God", t: 1374.475 }, { n: "End", t: 1753.934 }
+      { n: "10-Minute Countdown", t: 0 }, { n: "Begins Now", t: 832.000 }, { n: "I Thank God", t: 858.000 },
+      { n: "I Was But God", t: 1210.615 }, { n: "Jesus Be The Name", t: 1479.805 }, { n: "End", t: 1862.305 }
     ]
   };
   function curMarkers() { return MARKERS[lastCalc && lastCalc.program === "switch" ? "switch" : "weekend"] || []; }
