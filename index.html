@@ -2043,7 +2043,7 @@ body.watch-mode .dt-k { font-size: 9vw; } body.watch-mode .dt-n { font-size: 48v
   // this Wednesday's SWITCH plan from Planning Center, applied once per device
   // ProTools markers from !SW.11.18 (seconds into the session)
   // !SW.12.2: Begins Now 13:52.000, I Thank God 14:18.000, I Was But God 20:10.615, Jesus Be The Name 24:39.805, END 31:02.305
-  var WEEK_SW = { id: "2026-12-02", plan: "92310720", start: "-15:00", items: [
+  var WEEK_SW = { id: "2026-12-02b", plan: "92310720", start: "-10:00", items: [
     { sec: "Pre-Experience", name: "10-Minute Countdown", len: "10:01", start: true, pt: 0, ptEnd: 601 },
     { sec: "Opener/Introduction", name: "Welcome", len: "2:00" },
     { sec: "Opener/Introduction", name: "Begins Now", len: "0:26", start: true, pt: 832.000 },
@@ -2107,7 +2107,7 @@ body.watch-mode .dt-k { font-size: 9vw; } body.watch-mode .dt-n { font-size: 48v
     });
     return k !== null && e !== null && e > k ? e - k : null;
   }
-  var APP_BUILD = "v166";
+  var APP_BUILD = "v167";
   function alignCueHeads() {
     Array.prototype.forEach.call(document.querySelectorAll(".cue-h"), function (h) {
       var card = h.closest(".b-right") || h.closest("section") || h.parentElement, rail = card && card.querySelector(".lcs-rail");
@@ -4813,9 +4813,29 @@ body.watch-mode .dt-k { font-size: 9vw; } body.watch-mode .dt-n { font-size: 48v
     // ProTools jumps back to where playback started when it stops; put it back where it stopped (a pause)
     setTimeout(function () { locateTo(here, "where it stopped"); }, 700);
   }
+  function swSegmentStop() {
+    if (!lastCalc || lastCalc.program !== "switch" || linkOff() || !link.out || !link.inp || link.checking || !ptMoving()) return;
+    if (link.startPending || link.jumpCand || !link.tcAt || !link.firstQF || link.tcAt <= link.firstQF + 40) return;   // fresh timecode only
+    var pos = ptPosNow(); if (pos === null) return;
+    var segs = lastCalc.segs || [];
+    for (var i = 0; i < segs.length - 1; i++) {
+      var sg = segs[i], nx = null;
+      for (var j = i + 1; j < segs.length; j++) if (segs[j].pt !== null) { nx = segs[j]; break; }
+      if (sg.pt === null || sg.ptEnd === null || !nx || nx.pt <= sg.ptEnd) continue;
+      if (pos >= sg.pt && pos < sg.ptEnd - 0.2) { link.swBelow = link.firstQF + "|" + i; continue; }   // this playback is inside the segment
+      if (pos >= sg.ptEnd - 0.05 && pos < sg.ptEnd + 10 && link.swBelow === link.firstQF + "|" + i && link.swStopped !== link.firstQF + "|" + i) {
+        link.swStopped = link.firstQF + "|" + i;
+        ptLog(sg.name + " ended: ProTools stopped and " + nx.name + " cued at " + fmtDur(Math.floor(nx.pt)));
+        ptSend(MMC_STOP, "Stop (end of " + sg.name + ")", null, true);
+        setTimeout(function () { locateTo(nx.pt, nx.name + " (ready to fire)"); }, 700);
+        return;
+      }
+    }
+  }
   function autoTick() {
     var now = nowMs();
     endStopCheck();
+    swSegmentStop();
     if (linkOff()) { renderLink(null, now); return; }
     var n = state.auto && link.out ? nextAuto(now) : null;
     if (n && !state.skips[n.key]) {
