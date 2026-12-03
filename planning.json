@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-02T09:33:56Z",
+  "updated": "2026-12-03T13:56:46Z",
   "weekend": {
     "plan_id": "93135714",
     "title": "Lift Your Hands",
@@ -309,7 +309,7 @@
         "lead": null
       },
       {
-        "title": "Switch 180",
+        "title": "Switch 300",
         "type": "item",
         "section": "Message (15-20 Minutes)",
         "length": 180,
@@ -331,12 +331,12 @@
         "lead": null
       },
       {
-        "title": "MESSAGE VIDEO",
+        "title": "LIVE MESSAGE",
         "type": "item",
         "section": "Message (15-20 Minutes)",
         "length": 1200,
         "position": "during",
-        "description": "The video will lead through the challenge and the call. Be on stage ready to receive hands. ",
+        "description": "+ JAKE\n* Keys come in at——\nReprise Jesus Be The Name - Keys/VOX Only",
         "key": null,
         "notes": [
           {
