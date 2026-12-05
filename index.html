@@ -1977,7 +1977,7 @@ body.watch-mode .dt-k { font-size: 9vw; } body.watch-mode .dt-n { font-size: 48v
   // this weekend's message times from Resi, pushed with the app; each device picks them up once
   // this weekend's session (from the ProTools markers), applied once per device
   // ProTools session !NKC.11.21-22 (markers): lengths chosen so each part lands on its rounded marker
-  // !NKC.12.5-6 (Dropbox export, samples at 48 kHz): Cover 5:00.000, Begins Now clip 7:53.200, The Joy 8:20.884,
+  // !NKC.12.5-6 (Dropbox export, samples at 48 kHz): Cover 5:00.000, Begins Now clip 7:53.674 (59.94 TC 7:53:12), The Joy 8:20.884,
   // The Love of Jesus 13:09.975, Holy Forever 18:43.308, STAGE TOSS 25:53.308 (final downbeat; END 36:59.975 sits after the post-message song)
   var WEEK = { id: "2026-12-05a", len: "25:53", target: "17:45", countdown: "5:00", mode: "song",
     items: [
@@ -2081,12 +2081,14 @@ body.watch-mode .dt-k { font-size: 9vw; } body.watch-mode .dt-n { font-size: 48v
   // this weekend's Resi cues (from MSG START), with the message starting right at +23:00
   // Resi cues for 11/21-22, measured from MSG START (1:22:19.23); no HANDS cue this week, Transition to CP is last
   // Resi cues for 2026/11/29 (Because of You), measured from MSG START
-  // 12/5-6: no Resi cues yet (send the Resi screenshot to load Keys, Prayer, HANDS and Message End)
-  var WEEK_RESI = { id: "2026-12-05-resi0", newWeek: true, msgParts: [
+  // 12/5-6: no HANDS; Pastor Craig leads into The Love of Jesus (full band) = session marker "4) LOVE OF JESUS ENDING" at 32:56.000 (sample 94848000),
+  // played by hand. +36:00 is Planning Center's message length until the Resi times come in; the ending clip runs 4:04.
+  var WEEK_RESI = { id: "2026-12-05-resi1", newWeek: true, msgParts: [
     { name: "Message Start", at: "0:00" },
     { name: "Keys Start", at: "" },
     { name: "Prayer Start", at: "" },
-    { name: "HANDS", at: "" },
+    { name: "Love of Jesus Ending", at: "36:00" },
+    { name: "Song Ends", at: "40:04" },
     { name: "Keys End", at: "" }
   ] };
   if (state.weekResi !== WEEK_RESI.id) {
@@ -2106,7 +2108,7 @@ body.watch-mode .dt-k { font-size: 9vw; } body.watch-mode .dt-n { font-size: 48v
     });
     return k !== null && e !== null && e > k ? e - k : null;
   }
-  var APP_BUILD = "v170";
+  var APP_BUILD = "v171";
   function alignCueHeads() {
     Array.prototype.forEach.call(document.querySelectorAll(".cue-h"), function (h) {
       var card = h.closest(".b-right") || h.closest("section") || h.parentElement, rail = card && card.querySelector(".lcs-rail");
@@ -3610,8 +3612,9 @@ body.watch-mode .dt-k { font-size: 9vw; } body.watch-mode .dt-n { font-size: 48v
   // Memory Locations from each session's markers (seconds into the session)
   var MARKERS = {
     weekend: [
-      { n: "Start", t: 0 }, { n: "Cover", t: 300.000 }, { n: "Begins Now", t: 473.200 }, { n: "The Joy / Joy To The World", t: 500.884 },
-      { n: "The Love of Jesus", t: 789.975 }, { n: "Holy Forever", t: 1123.308 }, { n: "End", t: 1553.308 }
+      { n: "Start", t: 0 }, { n: "Cover", t: 300.000 }, { n: "Begins Now", t: 473.674 }, { n: "The Joy / Joy To The World", t: 500.884 },
+      { n: "The Love of Jesus", t: 789.975 }, { n: "Holy Forever", t: 1123.308 }, { n: "End", t: 1553.308 },
+      { n: "Love of Jesus Ending", t: 1976.000 }
     ],
     "switch": [
       { n: "10-Minute Countdown", t: 0 }, { n: "Begins Now", t: 832.000 }, { n: "I Thank God", t: 858.000 },
@@ -3630,6 +3633,11 @@ body.watch-mode .dt-k { font-size: 9vw; } body.watch-mode .dt-n { font-size: 48v
         if (endM !== null) dp = endM - (lastCalc.len - lastCalc.dropPT);
       }
       return dp != null && dp >= 0 ? dp : null;
+    }
+    if (/part/.test(k) && !/mstart/.test(k)) {
+      var pn = normTitle(c.label), ph = null;
+      curMarkers().forEach(function (m) { if (ph === null && normTitle(m.n) === pn) ph = m.t; });
+      return ph;
     }
     if (/svc|part/.test(k)) return null;
     if (k.indexOf("hit") > -1) return 0;
