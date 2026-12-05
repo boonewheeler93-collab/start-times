@@ -2081,15 +2081,16 @@ body.watch-mode .dt-k { font-size: 9vw; } body.watch-mode .dt-n { font-size: 48v
   // this weekend's Resi cues (from MSG START), with the message starting right at +23:00
   // Resi cues for 11/21-22, measured from MSG START (1:22:19.23); no HANDS cue this week, Transition to CP is last
   // Resi cues for 2026/11/29 (Because of You), measured from MSG START
-  // 12/5-6: no HANDS; Pastor Craig leads into The Love of Jesus (full band) = session marker "4) LOVE OF JESUS ENDING" at 32:56.000 (sample 94848000),
-  // played by hand. +36:00 is Planning Center's message length until the Resi times come in; the ending clip runs 4:04.
-  var WEEK_RESI = { id: "2026-12-05-resi1", newWeek: true, msgParts: [
+  // Resi cues for 12/5-6 (Lift Your Hands), measured from MSG START (1:22:29.68): Keys Start 18:25, Worship Reprise 27:37,
+  // HANDS 33:59, Keys End 39:49. The reprise is The Love of Jesus (full band) = session marker "4) LOVE OF JESUS ENDING"
+  // at 32:56.000 (sample 94848000), played by hand; the clip runs 4:04, so it ends about 31:41 after Message Start.
+  var WEEK_RESI = { id: "2026-12-05-resi2", newWeek: true, msgParts: [
     { name: "Message Start", at: "0:00" },
-    { name: "Keys Start", at: "" },
-    { name: "Prayer Start", at: "" },
-    { name: "Love of Jesus Ending", at: "36:00" },
-    { name: "Song Ends", at: "40:04" },
-    { name: "Keys End", at: "" }
+    { name: "Keys Start", at: "18:25" },
+    { name: "Worship Reprise: The Love of Jesus", at: "27:37" },
+    { name: "Reprise Ends", at: "31:41" },
+    { name: "HANDS", at: "33:59" },
+    { name: "Keys End", at: "39:49" }
   ] };
   if (state.weekResi !== WEEK_RESI.id) {
     state.msgParts = JSON.parse(JSON.stringify(WEEK_RESI.msgParts)); state.weekResi = WEEK_RESI.id;
@@ -2108,7 +2109,7 @@ body.watch-mode .dt-k { font-size: 9vw; } body.watch-mode .dt-n { font-size: 48v
     });
     return k !== null && e !== null && e > k ? e - k : null;
   }
-  var APP_BUILD = "v171";
+  var APP_BUILD = "v172";
   function alignCueHeads() {
     Array.prototype.forEach.call(document.querySelectorAll(".cue-h"), function (h) {
       var card = h.closest(".b-right") || h.closest("section") || h.parentElement, rail = card && card.querySelector(".lcs-rail");
@@ -3614,7 +3615,7 @@ body.watch-mode .dt-k { font-size: 9vw; } body.watch-mode .dt-n { font-size: 48v
     weekend: [
       { n: "Start", t: 0 }, { n: "Cover", t: 300.000 }, { n: "Begins Now", t: 473.674 }, { n: "The Joy / Joy To The World", t: 500.884 },
       { n: "The Love of Jesus", t: 789.975 }, { n: "Holy Forever", t: 1123.308 }, { n: "End", t: 1553.308 },
-      { n: "Love of Jesus Ending", t: 1976.000 }
+      { n: "Worship Reprise: The Love of Jesus", t: 1976.000 }
     ],
     "switch": [
       { n: "10-Minute Countdown", t: 0 }, { n: "Begins Now", t: 832.000 }, { n: "I Thank God", t: 858.000 },
