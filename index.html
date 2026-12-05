@@ -1977,14 +1977,13 @@ body.watch-mode .dt-k { font-size: 9vw; } body.watch-mode .dt-n { font-size: 48v
   // this weekend's message times from Resi, pushed with the app; each device picks them up once
   // this weekend's session (from the ProTools markers), applied once per device
   // ProTools session !NKC.11.21-22 (markers): lengths chosen so each part lands on its rounded marker
-  // !NKC.11.28-29: final downbeat at 27:43 (the END marker in the session sits at 28:02); songs measured marker to marker
-  // target 17:35 for Sunday 11/29: everything in the set 10 seconds earlier (standard is 17:45)
-  var WEEK = { id: "2026-11-28b", len: "27:43", target: "17:35", countdown: "4:58", mode: "song",
+  // !NKC.12.5-6 (Dropbox export, samples at 48 kHz): Cover 5:00.000, Begins Now clip 7:53.200, The Joy 8:20.884,
+  // The Love of Jesus 13:09.975, Holy Forever 18:43.308, STAGE TOSS 25:53.308 (final downbeat; END 36:59.975 sits after the post-message song)
+  var WEEK = { id: "2026-12-05a", len: "25:53", target: "17:45", countdown: "5:00", mode: "song",
     items: [
-      { t: "song", label: "Alleluia", len: "4:13" },
-      { t: "song", label: "So Much", len: "5:22" },
-      { t: "toss", label: "Pastoral Moment", len: "1:02" },
-      { t: "song", label: "The Love of Jesus", len: "6:51" }
+      { t: "song", label: "The Joy / Joy To The World", len: "4:49" },
+      { t: "song", label: "The Love of Jesus", len: "5:33" },
+      { t: "song", label: "Holy Forever", len: "7:10" }
     ],
     // Resi cues come later in the week
     msgParts: [
@@ -2082,13 +2081,13 @@ body.watch-mode .dt-k { font-size: 9vw; } body.watch-mode .dt-n { font-size: 48v
   // this weekend's Resi cues (from MSG START), with the message starting right at +23:00
   // Resi cues for 11/21-22, measured from MSG START (1:22:19.23); no HANDS cue this week, Transition to CP is last
   // Resi cues for 2026/11/29 (Because of You), measured from MSG START
-  var WEEK_RESI = { id: "2026-11-28-resi1", newWeek: true, msgParts: [
+  // 12/5-6: no Resi cues yet (send the Resi screenshot to load Keys, Prayer, HANDS and Message End)
+  var WEEK_RESI = { id: "2026-12-05-resi0", newWeek: true, msgParts: [
     { name: "Message Start", at: "0:00" },
-    { name: "Keys Start", at: "30:02" },
-    { name: "Prayer Start", at: "33:32" },
-    { name: "HANDS", at: "37:06" },
-    { name: "Message End", at: "38:12" },
-    { name: "Keys End", at: "40:41" }
+    { name: "Keys Start", at: "" },
+    { name: "Prayer Start", at: "" },
+    { name: "HANDS", at: "" },
+    { name: "Keys End", at: "" }
   ] };
   if (state.weekResi !== WEEK_RESI.id) {
     state.msgParts = JSON.parse(JSON.stringify(WEEK_RESI.msgParts)); state.weekResi = WEEK_RESI.id;
@@ -2096,7 +2095,7 @@ body.watch-mode .dt-k { font-size: 9vw; } body.watch-mode .dt-n { font-size: 48v
     try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) {}
   }
   // the weekly data this version of the app carries; older data in sync never overwrites it
-  var DATA_VER = "2026-11-28d";
+  var DATA_VER = "2026-12-05a";
   // how long Keys lasts (Keys to Keys End), from the message cues, or null
   function keysLasts() {
     var k = null, e = null;
@@ -2107,7 +2106,7 @@ body.watch-mode .dt-k { font-size: 9vw; } body.watch-mode .dt-n { font-size: 48v
     });
     return k !== null && e !== null && e > k ? e - k : null;
   }
-  var APP_BUILD = "v169";
+  var APP_BUILD = "v170";
   function alignCueHeads() {
     Array.prototype.forEach.call(document.querySelectorAll(".cue-h"), function (h) {
       var card = h.closest(".b-right") || h.closest("section") || h.parentElement, rail = card && card.querySelector(".lcs-rail");
@@ -3611,8 +3610,8 @@ body.watch-mode .dt-k { font-size: 9vw; } body.watch-mode .dt-n { font-size: 48v
   // Memory Locations from each session's markers (seconds into the session)
   var MARKERS = {
     weekend: [
-      { n: "Start", t: 0 }, { n: "Cover", t: 298.000 }, { n: "Begins Now", t: 587.811 }, { n: "Alleluia", t: 615.011 },
-      { n: "So Much", t: 868.451 }, { n: "Pastoral Moment", t: 1190.737 }, { n: "The Love of Jesus", t: 1252.451 }, { n: "End", t: 1663.000 }
+      { n: "Start", t: 0 }, { n: "Cover", t: 300.000 }, { n: "Begins Now", t: 473.200 }, { n: "The Joy / Joy To The World", t: 500.884 },
+      { n: "The Love of Jesus", t: 789.975 }, { n: "Holy Forever", t: 1123.308 }, { n: "End", t: 1553.308 }
     ],
     "switch": [
       { n: "10-Minute Countdown", t: 0 }, { n: "Begins Now", t: 832.000 }, { n: "I Thank God", t: 858.000 },
