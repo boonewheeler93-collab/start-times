@@ -2109,7 +2109,7 @@ body.watch-mode .dt-k { font-size: 9vw; } body.watch-mode .dt-n { font-size: 48v
     });
     return k !== null && e !== null && e > k ? e - k : null;
   }
-  var APP_BUILD = "v173";
+  var APP_BUILD = "v174";
   function alignCueHeads() {
     Array.prototype.forEach.call(document.querySelectorAll(".cue-h"), function (h) {
       var card = h.closest(".b-right") || h.closest("section") || h.parentElement, rail = card && card.querySelector(".lcs-rail");
@@ -2791,8 +2791,20 @@ body.watch-mode .dt-k { font-size: 9vw; } body.watch-mode .dt-n { font-size: 48v
     lastText = ""; lastCalc = null;
   }
 
+  // this weekend's Resi cues are the source of truth: a synced or older list can't replace them
+  function resiEnforce() {
+    if (!WEEK_RESI || !WEEK_RESI.msgParts) return;
+    var w = WEEK_RESI.msgParts, cur = state.msgParts || [];
+    var same = cur.length === w.length && cur.every(function (p, i) { return String(p.name) === String(w[i].name) && String(p.at || "") === String(w[i].at || ""); });
+    if (!same) {
+      state.msgParts = JSON.parse(JSON.stringify(w)); state.weekResi = WEEK_RESI.id;
+      try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) {}
+      if (typeof renderParts === "function") setTimeout(renderParts, 0);
+    }
+  }
   function compute() {
     if (prog() === "switch") return computeSwitch();
+    resiEnforce();
     $("res-h").textContent = "Hit play at";
     var song = state.mode === "song";
     var v = {}, bad = [];
