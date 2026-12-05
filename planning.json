@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-04T19:56:54Z",
+  "updated": "2026-12-05T19:36:27Z",
   "weekend": {
     "plan_id": "93135714",
     "title": "Lift Your Hands",
@@ -128,7 +128,7 @@
         "section": "M E S S A G E",
         "length": 2160,
         "position": "during",
-        "description": "* Pastor Craig will lead BAND into worship!",
+        "description": "* Pastor Craig will lead BAND into worship!\n- Exodus 17, Moses holding the staff (Band come out)",
         "key": null,
         "notes": [
           {
@@ -246,6 +246,39 @@
             "content": "Stage speaker lighting "
           }
         ],
+        "lead": null
+      },
+      {
+        "title": "Alleluia",
+        "type": "song",
+        "section": "Worship",
+        "length": 258,
+        "position": "during",
+        "description": null,
+        "key": "A",
+        "notes": [],
+        "lead": null
+      },
+      {
+        "title": "God I'm Just Grateful",
+        "type": "song",
+        "section": "Worship",
+        "length": 303,
+        "position": "during",
+        "description": null,
+        "key": "E",
+        "notes": [],
+        "lead": null
+      },
+      {
+        "title": "What A God",
+        "type": "song",
+        "section": "Worship",
+        "length": 431,
+        "position": "during",
+        "description": null,
+        "key": "A",
+        "notes": [],
         "lead": null
       },
       {
