@@ -2043,13 +2043,13 @@ body.gr-mode .bd-sub { font-size: clamp(0.85rem, 2vh, 1.6rem); }
   // this weekend's message times from Resi, pushed with the app; each device picks them up once
   // this weekend's session (from the ProTools markers), applied once per device
   // ProTools session !NKC.11.21-22 (markers): lengths chosen so each part lands on its rounded marker
-  // !NKC.12.5-6 (Dropbox export, samples at 48 kHz): Cover 5:00.000, Begins Now clip 7:53.674 (59.94 TC 7:53:12), The Joy 8:20.884,
-  // The Love of Jesus 13:09.975, Holy Forever 18:43.308, STAGE TOSS 25:53.308 (final downbeat; END 36:59.975 sits after the post-message song)
-  var WEEK = { id: "2026-12-05a", len: "25:53", target: "17:45", countdown: "5:00", mode: "song",
+  // !NKC.12.5-6, Sunday export (samples at 48 kHz): Cover 5:00.000, BEGINS NOW 7:53.684, The Joy 8:20.884, The Love of Jesus 13:09.975,
+  // Holy Forever 18:43.308, STAGE TOSS 25:43.308 (final downbeat), LOVE OF JESUS ENDING 32:56.642, END 35:32.317
+  var WEEK = { id: "2026-12-06a", len: "25:43", target: "17:45", countdown: "5:00", mode: "song",
     items: [
       { t: "song", label: "The Joy / Joy To The World", len: "4:49" },
       { t: "song", label: "The Love of Jesus", len: "5:33" },
-      { t: "song", label: "Holy Forever", len: "7:10" }
+      { t: "song", label: "Holy Forever", len: "7:00" }
     ],
     // Resi cues come later in the week
     msgParts: [
@@ -2150,11 +2150,12 @@ body.gr-mode .bd-sub { font-size: clamp(0.85rem, 2vh, 1.6rem); }
   // Resi cues for 12/5-6 (Lift Your Hands), measured from MSG START (1:22:29.68): Keys Start 18:25, Worship Reprise 27:37,
   // HANDS 33:59, Keys End 39:49. The reprise is The Love of Jesus (full band) = session marker "4) LOVE OF JESUS ENDING"
   // at 32:56.000 (sample 94848000), played by hand; the clip runs 4:04, so it ends about 31:41 after Message Start.
-  var WEEK_RESI = { id: "2026-12-05-resi2", newWeek: true, msgParts: [
+  // Sunday's reprise clip runs 2:36 (32:56.642 to END 35:32.317), so it ends about 30:13 after Message Start
+  var WEEK_RESI = { id: "2026-12-06-resi3", newWeek: true, msgParts: [
     { name: "Message Start", at: "0:00" },
     { name: "Keys Start", at: "18:25" },
     { name: "Worship Reprise: The Love of Jesus", at: "27:37" },
-    { name: "Reprise Ends", at: "31:41" },
+    { name: "Reprise Ends", at: "30:13" },
     { name: "HANDS", at: "33:59" },
     { name: "Keys End", at: "39:49" }
   ] };
@@ -2164,7 +2165,7 @@ body.gr-mode .bd-sub { font-size: clamp(0.85rem, 2vh, 1.6rem); }
     try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) {}
   }
   // the weekly data this version of the app carries; older data in sync never overwrites it
-  var DATA_VER = "2026-12-05c";
+  var DATA_VER = "2026-12-06a";
   // how long Keys lasts (Keys to Keys End), from the message cues, or null
   function keysLasts() {
     var k = null, e = null;
@@ -2175,7 +2176,7 @@ body.gr-mode .bd-sub { font-size: clamp(0.85rem, 2vh, 1.6rem); }
     });
     return k !== null && e !== null && e > k ? e - k : null;
   }
-  var APP_BUILD = "v177";
+  var APP_BUILD = "v178";
   function alignCueHeads() {
     Array.prototype.forEach.call(document.querySelectorAll(".cue-h"), function (h) {
       var card = h.closest(".b-right") || h.closest("section") || h.parentElement, rail = card && card.querySelector(".lcs-rail");
@@ -3691,9 +3692,9 @@ body.gr-mode .bd-sub { font-size: clamp(0.85rem, 2vh, 1.6rem); }
   // Memory Locations from each session's markers (seconds into the session)
   var MARKERS = {
     weekend: [
-      { n: "Start", t: 0 }, { n: "Cover", t: 300.000 }, { n: "Begins Now", t: 473.674 }, { n: "The Joy / Joy To The World", t: 500.884 },
-      { n: "The Love of Jesus", t: 789.975 }, { n: "Holy Forever", t: 1123.308 }, { n: "End", t: 1553.308 },
-      { n: "Worship Reprise: The Love of Jesus", t: 1976.000 }
+      { n: "Start", t: 0 }, { n: "Cover", t: 300.000 }, { n: "Begins Now", t: 473.684 }, { n: "The Joy / Joy To The World", t: 500.884 },
+      { n: "The Love of Jesus", t: 789.975 }, { n: "Holy Forever", t: 1123.308 }, { n: "End", t: 1543.308 },
+      { n: "Worship Reprise: The Love of Jesus", t: 1976.642 }
     ],
     "switch": [
       { n: "10-Minute Countdown", t: 0 }, { n: "Begins Now", t: 832.000 }, { n: "I Thank God", t: 858.000 },
@@ -6069,7 +6070,7 @@ body.gr-mode .bd-sub { font-size: clamp(0.85rem, 2vh, 1.6rem); }
   }
   // ---------- BAND VIEW (#band): the band's moments only ----------
   // this weekend's message moments for the band (times count from Message Start; spoken lines from Planning Center)
-  var BAND_WEEK = { week: "2026-12-05a",
+  var BAND_WEEK = { week: "2026-12-06a",
     extra: [
       { at: "19:00", n: "Live keys in", who: "Keys", line: "Trying to battle alone" },
       { at: "21:00", n: "Band walks out", who: "Band", line: "We lift up holy hands" }
