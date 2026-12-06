@@ -1642,6 +1642,9 @@ body.gr-mode .bd-a2hs, body.gr-mode .bd-awake { display: none !important; }
 .bd-t { font-weight: 600; } .bd-t .mono-d { width: 0.6em; } .bd-t .mono-s { display: none; } .bd-t .mono-o { width: auto; }
 .bd-in { font-weight: 700; } .bd-in .mono-d { width: 0.6em; } .bd-in-w { font-family: var(--display); font-weight: 700; margin-right: 0.25em; font-size: 0.8em; opacity: 0.85; }
 .bd-prog-t { font-weight: 600; } .bd-prog-t .mono-d { width: 0.6em; } .bd-prog-w { font-family: var(--display); font-weight: 700; }
+/* the leader's name, like the booth's cue sheet */
+.bd-ledk { color: #7c86a6; font-weight: 600; }
+.bd-ld { color: #6fe3ee; font-weight: 800; font-size: 1.14em; }
 /* band views: the message gets its own color (orchid), clearly apart from worship and HANDS */
 #bandView [data-g="msg"] { --g: #ffd166; --gbg: rgba(255,209,102,0.13); --gbd: rgba(255,209,102,0.50); }
 #bandView [data-g="cue"] { --g: #b48cff; --gbg: rgba(180,140,255,0.15); --gbd: rgba(180,140,255,0.55); }
@@ -1650,8 +1653,9 @@ body.gr-mode .bd-a2hs, body.gr-mode .bd-awake { display: none !important; }
 #bandView [data-g="stage"], #bandView [data-g="hands"] { --g: #ff6b62; --gbg: rgba(255,107,98,0.14); --gbd: rgba(255,107,98,0.52); }
 /* timeline ribbon */
 .bd-rib { position: relative; padding-top: 0; }
-.bd-rib-labels { display: none; position: relative; height: 1.4em; }
-.bd-rib-labels span { position: absolute; top: 0; transform: translateX(0); white-space: nowrap; font-weight: 800; font-size: 0.72rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--g); }
+.bd-rib-labels { display: block; position: relative; height: 1.3em; margin-bottom: 2px; }
+.bd-rib-labels span { position: absolute; top: 0; transform: translateX(0); white-space: nowrap; font-weight: 800; font-size: 0.6rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--g); }
+.bd-rib-labels span[hidden] { display: none; }
 .bd-rib-track { display: flex; height: 8px; border-radius: 999px; overflow: hidden; background: rgba(255,255,255,0.06); }
 .bd-rib-track i { display: block; height: 100%; background: var(--g); opacity: 0.85; border-right: 1px solid rgba(5,7,15,0.6); }
 .bd-rib-track i.past { opacity: 0.35; }
@@ -2264,7 +2268,7 @@ body.gr-mode .bd-prog-t { font-size: clamp(0.85rem, 2vh, 1.6rem); margin-top: 0.
     });
     return k !== null && e !== null && e > k ? e - k : null;
   }
-  var APP_BUILD = "v185";
+  var APP_BUILD = "v186";
   function alignCueHeads() {
     Array.prototype.forEach.call(document.querySelectorAll(".cue-h"), function (h) {
       var card = h.closest(".b-right") || h.closest("section") || h.parentElement, rail = card && card.querySelector(".lcs-rail");
@@ -6205,6 +6209,7 @@ body.gr-mode .bd-prog-t { font-size: clamp(0.85rem, 2vh, 1.6rem); margin-top: 0.
   // ---------- BAND VIEW (#band): the band's moments only ----------
   // this weekend's message moments for the band (times count from Message Start; spoken lines from Planning Center)
   var BAND_WEEK = { week: "2026-12-06a",
+    stageLead: [{ at: "13:00", lead: "Megan" }, { lead: "Mike" }],
     extra: [
       { at: "19:00", n: "Live Keys", who: "Keys", line: "Trying to battle alone" },
       { at: "21:00", n: "Band Walks Out", who: "Band", line: "We lift up holy hands" }
@@ -6249,7 +6254,10 @@ body.gr-mode .bd-prog-t { font-size: clamp(0.85rem, 2vh, 1.6rem); margin-top: 0.
       if (/begins now/i.test(n)) { out.push({ t: r.t, n: "Begins Now", cls: "pre", g: "worship", sec: "Worship" }); return; }
       if (r.song) { var si = pcSongInfo(n); out.push({ t: r.t, n: n, cls: "song", g: "worship", sec: "Worship", ld: r.ld, key: si && si.key, notes: si ? si.notes : [] }); return; }
       if (n === "Final downbeat" || n === "Worship ends") { out.push({ t: r.t, n: "Final Downbeat", cls: "pre", g: "worship", sec: "Worship" }); return; }
-      if (n === "Stagetime") { out.push({ t: r.t, n: "Stagetime", cls: "stage", g: "stage", sec: "Stagetime", notes: ["Band under the Campus Pastor until the offering videos"] }); return; }
+      if (n === "Stagetime") {
+        var sl = null; if (wk && wk.stageLead) wk.stageLead.forEach(function (x) { if (sl === null && (!x.at || parseDur(x.at) * 60 === focus.sv.sec || parseDur(x.at) === focus.sv.sec / 60)) sl = x.lead; });
+        out.push({ t: r.t, n: "Stagetime", cls: "stage", g: "stage", sec: "Stagetime", ld: sl, notes: ["Bands remain under the Campus Pastor until the offering videos begin"] }); return;
+      }
       if (/^keys start|^keys end/i.test(n)) { out.push({ t: r.t, n: n, cls: "msg", g: "cue", sec: "Message", who: "Keys" }); return; }
       if (n === "HANDS") { out.push({ t: r.t, n: "HANDS", cls: "msg", g: "hands", sec: "Message", msgEnd: true }); return; }
     });
@@ -6330,7 +6338,7 @@ body.gr-mode .bd-prog-t { font-size: clamp(0.85rem, 2vh, 1.6rem); margin-top: 0.
         var head = "";
         if (r.sec && r.sec !== lastSec) { lastSec = r.sec; head = '<li class="bd-sec" data-g="' + (r.sec === "Before Service" ? "pre" : r.sec === "Worship" ? "worship" : r.sec === "Stagetime" ? "stage" : "msg") + '"><span class="vx-chip">' + esc(r.sec) + "</span></li>"; }
         var sub = [];
-        if (r.ld) sub.push(esc(r.ld));
+        if (r.ld) sub.push('<span class="bd-ld">' + esc(r.ld) + "</span>");
         if (r.who) sub.push('<span class="bd-who">' + esc(r.who) + "</span>");
         if (r.line) sub.push('<span class="bd-cue">\u201c' + esc(r.line) + "\u201d</span>");
         (r.notes || []).forEach(function (nt) { sub.push(esc(nt)); });
@@ -6382,10 +6390,10 @@ body.gr-mode .bd-prog-t { font-size: clamp(0.85rem, 2vh, 1.6rem); margin-top: 0.
     var nowCard = $("bdNow"), cur = curI >= 0 && rows.length && now >= rows[0].t ? rows[curI] : null;
     if (inMsg) {
       var lastMom = null; for (var q = mi + 1; q <= curI; q++) lastMom = rows[q];
-      bdNowSet("Message", lastMom ? "Last: " + lastMom.n + " \u00b7 " + msClock(lastMom.t).replace(/:\d\d (AM|PM)$/, " $1") : "", "msg", rows[mi].t, me.t, now, "left in the message");
+      bdNowSet("Message", lastMom ? "Last: " + esc(lastMom.n) + " \u00b7 " + msClock(lastMom.t).replace(/:\d\d (AM|PM)$/, " $1") : "", "msg", rows[mi].t, me.t, now, "left in the message");
     } else if (cur && nextI >= 0) {
       var meta = [];
-      if (cur.ld) meta.push(cur.ld); if (cur.key) meta.push("Key of " + cur.key);
+      if (cur.ld) meta.push('<span class="bd-ld">' + esc(cur.ld) + "</span>"); if (cur.key) meta.push("Key of " + esc(cur.key));
       bdNowSet(cur.n, meta.join(" \u00b7 "), cur.g || "msg", cur.t, rows[nextI].t, now, "left");
     } else nowCard.hidden = true;
     // the timeline ribbon: the whole service, colored by section, with a playhead
@@ -6399,24 +6407,51 @@ body.gr-mode .bd-prog-t { font-size: clamp(0.85rem, 2vh, 1.6rem); margin-top: 0.
         rows.forEach(function (r, j) {
           var e = j < rows.length - 1 ? rows[j + 1].t : t1, w = Math.max(0, (e - r.t) / span * 100);
           segs += '<i data-g="' + (r.g || "msg") + '" data-i="' + j + '" style="width:' + w.toFixed(3) + '%"></i>';
-          var lab = r.sec && r.sec !== lastG ? r.sec : null;
-          if (lab) { lastG = r.sec; labs += '<span data-g="' + (r.g || "msg") + '" style="left:' + ((r.t - t0) / span * 100).toFixed(2) + '%">' + esc(r.sec === "Before Service" ? "Pre" : r.sec) + "</span>"; }
+          var rl = bdRibLabel(r), lab = rl && rl !== lastG ? rl : null;
+          if (rl) lastG = rl;
+          if (lab) labs += '<span data-g="' + (r.g || "msg") + '" style="left:' + ((r.t - t0) / span * 100).toFixed(2) + '%">' + esc(lab) + "</span>";
         });
-        $("bdRibT").innerHTML = segs; $("bdRibL").innerHTML = labs;
+        $("bdRibT").innerHTML = segs; $("bdRibL").innerHTML = labs; rib._fitW = 0;
       }
       var pct = Math.max(0, Math.min(100, (now - t0) / span * 100));
       $("bdRibH").style.left = pct + "%"; $("bdRibH").hidden = now < t0;
       Array.prototype.forEach.call($("bdRibT").children, function (el) { el.classList.toggle("past", +el.getAttribute("data-i") < curI); });
-      // keep labels from running off the right edge
-      Array.prototype.forEach.call($("bdRibL").children, function (el) { var l = parseFloat(el.style.left); el.style.transform = l > 85 ? "translateX(-100%)" : ""; });
+      // place labels by importance; each shows unless it would overlap one already placed
+      var lw = $("bdRibL").clientWidth;
+      if (lw && rib._fitW !== lw) {
+        rib._fitW = lw;
+        var PRI = ["Worship", "Message", "Band", "Stagetime", "Keys", "Prayer", "Reprise", "Countdown", "Walk-In", "Close"];
+        var labsEl = Array.prototype.slice.call($("bdRibL").children), placed = [];
+        labsEl.forEach(function (el) { el.style.transform = ""; el.hidden = false; });
+        labsEl.slice().sort(function (x, y) { return PRI.indexOf(x.textContent) - PRI.indexOf(y.textContent); }).forEach(function (el) {
+          var left = parseFloat(el.style.left) / 100 * lw, w = el.offsetWidth;
+          if (left + w > lw) { el.style.transform = "translateX(-100%)"; left -= w; }
+          var clash = placed.some(function (p) { return left < p[1] + 6 && left + w + 6 > p[0]; });
+          el.hidden = clash; if (!clash) placed.push([left, left + w]);
+        });
+      }
       rib.hidden = false;
     } else rib.hidden = true;
+  }
+  function bdRibLabel(r) {
+    var n = r.n || "";
+    if (/^Countdown/i.test(n)) return "Countdown";
+    if (/^Walk-?In/i.test(n)) return "Walk-In";
+    if (r.sec === "Worship") return "Worship";
+    if (n === "Stagetime") return "Stagetime";
+    if (r.msg0) return "Message";
+    if (/^Keys:|^Live Keys/i.test(n)) return "Keys";
+    if (/^Band Walks/i.test(n)) return "Band";
+    if (r.g === "worship") return "Reprise";
+    if (/^HANDS/i.test(n)) return "Prayer";
+    if (/^Keys End/i.test(n)) return "Close";
+    return null;
   }
   function bdNowSet(name, sub, g, a, b, now, word) {
     var card = $("bdNow"); card.hidden = false;
     if (card.getAttribute("data-g") !== g) card.setAttribute("data-g", g);
     if ($("bdNowN").textContent !== name) $("bdNowN").textContent = name;
-    if ($("bdNowSub").textContent !== sub) $("bdNowSub").textContent = sub;
+    setHtml($("bdNowSub"), sub);
     var tot = Math.max(1, b - a), el = Math.max(0, Math.min(tot, now - a));
     $("bdProgF").style.width = (el / tot * 100).toFixed(2) + "%";
     var ta = bdCount(el), tb = bdCount(tot - el) + " " + word;
