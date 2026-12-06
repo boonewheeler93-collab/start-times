@@ -2048,7 +2048,8 @@ body.gr-mode .bd-sub { font-size: clamp(0.85rem, 2vh, 1.6rem); }
   // after Stage Toss, let ProTools run on to 26:00 (Holy Forever's last audio ends 25:52.5; silent until 32:56.6), pause there,
   // then cue the post-message reprise
   var WEEK = { id: "2026-12-06a", len: "25:43", target: "17:45", countdown: "5:00", mode: "song",
-    endPause: { at: 1560.000, cue: 1976.642, cueName: "Worship Reprise: The Love of Jesus" },
+    // after the reprise, the pad runs on: stop at PAD END (54:07.993) and reset ProTools to 0:00 for the next service
+    endPause: { at: 1560.000, cue: 1976.642, cueName: "Worship Reprise: The Love of Jesus", padEnd: 3247.993 },
     items: [
       { t: "song", label: "The Joy / Joy To The World", len: "4:49" },
       { t: "song", label: "The Love of Jesus", len: "5:33" },
@@ -2179,7 +2180,7 @@ body.gr-mode .bd-sub { font-size: clamp(0.85rem, 2vh, 1.6rem); }
     });
     return k !== null && e !== null && e > k ? e - k : null;
   }
-  var APP_BUILD = "v179";
+  var APP_BUILD = "v180";
   function alignCueHeads() {
     Array.prototype.forEach.call(document.querySelectorAll(".cue-h"), function (h) {
       var card = h.closest(".b-right") || h.closest("section") || h.parentElement, rail = card && card.querySelector(".lcs-rail");
@@ -4930,6 +4931,19 @@ body.gr-mode .bd-sub { font-size: clamp(0.85rem, 2vh, 1.6rem); }
     // ProTools jumps back to where playback started when it stops; put it back where it stopped (a pause)
     setTimeout(function () { locateTo(here, "where it stopped"); }, 700);
   }
+  // the reprise plays on through the pad; at PAD END, stop and go back to 0:00
+  function padEndCheck() {
+    var ep = lastCalc && lastCalc.program !== "switch" && WEEK.endPause && WEEK.endPause.padEnd ? WEEK.endPause : null;
+    if (!ep || link.checking || linkOff() || !link.out || !link.inp || !ptMoving()) return;
+    if (link.startPending || link.jumpCand || !link.tcAt || !link.firstQF || link.tcAt <= link.firstQF + 40) return;   // fresh timecode only
+    var pos = ptPosNow(); if (pos === null) return;
+    if (pos >= ep.cue - 2 && pos < ep.padEnd - 0.2) { link.padBelow = link.firstQF; return; }   // this playback is in the reprise / pad
+    if (pos < ep.padEnd || pos > ep.padEnd + 15 || link.padBelow !== link.firstQF || link.padStopped === link.firstQF) return;
+    link.padStopped = link.firstQF;
+    ptLog("Pad ended at PAD END (" + fmtDur(Math.floor(ep.padEnd)) + "): ProTools stopped and reset to 0:00");
+    ptSend(MMC_STOP, "Stop (PAD END)", null, true);
+    setTimeout(function () { locateTo(0, "top of the session"); }, 700);
+  }
   function swSegmentStop() {
     if (!lastCalc || lastCalc.program !== "switch" || linkOff() || !link.out || !link.inp || link.checking || !ptMoving()) return;
     if (link.startPending || link.jumpCand || !link.tcAt || !link.firstQF || link.tcAt <= link.firstQF + 40) return;   // fresh timecode only
@@ -4952,6 +4966,7 @@ body.gr-mode .bd-sub { font-size: clamp(0.85rem, 2vh, 1.6rem); }
   function autoTick() {
     var now = nowMs();
     endStopCheck();
+    padEndCheck();
     swSegmentStop();
     if (linkOff()) { renderLink(null, now); return; }
     var n = state.auto && link.out ? nextAuto(now) : null;
