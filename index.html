@@ -1645,6 +1645,15 @@ body.gr-mode .bd-a2hs, body.gr-mode .bd-awake { display: none !important; }
 /* the leader's name, like the booth's cue sheet */
 .bd-ledk { color: #7c86a6; font-weight: 600; }
 .bd-ld { color: #6fe3ee; font-weight: 800; font-size: 1.14em; }
+/* booth: Green Room Message */
+.grm { margin-top: 14px; padding: 12px; border-radius: 14px; border: 1px solid rgba(255,209,102,0.35); background: rgba(255,209,102,0.05); }
+.grm-h { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 8px; }
+.grm-k { font-weight: 800; } .grm-s { color: #ffd166; font-weight: 700; font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+.grm-row { display: flex; gap: 8px; }
+.grm-row input { flex: 1; min-width: 0; font: inherit; font-weight: 600; color: var(--ink); background: var(--field); border: 1px solid var(--glass-line); border-radius: 12px; padding: 8px 12px; min-height: 44px; }
+.grm-send { font: inherit; font-weight: 800; padding: 0 18px; border-radius: 12px; border: 0; background: linear-gradient(180deg, #ffe08a, #ffc23d); color: #1a1405; min-height: 44px; }
+.grm-quick { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.grm-quick button { font: inherit; font-size: 0.82rem; font-weight: 700; padding: 5px 12px; border-radius: 999px; min-height: 34px; }
 /* band views: the message gets its own color (orchid), clearly apart from worship and HANDS */
 #bandView [data-g="msg"] { --g: #ffd166; --gbg: rgba(255,209,102,0.13); --gbd: rgba(255,209,102,0.50); }
 #bandView [data-g="cue"] { --g: #b48cff; --gbg: rgba(180,140,255,0.15); --gbd: rgba(180,140,255,0.55); }
@@ -2145,6 +2154,11 @@ body.gr-mode .bd-prog-t { font-size: clamp(0.85rem, calc(2 * var(--grvh)), 1.6re
     <section class="b-times" aria-labelledby="bTimesH">
       <h3 class="b-times-h" id="bTimesH">Start times</h3>
       <ul class="b-times-list" id="bTimesList"></ul>
+      <div class="grm" id="bGrm">
+        <div class="grm-h"><span class="grm-k">Green Room Message</span><span class="grm-s" id="bGrmS"></span></div>
+        <div class="grm-row"><input type="text" id="bGrmT" maxlength="100" placeholder="Type a message for the Green Room" autocomplete="off"><button type="button" class="grm-send" id="bGrmSend">Send</button><button type="button" class="ghost" id="bGrmClr" hidden>Clear</button></div>
+        <div class="grm-quick"><button type="button" class="ghost" data-grm="Band to the side door">Band to the side door</button><button type="button" class="ghost" data-grm="Message running long">Message running long</button><button type="button" class="ghost" data-grm="2 minutes">2 minutes</button></div>
+      </div>
       <div class="tgt-adj" id="bTgt"><span class="tgt-k">Set Timing</span><span class="tgt-v" id="bTgtV"></span><button type="button" class="ghost" id="bTgtEarly">−5 s</button><button type="button" class="ghost" id="bTgtLate">+5 s</button><button type="button" class="ghost" id="bTgtPlan">Back to Plan</button></div>
       <div class="test-run"><span>Test run, hit play in</span><button type="button" class="ghost" data-test="2">2 min</button><button type="button" class="ghost" data-test="3">3 min</button><button type="button" class="ghost" data-test="5">5 min</button></div>
     </section>
@@ -2379,7 +2393,7 @@ body.gr-mode .bd-prog-t { font-size: clamp(0.85rem, calc(2 * var(--grvh)), 1.6re
     });
     return k !== null && e !== null && e > k ? e - k : null;
   }
-  var APP_BUILD = "v189";
+  var APP_BUILD = "v190";
   function alignCueHeads() {
     Array.prototype.forEach.call(document.querySelectorAll(".cue-h"), function (h) {
       var card = h.closest(".b-right") || h.closest("section") || h.parentElement, rail = card && card.querySelector(".lcs-rail");
@@ -5328,7 +5342,7 @@ body.gr-mode .bd-prog-t { font-size: clamp(0.85rem, calc(2 * var(--grvh)), 1.6re
   var FB_VERSION = "10.12.2";
   // every device unlocks with one shared password for this sign-in
   var SYNC_LOGIN = window.START_TIMES_LOGIN || "booth@northland-start-times.app";
-  var SHARED = ["rehearsal", "testRun", "reports", "msgParts", "msgLateKey", "mode", "len", "target", "walkin", "set", "items", "countdown", "b2f", "walkBackup", "cutoff", "sat", "stage", "msg", "lower", "services", "clockOff", "auto", "cueLead", "live", "skips", "swStart", "swServices", "swItems", "swLive", "dropBy", "ptCues", "walkSong", "stageAt", "weekVer"];
+  var SHARED = ["grMsg", "rehearsal", "testRun", "reports", "msgParts", "msgLateKey", "mode", "len", "target", "walkin", "set", "items", "countdown", "b2f", "walkBackup", "cutoff", "sat", "stage", "msg", "lower", "services", "clockOff", "auto", "cueLead", "live", "skips", "swStart", "swServices", "swItems", "swLive", "dropBy", "ptCues", "walkSong", "stageAt", "weekVer"];
   var sync = { ready: false, applying: false, user: null, db: null, timer: null, device: "", role: "", peers: {}, booth: null, lastTele: "", teleAt: 0, err: "", offs: [] };
   try { sync.device = localStorage.getItem("st-device") || ""; } catch (e) {}
   if (!sync.device) { sync.device = "d" + Math.random().toString(36).slice(2, 10); try { localStorage.setItem("st-device", sync.device); } catch (e) {} }
@@ -5667,6 +5681,25 @@ body.gr-mode .bd-prog-t { font-size: clamp(0.85rem, calc(2 * var(--grvh)), 1.6re
     $("bTgt").classList.toggle("off-plan", d !== 0);
     $("bTgtPlan").disabled = d === 0;
   }
+  // GREEN ROOM MESSAGE: shows on the Green Room's visualizer for 30 seconds
+  var GRM_SECS = 30;
+  function grmSend(text) {
+    text = String(text || "").replace(/\s+/g, " ").trim().slice(0, 100); if (!text) return;
+    state.grMsg = { text: text, id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), at: nowMs() };
+    ptLog("Green Room message sent: \u201c" + text + "\u201d"); persist(); grmRender();
+    $("bGrmT").value = "";
+  }
+  function grmRender() {
+    var m = state.grMsg, left = m && m.at ? GRM_SECS - (nowMs() - m.at) / 1000 : -1, on = left > 0 && m.text;
+    var st = on ? "Showing in the Green Room \u00b7 0:" + String(Math.ceil(left)).padStart(2, "0") + " left" : "";
+    if ($("bGrmS").textContent !== st) $("bGrmS").textContent = st;
+    $("bGrmClr").hidden = !on;
+  }
+  setInterval(grmRender, 500);
+  $("bGrmSend").addEventListener("click", function () { grmSend($("bGrmT").value); });
+  $("bGrmT").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); grmSend(this.value); } e.stopPropagation(); });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-grm]"), function (b) { b.addEventListener("click", function () { grmSend(b.getAttribute("data-grm")); }); });
+  $("bGrmClr").addEventListener("click", function () { state.grMsg = { text: "", id: "clear-" + Date.now().toString(36), at: nowMs() }; persist(); grmRender(); });
   $("bTgtEarly").addEventListener("click", function () { var c = parseDur(String(state.target || planTarget())); setTarget(c - 5, this); });
   $("bTgtLate").addEventListener("click", function () { var c = parseDur(String(state.target || planTarget())); setTarget(c + 5, this); });
   $("bTgtPlan").addEventListener("click", function () { setTarget(parseDur(planTarget()), this); });
@@ -6453,6 +6486,80 @@ body.gr-mode .bd-prog-t { font-size: clamp(0.85rem, calc(2 * var(--grvh)), 1.6re
     var cv = $("bdVizC"), ctx = cv.getContext("2d"), t0 = performance.now(), last = 0;
     var VIZC = { pre: [111,227,238], worship: [95,227,154], stage: [255,107,98], hands: [255,107,98], msg: [255,209,102], cue: [180,140,255] };
     var off = document.createElement("canvas"), oc = off.getContext("2d");
+    var gmLayer = document.createElement("canvas"), gl = gmLayer.getContext("2d"), gmOn = false, gmM = 0;
+    var grmSeenId = null, grmShownAt = 0, gmKey = "", gmMask = document.createElement("canvas"), gmTint = document.createElement("canvas"), gmPts = [], gmParts = [];
+    // white letters on a transparent canvas the size of the picture, plus sample points inside the letters
+    function gmBuild(text, W, H) {
+      var key = text + "|" + W + "|" + H; if (gmKey === key) return; gmKey = key;
+      gmMask.width = gmTint.width = W; gmMask.height = gmTint.height = H;
+      var mc = gmMask.getContext("2d"), fs = Math.round(H * 0.3), lines;
+      function lay() {
+        mc.font = "800 " + fs + "px Manrope, 'Segoe UI', sans-serif"; lines = []; var ln = "";
+        text.split(" ").forEach(function (wd) { var tr = ln ? ln + " " + wd : wd; if (mc.measureText(tr).width > W * 0.88 && ln) { lines.push(ln); ln = wd; } else ln = tr; }); if (ln) lines.push(ln);
+      }
+      lay(); while ((lines.length * fs * 1.08 > H * 0.8 || lines.some(function (l) { return mc.measureText(l).width > W * 0.9; })) && fs > 8) { fs = Math.round(fs * 0.9); lay(); }
+      mc.clearRect(0, 0, W, H); mc.fillStyle = "#fff"; mc.textAlign = "center"; mc.textBaseline = "middle";
+      var lh = fs * 1.08, y0 = H / 2 - (lines.length - 1) * lh / 2;
+      lines.forEach(function (l, i) { mc.fillText(l, W / 2, y0 + i * lh); });
+      var d = mc.getImageData(0, 0, W, H).data, step = Math.max(2, Math.round(Math.sqrt(W * H / 14000))); gmPts = [];
+      for (var y = 0; y < H; y += step) for (var x = 0; x < W; x += step) if (d[(y * W + x) * 4 + 3] > 140) gmPts.push([x, y]);
+      gmPts.step = step;
+    }
+    function gmTinted(c, a) {   // the letters in a color
+      var tc = gmTint.getContext("2d"); tc.globalCompositeOperation = "source-over"; tc.clearRect(0, 0, gmTint.width, gmTint.height);
+      tc.drawImage(gmMask, 0, 0); tc.globalCompositeOperation = "source-in"; tc.fillStyle = c; tc.fillRect(0, 0, gmTint.width, gmTint.height); return gmTint;
+    }
+    function gmFromPicture() {   // the letters, filled with what the visualizer is drawing right now
+      var tc = gmTint.getContext("2d"); tc.globalCompositeOperation = "source-over"; tc.clearRect(0, 0, gmTint.width, gmTint.height);
+      tc.drawImage(off, 0, 0); tc.globalCompositeOperation = "destination-in"; tc.drawImage(gmMask, 0, 0); return gmTint;
+    }
+    function gmSpeak(text, W, H, t, kick, m, age) {
+      gmBuild(text, W, H);
+      var cx = W / 2, cy = H / 2, light = rgba(col, 1, 70);
+      if (gmLayer.width !== W || gmLayer.height !== H) { gmLayer.width = W; gmLayer.height = H; }
+      gl.globalCompositeOperation = "source-over"; gl.globalAlpha = 1; gl.clearRect(0, 0, W, H);
+      gmOn = true; gmM = m;
+      if (mode === "tunnel") {
+        // glows faintly at the heart of the tunnel (into the picture, so the zoom sweeps it out into the trails) ...
+        var z = 0.86 + 0.08 * kick; oc.save(); oc.globalCompositeOperation = "lighter"; oc.globalAlpha = m * (0.1 + 0.12 * kick);
+        oc.drawImage(gmTinted(light), cx - cx * z, cy - cy * z, W * z, H * z); oc.restore();
+        // ... and is readable on top, in the tunnel's own light
+        gl.globalAlpha = 0.5 + 0.25 * kick; gl.drawImage(gmTinted(light), 0, 0);
+        gl.globalAlpha = 1; gl.globalCompositeOperation = "lighter"; gl.drawImage(gmFromPicture(), 0, 0); gl.globalCompositeOperation = "source-over";
+      } else if (mode === "ripples") {
+        // the rings show through the letters, which brighten as each ring passes
+        var ringHit = 0; rings.forEach(function (r) { ringHit = Math.max(ringHit, r.a * Math.max(0, 1 - Math.abs(r.r - Math.min(W, H) * 0.35) / (H * 0.25))); });
+        gl.globalAlpha = 0.62 + 0.2 * kick + 0.18 * ringHit; gl.drawImage(gmTinted(light), 0, 0);
+        gl.globalAlpha = 1; gl.globalCompositeOperation = "lighter"; gl.drawImage(gmFromPicture(), 0, 0); gl.globalCompositeOperation = "source-over";
+      } else if (mode === "bars") {
+        // spelled out in flickering LED segments
+        var st = gmPts.step || 3;
+        gl.globalAlpha = 0.28 + 0.12 * kick; gl.drawImage(gmTinted(light), 0, 0);
+        gmPts.forEach(function (p, i) {
+          var fl = 0.55 + 0.45 * Math.sin(t * 9 + p[0] * 0.21 + Math.sin(p[1] * 0.3 + t * 3));
+          gl.globalAlpha = Math.min(1, 0.6 + 0.5 * fl * (0.6 + 0.4 * kick)); gl.fillStyle = i % 9 === 0 ? "#fff" : light;
+          gl.fillRect(p[0] - st * 0.45, p[1] - st * 0.45, st * 0.9, st * 0.9);
+        });
+      } else if (mode === "starfield") {
+        // stars fly together into the letters, twinkle, then scatter back into the stream
+        if (!gmParts.length) gmPts.forEach(function (p) { var a = Math.random() * Math.PI * 2, d = Math.hypot(W, H) * (0.5 + Math.random() * 0.5); gmParts.push({ x: cx + Math.cos(a) * d, y: cy + Math.sin(a) * d, tx: p[0], ty: p[1], a: a }); });
+        var leaving = age > 27.5, formed = Math.max(0, Math.min(1, (age - 1.5) / 2)) * (leaving ? 0 : 1);
+        gl.globalAlpha = 0.32 * formed; gl.drawImage(gmTinted(light), 0, 0);
+        gmParts.forEach(function (q, i) {
+          var px = q.x, py = q.y;
+          if (!leaving) { q.x += (q.tx - q.x) * 0.07; q.y += (q.ty - q.y) * 0.07; }
+          else { q.x += Math.cos(q.a) * W * 0.04; q.y += Math.sin(q.a) * W * 0.04; }
+          gl.globalAlpha = 0.85 + 0.15 * Math.sin(t * 6 + i * 1.7); gl.strokeStyle = i % 4 === 0 ? "#fff" : light; gl.lineWidth = 2.2;
+          gl.beginPath(); gl.moveTo(px, py); gl.lineTo(q.x + 0.6, q.y + 0.6); gl.stroke();
+        });
+      } else {
+        // plasma, aurora, ribbons: the letters are made of the moving light itself, with a soft glow in the section color
+        var sh = 0.5 + 0.5 * Math.sin(t * 1.6);
+        gl.globalAlpha = 0.22 + 0.08 * sh; gl.drawImage(gmTinted(light), -2, -2, W + 4, H + 4);
+        gl.globalAlpha = 0.62 + 0.12 * sh; gl.drawImage(gmTinted(light), 0, 0);
+        gl.globalAlpha = 1; gl.globalCompositeOperation = "lighter"; gl.drawImage(gmFromPicture(), 0, 0); gl.globalCompositeOperation = "source-over";
+      }
+    }
     var col = [111,227,238], mode = "ribbons", stars = [], rings = [], lastBeat = -1;
     function rgba(c, a, lift) { lift = lift || 0; return "rgba(" + Math.min(255, (c[0] | 0) + lift) + "," + Math.min(255, (c[1] | 0) + lift) + "," + Math.min(255, (c[2] | 0) + lift) + "," + a + ")"; }
     function fade(W, H, a) { oc.globalCompositeOperation = "source-over"; oc.fillStyle = "rgba(0,0,0," + a + ")"; oc.fillRect(0, 0, W, H); }
@@ -6556,12 +6663,20 @@ body.gr-mode .bd-prog-t { font-size: clamp(0.85rem, calc(2 * var(--grvh)), 1.6re
       var kick = bpm ? Math.exp(-phase * 6) : 0.25 + 0.25 * Math.sin(t * 1.2);
       var beatNow = Math.floor(beats) !== lastBeat; lastBeat = Math.floor(beats);
       DRAW[mode](W, H, t, kick, beatNow);
+      // a message from the booth: the visualizer forms it, in its own style (30 s, timed from when it arrived here)
+      var gm = state.grMsg;
+      if (gm && gm.id !== grmSeenId) { grmSeenId = gm.id; grmShownAt = gm.text && nowMs() - (gm.at || 0) < 30000 ? Date.now() - Math.max(0, nowMs() - gm.at) : 0; gmParts = []; }
+      var gAge = grmShownAt ? (Date.now() - grmShownAt) / 1000 : 99, gOn = !!(gm && gm.text && gAge < 30);
+      $("bdViz").classList.toggle("has-msg", gOn);
+      gmOn = false; if (gOn) gmSpeak(gm.text, W, H, t, kick, Math.max(0, Math.min(1, gAge / 1.6, (30 - gAge) / 1.6)), gAge);
       oc.globalCompositeOperation = "source-over";
       var tl = "Media Player \u00b7 " + NAMES[mode]; if ($("xpTitle").textContent !== tl) $("xpTitle").textContent = tl;
       ctx.imageSmoothingEnabled = true; ctx.drawImage(off, 0, 0, w, h);
+      if (gmOn) { ctx.save(); ctx.globalCompositeOperation = "screen"; ctx.globalAlpha = gmM; ctx.drawImage(gmLayer, 0, 0, w, h); ctx.restore(); }
+
       // the status line, seek bar and tempo
       var nowEl = $("xpNow"), tEl = $("xpTime");
-      var label = st.label || "Ready";
+      var label = ($("bdViz").classList.contains("has-msg") ? "\u2709 " : "") + (st.label || "Ready");
       if (nowEl.textContent !== label) nowEl.textContent = label;
       var el = st.start ? Math.max(0, (Date.now() - st.start) / 1000) : 0, tt = String(Math.floor(el / 60)).padStart(2, "0") + ":" + String(Math.floor(el % 60)).padStart(2, "0");
       if (tEl.textContent !== tt) tEl.textContent = tt;
