@@ -1247,7 +1247,7 @@ body.pt-linked #bSheet li.can-cue { cursor: pointer; -webkit-user-select: none; 
 .lcs-row.drop.past .lcs-label, .vt-row[data-g="drop"].past .vt-n { opacity: 0.55; }
 
 /* every word capitalized in cue titles (cue sheets, booth, public timeline, Now card, Up next chip) */
-.lcs-label, .vt-n, .vx-now-name, .vx-next-k .vx-chip { text-transform: capitalize; }
+/* labels are title-cased by script (small words stay lowercase) */
 
 /* ===== big screens / multiviewer: fill the whole screen, nothing cut off ===== */
 @media (min-width: 900px) {
@@ -1327,7 +1327,7 @@ body.tv-mode .vx-next { grid-row: 2 !important; grid-column: 1 !important; align
   display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 1.5vh 2vw; }
 body.tv-mode .vx-next .vx-next-k { font-size: clamp(1.4rem, min(5vw, 8.5vh), 6rem); font-weight: 800; }
 body.tv-mode .vx-next .vx-at { font-size: clamp(1rem, min(2.6vw, 4.4vh), 3rem); }
-body.tv-mode .vx-then { text-transform: capitalize; display: block; margin-top: 1.2vh; margin-bottom: 1.5vh; line-height: 1.25; font-weight: 800; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;
+body.tv-mode .vx-then { display: block; margin-top: 1.2vh; margin-bottom: 1.5vh; line-height: 1.25; font-weight: 800; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;
   font-size: clamp(1.2rem, min(4vw, 6.6vh), 5rem); color: var(--ink, #eef1ff); }
 body.tv-mode .vx-then:empty { display: none; }
 .vx-then-k { font-size: 0.6em; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-3, #8a93b3); margin-right: 0.3em; vertical-align: 0.12em; }
@@ -1800,6 +1800,22 @@ body.gr-mode .bd-now-n { font-size: clamp(1.1rem, calc(3.2 * var(--grvh)), 2.6re
 body.gr-mode .bd-now-sub { font-size: clamp(0.85rem, calc(2.1 * var(--grvh)), 1.6rem); }
 body.gr-mode .bd-prog { height: calc(1.1 * var(--grvh)); margin-top: calc(1.4 * var(--grvh)); }
 body.gr-mode .bd-prog-t { font-size: clamp(0.85rem, calc(2 * var(--grvh)), 1.6rem); margin-top: calc(0.8 * var(--grvh)); }
+
+/* booth message cards: band view colors, and the band view's circling light on the next one */
+.b-parts .bp { position: relative; }
+.b-parts .bp[data-c="cue"] { --c: #b48cff; --cbg: rgba(180,140,255,0.14); --cbd: rgba(180,140,255,0.5); }
+.b-parts .bp[data-c="worship"] { --c: #5fe39a; --cbg: rgba(95,227,154,0.13); --cbd: rgba(95,227,154,0.5); }
+.b-parts .bp[data-c="hands"] { --c: #ff6b62; --cbg: rgba(255,107,98,0.14); --cbd: rgba(255,107,98,0.52); }
+.b-parts .bp[data-c="msg"] { --c: #ffd166; --cbg: rgba(255,209,102,0.13); --cbd: rgba(255,209,102,0.5); }
+.b-parts .bp[data-c] { background: linear-gradient(180deg, var(--cbg), rgba(255,255,255,0.025)); border-color: var(--cbd); }
+.b-parts .bp[data-c] .bpn { color: var(--c); }
+.b-parts .bp.next { animation: bpPulse 2.6s ease-in-out infinite; }
+@keyframes bpPulse { 0%, 100% { box-shadow: 0 0 0 1px var(--cbd), 0 0 14px var(--cbg); } 50% { box-shadow: 0 0 0 2px var(--c), 0 0 30px var(--cbd); } }
+.b-parts .bp.next::before, .lcs-row.next::before { content: ""; position: absolute; inset: -1px; border-radius: inherit; padding: 2px; pointer-events: none;
+  background: conic-gradient(from var(--bdSpin), transparent 0deg, transparent 250deg, var(--cbd, rgba(111,227,238,0.45)) 300deg, var(--c, #6fe3ee) 345deg, #fff 352deg, transparent 360deg);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+  animation: bdSpin 4.2s linear infinite; filter: drop-shadow(0 0 4px var(--c, #6fe3ee)); }
+@media (prefers-reduced-motion: reduce) { .b-parts .bp.next, .b-parts .bp.next::before, .lcs-row.next::before { animation: none; } }
 </style>
 </head>
 <body>
@@ -2393,7 +2409,7 @@ body.gr-mode .bd-prog-t { font-size: clamp(0.85rem, calc(2 * var(--grvh)), 1.6re
     });
     return k !== null && e !== null && e > k ? e - k : null;
   }
-  var APP_BUILD = "v190";
+  var APP_BUILD = "v191";
   function alignCueHeads() {
     Array.prototype.forEach.call(document.querySelectorAll(".cue-h"), function (h) {
       var card = h.closest(".b-right") || h.closest("section") || h.parentElement, rail = card && card.querySelector(".lcs-rail");
@@ -2410,7 +2426,7 @@ body.gr-mode .bd-prog-t { font-size: clamp(0.85rem, calc(2 * var(--grvh)), 1.6re
   (function titleCaseLabels() {
     var SEL = "h1, h2, h3, button, .b-lab, .modechip .mt, .ready-h, .ready-pill, .svc-chip, .reh-chip > span, .cued-t small, .b-times-h, .vx-next-k, .pill-s, .live-badge, summary, label.field-l, .field > label" +
       ", .lcs-label, .vt-n, .vx-chip, .vx-upd, .hero-label, label, th, td.dl, .lenlab, .ma-l, .tgt-k, .tgt-v, .sum > span, #bZone, .dl, td:first-child, .test-run > span, li:has(> .sw)" +
-      ", .bd-svc, .bd-n, .bd-next-k, .bd-now-n, .bd-sec, .bd-prog-t, .bd-tag";
+      ", .bd-svc, .bd-n, .bd-next-k, .bd-now-n, .bd-sec, .bd-prog-t, .bd-tag, .vx-then-t, .vx-now-name, .bpn";
     var MINOR = { a: 1, an: 1, the: 1, and: 1, but: 1, or: 1, nor: 1, for: 1, on: 1, at: 1, to: 1, from: 1, by: 1, of: 1, "in": 1, with: 1, as: 1, vs: 1, per: 1 };
     function fix(el) {
       if (el.closest("[data-no-tc]")) return;
@@ -2423,7 +2439,7 @@ body.gr-mode .bd-prog-t { font-size: clamp(0.85rem, calc(2 * var(--grvh)), 1.6re
           if (/[A-Z]/.test(w.slice(1))) return pre + w;                  // ProTools, HANDS, OK
           if (w.length === 1 && !isFirst && w !== "a") return pre + w;     // units like "s"
           var lw = w.toLowerCase();
-          if (!isFirst && MINOR[lw] && pre !== "-" && !/[:\u00b7]\s*$/.test(pre)) return pre + lw;
+          if (!isFirst && MINOR[lw] && pre !== "-" && !/[:\u00b7/]\s*$/.test(str.slice(0, off + pre.length))) return pre + lw;
           return pre + w.charAt(0).toUpperCase() + w.slice(1);
         });
         if (out !== t) n.nodeValue = out;
@@ -4211,7 +4227,9 @@ body.gr-mode .bd-prog-t { font-size: clamp(0.85rem, calc(2 * var(--grvh)), 1.6re
         var st = left === 0 ? " done" : left <= 30 ? " red" : left <= 120 ? " yellow" : "";
         var isNext = left > 0 && !seenNext; if (isNext) seenNext = true;
         var ptT = msClock(svcT(mOcc) + pt.rel * 1000), ptS = ptT.lastIndexOf(" ");
-        ph += '<div class="bp' + st + (isNext ? " next" : "") + (pt.hands ? " hands" : "") + '"><div class="bpn">' + esc(pt.hands ? "HANDS" : pt.name) + '</div><div class="bpt">' + monoHtml(fmtMMSS(left)) + '</div><div class="bpa">' + ptT.slice(0, ptS) + "<small>" + ptT.slice(ptS + 1) + "</small></div></div>";
+        var pn = pt.hands ? "HANDS" : /^worship reprise/i.test(pt.name) ? "Reprise" : String(pt.name).replace(/:.*$/, "");
+        var pc = pt.hands || /^hands|prayer/i.test(pn) ? "hands" : /reprise/i.test(pn) ? "worship" : /^keys/i.test(pn) ? "cue" : "msg";
+        ph += '<div class="bp' + st + (isNext ? " next" : "") + (pt.hands ? " hands" : "") + '" data-c="' + pc + '"><div class="bpn">' + esc(pn) + '</div><div class="bpt">' + monoHtml(fmtMMSS(left)) + '</div><div class="bpa">' + ptT.slice(0, ptS) + "<small>" + ptT.slice(ptS + 1) + "</small></div></div>";
       });
       if ($("bParts")._h !== ph) { $("bParts").innerHTML = ph; $("bParts")._h = ph; }
     }
@@ -6299,7 +6317,7 @@ body.gr-mode .bd-prog-t { font-size: clamp(0.85rem, calc(2 * var(--grvh)), 1.6re
       }
       // TV view: one line with the item after this one
       var th = rows[nextI + 1], thH = "";
-      if (th) thH = '<span class="vx-then-k">Then</span> ' + (th.song ? '<span class="vx-then-song">' + esc(th.n) + "</span>" : esc(th.n)) + (th.ld ? ' <span class="vx-then-ld">' + esc(th.ld) + "</span>" : "") + ' <span class="vx-then-t">' + (th.g === "drop" && th.pt != null ? "ProTools " + fmtDur(Math.round(th.pt)) : vTime(th.t)) + "</span>";
+      if (th) thH = '<span class="vx-then-k">Then</span> ' + ('<span class="vx-then-t">' + (th.song ? '<span class="vx-then-song">' + esc(th.n) + "</span>" : esc(th.n)) + "</span>") + (th.ld ? ' <span class="vx-then-ld">' + esc(th.ld) + "</span>" : "") + ' <span class="vx-then-t">' + (th.g === "drop" && th.pt != null ? "ProTools " + fmtDur(Math.round(th.pt)) : vTime(th.t)) + "</span>";
       setHtml($("vThen"), thH);
       var tp = $("vThen");
       tp.classList.toggle("then-warn", left <= 120 && left > 30);
