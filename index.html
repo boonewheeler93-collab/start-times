@@ -2399,11 +2399,11 @@ body.gr-mode .bd-prog-t { font-size: clamp(0.85rem, calc(2 * var(--grvh)), 1.6re
   // at 32:56.000 (sample 94848000), played by hand; the clip runs 4:04, so it ends about 31:41 after Message Start.
   // Sunday's reprise clip runs 2:36 (32:56.642 to END 35:32.317), so it ends about 30:13 after Message Start
   // + Live Keys Start at 21:30 (Planning Center said 19:00; moved 2:30 later on Sunday); Band Walks Out 2:30 before the Reprise
-  var WEEK_RESI = { id: "2026-12-06-resi6", newWeek: true, msgParts: [
+  var WEEK_RESI = { id: "2026-12-06-resi7", newWeek: true, msgParts: [
     { name: "Message Start", at: "0:00" },
     { name: "Keys Start", at: "18:25" },
     { name: "Live Keys Start", at: "21:30" },
-    { name: "Band Walks Out", at: "25:07" },
+    { name: "Band Walks Out", at: "24:07" },
     { name: "Worship Reprise: The Love of Jesus", at: "27:37" },
     { name: "Reprise Ends", at: "30:13" },
     { name: "HANDS", at: "33:59" },
@@ -2426,7 +2426,7 @@ body.gr-mode .bd-prog-t { font-size: clamp(0.85rem, calc(2 * var(--grvh)), 1.6re
     });
     return k !== null && e !== null && e > k ? e - k : null;
   }
-  var APP_BUILD = "v193";
+  var APP_BUILD = "v194";
   function alignCueHeads() {
     Array.prototype.forEach.call(document.querySelectorAll(".cue-h"), function (h) {
       var card = h.closest(".b-right") || h.closest("section") || h.parentElement, rail = card && card.querySelector(".lcs-rail");
@@ -6422,7 +6422,7 @@ body.gr-mode .bd-prog-t { font-size: clamp(0.85rem, calc(2 * var(--grvh)), 1.6re
     stageLead: [{ at: "13:00", lead: "Megan" }, { lead: "Mike" }],
     extra: [
       { at: "21:30", n: "Live Keys", who: "Keys" },
-      { at: "25:07", n: "Band Walks Out", who: "Band" }
+      { at: "24:07", n: "Band Walks Out", who: "Band" }
     ],
     rename: {
       "Keys Start": { n: "Keys: Spotify Pad", who: "Keys" },
