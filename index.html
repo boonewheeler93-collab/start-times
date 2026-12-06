@@ -1605,6 +1605,26 @@ body.band-mode > *:not(#bandView):not(script):not(style) { display: none !import
 .bd-row.cur { border-color: var(--gbd); border-left-color: var(--g); box-shadow: 0 0 0 1px var(--gbd), 0 0 22px var(--gbg); }
 .bd-row.next { border-color: var(--gbd); }
 body.band-mode:not(.gr-mode) .bd-row.gone, body.band-mode:not(.gr-mode) .bd-sec.gone { display: none; }
+/* band views: the message gets its own color (orchid), clearly apart from worship and HANDS */
+#bandView [data-g="msg"] { --g: #f2a7ea; --gbg: rgba(242,167,234,0.13); --gbd: rgba(242,167,234,0.48); }
+/* timeline ribbon */
+.bd-rib { position: relative; padding-top: 0; }
+.bd-rib-labels { display: none; position: relative; height: 1.4em; }
+.bd-rib-labels span { position: absolute; top: 0; transform: translateX(0); white-space: nowrap; font-weight: 800; font-size: 0.72rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--g); }
+.bd-rib-track { display: flex; height: 8px; border-radius: 999px; overflow: hidden; background: rgba(255,255,255,0.06); }
+.bd-rib-track i { display: block; height: 100%; background: var(--g); opacity: 0.85; border-right: 1px solid rgba(5,7,15,0.6); }
+.bd-rib-track i.past { opacity: 0.35; }
+.bd-rib-head { position: absolute; bottom: -3px; width: 3px; height: 14px; margin-left: -1.5px; border-radius: 2px; background: #fff; box-shadow: 0 0 8px rgba(255,255,255,0.8); transition: left 0.25s linear; }
+/* the Now card */
+.bd-now { --g: var(--accent); align-self: stretch; text-align: left; padding: 10px 12px; margin-bottom: 10px; border-radius: 14px; background: linear-gradient(90deg, var(--gbg), rgba(255,255,255,0.03)); border: 1px solid var(--gbd); }
+.bd-now-k { display: flex; align-items: baseline; gap: 8px; }
+.bd-tag { flex: none; font-size: 0.7rem; font-weight: 900; letter-spacing: 0.08em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; color: #05070f; background: var(--g); }
+.bd-now-n { font-weight: 800; font-size: 1.05rem; line-height: 1.25; color: var(--ink); }
+.bd-now-sub { color: #a6afcb; font-weight: 600; font-size: 0.82rem; margin-top: 2px; } .bd-now-sub:empty { display: none; }
+.bd-prog { height: 6px; border-radius: 999px; background: rgba(255,255,255,0.08); overflow: hidden; margin-top: 8px; }
+.bd-prog i { display: block; height: 100%; width: 0; background: var(--g); border-radius: 999px; transition: width 0.25s linear; }
+.bd-prog-t { display: flex; justify-content: space-between; margin-top: 4px; font-weight: 800; font-size: 0.78rem; color: #a6afcb; font-variant-numeric: tabular-nums; }
+.bd-next-k .bd-tag { margin-right: 6px; vertical-align: 0.15em; }
 /* Green Room: countdown left, run of show right, everything sized to the screen */
 body.gr-mode .bd { max-width: none; height: 100vh; height: 100dvh; padding: 2.2vh 2.4vw; gap: 1.6vh; }
 body.gr-mode .bd-top { font-size: clamp(1rem, 2.4vh, 2rem); }
@@ -1622,6 +1642,16 @@ body.gr-mode .bd-sec { margin-top: 0.8vh; }
 body.gr-mode .bd-t { font-size: clamp(0.95rem, 2.3vh, 1.9rem); }
 body.gr-mode .bd-n { font-size: clamp(1.05rem, 2.7vh, 2.2rem); }
 body.gr-mode .bd-sub { font-size: clamp(0.85rem, 2vh, 1.6rem); }
+body.gr-mode .bd-rib-labels { display: block; height: 2.6vh; }
+body.gr-mode .bd-rib-labels span { font-size: clamp(0.75rem, 1.7vh, 1.3rem); }
+body.gr-mode .bd-rib-track { height: 1.6vh; }
+body.gr-mode .bd-rib-head { width: 0.5vh; height: 2.8vh; bottom: -0.6vh; }
+body.gr-mode .bd-now { padding: 1.6vh 1.4vw; margin-bottom: 2.4vh; border-radius: 1.8vh; }
+body.gr-mode .bd-tag { font-size: clamp(0.75rem, 1.6vh, 1.3rem); padding: 0.3vh 0.8vw; }
+body.gr-mode .bd-now-n { font-size: clamp(1.1rem, 3.2vh, 2.6rem); }
+body.gr-mode .bd-now-sub { font-size: clamp(0.85rem, 2.1vh, 1.6rem); }
+body.gr-mode .bd-prog { height: 1.1vh; margin-top: 1.4vh; }
+body.gr-mode .bd-prog-t { font-size: clamp(0.85rem, 2vh, 1.6rem); margin-top: 0.8vh; }
 </style>
 </head>
 <body>
@@ -1825,8 +1855,15 @@ body.gr-mode .bd-sub { font-size: clamp(0.85rem, 2vh, 1.6rem); }
 <div class="hands-flash" id="handsFlash" hidden role="alert"></div>
 <div id="bandView" class="bd" hidden>
   <div class="bd-top"><span class="bd-svc" id="bdSvc"></span><span class="bd-clock" id="bdClock"></span></div>
+  <div class="bd-rib" id="bdRib"><div class="bd-rib-labels" id="bdRibL"></div><div class="bd-rib-track" id="bdRibT"></div><div class="bd-rib-head" id="bdRibH"></div></div>
   <div class="bd-main">
     <section class="bd-hero" id="bdHero">
+      <div class="bd-now" id="bdNow" hidden>
+        <div class="bd-now-k"><span class="bd-tag">Now</span><span class="bd-now-n" id="bdNowN"></span></div>
+        <div class="bd-now-sub" id="bdNowSub"></div>
+        <div class="bd-prog"><i id="bdProgF"></i></div>
+        <div class="bd-prog-t"><span id="bdProgA"></span><span id="bdProgB"></span></div>
+      </div>
       <div class="bd-msg" id="bdMsg" hidden></div>
       <div class="bd-next-k" id="bdNextK"></div>
       <div class="bd-cd" id="bdCd"></div>
@@ -2180,7 +2217,7 @@ body.gr-mode .bd-sub { font-size: clamp(0.85rem, 2vh, 1.6rem); }
     });
     return k !== null && e !== null && e > k ? e - k : null;
   }
-  var APP_BUILD = "v181";
+  var APP_BUILD = "v182";
   function alignCueHeads() {
     Array.prototype.forEach.call(document.querySelectorAll(".cue-h"), function (h) {
       var card = h.closest(".b-right") || h.closest("section") || h.parentElement, rail = card && card.querySelector(".lcs-rail");
@@ -6233,7 +6270,7 @@ body.gr-mode .bd-sub { font-size: clamp(0.85rem, 2vh, 1.6rem); }
     var hero = $("bdHero"), nx = nextI >= 0 ? rows[nextI] : null;
     if (!nx) { $("bdNextK").textContent = "That\u2019s a wrap"; $("bdCd").textContent = ""; $("bdLine").textContent = ""; $("bdAt").textContent = ""; }
     else {
-      setHtml($("bdNextK"), "<b>" + esc(nx.n) + "</b>" + (nx.key ? " \u00b7 key of " + esc(nx.key) : "") + " in");
+      setHtml($("bdNextK"), '<span class="bd-tag">Next</span><b>' + esc(nx.n) + "</b>" + (nx.key ? " \u00b7 key of " + esc(nx.key) : "") + " in");
       var cdt = bdCount(nx.t - now), cdEl = $("bdCd"); if (cdEl.textContent !== cdt) cdEl.textContent = cdt;
       bdFit(cdEl);
       var ln = nx.line ? "When you hear \u201c" + nx.line + "\u201d" : ""; if ($("bdLine").textContent !== ln) $("bdLine").textContent = ln;
@@ -6241,12 +6278,54 @@ body.gr-mode .bd-sub { font-size: clamp(0.85rem, 2vh, 1.6rem); }
       var left = nx.t - now; hero.setAttribute("data-t", left <= 30000 ? "now" : left <= 120000 ? "soon" : "");
       if (hero.getAttribute("data-g") !== (nx.g || "msg")) hero.setAttribute("data-g", nx.g || "msg");
     }
-    // how long left in the message
+    // how long left in the message, and the Now card
     var mi = -1; rows.forEach(function (r, j) { if (r.msg0) mi = j; });
     var me = null; if (mi >= 0) for (var k = mi + 1; k < rows.length; k++) if (rows[k].msgEnd) { me = rows[k]; break; }
     var inMsg = mi >= 0 && me && now >= rows[mi].t && now < me.t;
-    $("bdMsg").hidden = !inMsg;
-    if (inMsg) { var mt = "Message \u00b7 " + bdCount(me.t - now) + " left"; if ($("bdMsg").textContent !== mt) $("bdMsg").textContent = mt; }
+    $("bdMsg").hidden = true;
+    var nowCard = $("bdNow"), cur = curI >= 0 && rows.length && now >= rows[0].t ? rows[curI] : null;
+    if (inMsg) {
+      var lastMom = null; for (var q = mi + 1; q <= curI; q++) lastMom = rows[q];
+      bdNowSet("Message", lastMom ? "Last: " + lastMom.n + " \u00b7 " + msClock(lastMom.t).replace(/:\d\d (AM|PM)$/, " $1") : "", "msg", rows[mi].t, me.t, now, "left in the message");
+    } else if (cur && nextI >= 0) {
+      var meta = [];
+      if (cur.ld) meta.push(cur.ld); if (cur.key) meta.push("Key of " + cur.key);
+      bdNowSet(cur.n, meta.join(" \u00b7 "), cur.g || "msg", cur.t, rows[nextI].t, now, "left");
+    } else nowCard.hidden = true;
+    // the timeline ribbon: the whole service, colored by section, with a playhead
+    var rib = $("bdRib");
+    if (rows.length > 1) {
+      var t0 = rows[0].t, t1 = rows[rows.length - 1].t + 60000, span = Math.max(1, t1 - t0);
+      var rsig = rows.map(function (r) { return (r.g || "") + "@" + Math.round(r.t / 1000); }).join("|");
+      if (rib._sig !== rsig) {
+        rib._sig = rsig;
+        var segs = "", labs = "", lastG = "";
+        rows.forEach(function (r, j) {
+          var e = j < rows.length - 1 ? rows[j + 1].t : t1, w = Math.max(0, (e - r.t) / span * 100);
+          segs += '<i data-g="' + (r.g || "msg") + '" data-i="' + j + '" style="width:' + w.toFixed(3) + '%"></i>';
+          var lab = r.sec && r.sec !== lastG ? r.sec : null;
+          if (lab) { lastG = r.sec; labs += '<span data-g="' + (r.g || "msg") + '" style="left:' + ((r.t - t0) / span * 100).toFixed(2) + '%">' + esc(r.sec === "Before Service" ? "Pre" : r.sec) + "</span>"; }
+        });
+        $("bdRibT").innerHTML = segs; $("bdRibL").innerHTML = labs;
+      }
+      var pct = Math.max(0, Math.min(100, (now - t0) / span * 100));
+      $("bdRibH").style.left = pct + "%"; $("bdRibH").hidden = now < t0;
+      Array.prototype.forEach.call($("bdRibT").children, function (el) { el.classList.toggle("past", +el.getAttribute("data-i") < curI); });
+      // keep labels from running off the right edge
+      Array.prototype.forEach.call($("bdRibL").children, function (el) { var l = parseFloat(el.style.left); el.style.transform = l > 85 ? "translateX(-100%)" : ""; });
+      rib.hidden = false;
+    } else rib.hidden = true;
+  }
+  function bdNowSet(name, sub, g, a, b, now, word) {
+    var card = $("bdNow"); card.hidden = false;
+    if (card.getAttribute("data-g") !== g) card.setAttribute("data-g", g);
+    if ($("bdNowN").textContent !== name) $("bdNowN").textContent = name;
+    if ($("bdNowSub").textContent !== sub) $("bdNowSub").textContent = sub;
+    var tot = Math.max(1, b - a), el = Math.max(0, Math.min(tot, now - a));
+    $("bdProgF").style.width = (el / tot * 100).toFixed(2) + "%";
+    var ta = bdCount(el), tb = bdCount(tot - el) + " " + word;
+    if ($("bdProgA").textContent !== ta) $("bdProgA").textContent = ta;
+    if ($("bdProgB").textContent !== tb) $("bdProgB").textContent = tb;
   }
   setInterval(renderBand, 250);
   function viewHash() { return /^#tv$/i.test(location.hash) ? "#tv" : /^#watch$/i.test(location.hash) ? "#watch" : "#view"; }
