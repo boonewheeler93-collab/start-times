@@ -1634,6 +1634,14 @@ body.band-mode:not(.gr-mode) .bd-hero { position: sticky; top: max(6px, env(safe
 .bd-a2hs { display: flex; align-items: center; gap: 10px; padding: 8px 10px 8px 12px; border-radius: 12px; background: rgba(157,176,255,0.1); border: 1px solid rgba(157,176,255,0.35); color: #c9d0ee; font-size: 0.8rem; line-height: 1.35; }
 .bd-a2hs button { flex: none; font: inherit; font-size: 1.1rem; line-height: 1; width: 28px; height: 28px; border-radius: 999px; border: 0; background: rgba(255,255,255,0.08); color: #c9d0ee; }
 body.gr-mode .bd-a2hs, body.gr-mode .bd-awake { display: none !important; }
+/* numbers match the booth and TV: San Francisco (Inter elsewhere), each character in a fixed-width slot */
+.bd-cd, .bd-clock, .bd-t, .bd-in, .bd-prog-t { font-family: var(--clockfont); font-feature-settings: "tnum" 1, "lnum" 1; letter-spacing: 0; }
+.bd-cd { font-weight: 700; }
+.bd-cd .mono-d { width: 0.6em; }
+.bd-clock { font-weight: 600; } .bd-clock .mono-d { width: 0.6em; } .bd-clock small { font-size: 0.75em; color: #a6afcb; margin-left: 3px; }
+.bd-t { font-weight: 600; } .bd-t .mono-d { width: 0.6em; } .bd-t .mono-s { display: none; } .bd-t .mono-o { width: auto; }
+.bd-in { font-weight: 700; } .bd-in .mono-d { width: 0.6em; } .bd-in-w { font-family: var(--display); font-weight: 700; margin-right: 0.25em; font-size: 0.8em; opacity: 0.85; }
+.bd-prog-t { font-weight: 600; } .bd-prog-t .mono-d { width: 0.6em; } .bd-prog-w { font-family: var(--display); font-weight: 700; }
 /* band views: the message gets its own color (orchid), clearly apart from worship and HANDS */
 #bandView [data-g="msg"] { --g: #ffd166; --gbg: rgba(255,209,102,0.13); --gbd: rgba(255,209,102,0.50); }
 #bandView [data-g="cue"] { --g: #b48cff; --gbg: rgba(180,140,255,0.15); --gbd: rgba(180,140,255,0.55); }
@@ -1780,7 +1788,7 @@ body.gr-mode .bd-prog-t { font-size: clamp(0.85rem, 2vh, 1.6rem); margin-top: 0.
               <div class="field"><label for="ptRateSel">Frame rate</label><select id="ptRateSel"><option value="30">30</option><option value="29.97">29.97 drop</option><option value="25">25</option><option value="24">24</option></select></div>
               <div class="field"><label for="ptLeadSel">Cue up before start</label><select id="ptLeadSel"><option value="30">30 seconds</option><option value="60">60 seconds</option></select></div>
             </div>
-            <label class="pt-ret"><input type="checkbox" id="ptReturnsChk"> When ProTools stops, it jumps back to where playback started (ProTools\u2019 Insertion Follows Playback is off)</label>
+            <label class="pt-ret"><input type="checkbox" id="ptReturnsChk"> When ProTools stops, it jumps back to where playback started (ProTools’ Insertion Follows Playback is off)</label>
             <label class="pt-ret"><input type="checkbox" id="ptEndStopChk"> 30 seconds past the end of the session, pause ProTools there</label>
             <ul class="pt-log" id="ptLog"></ul>
           </div>
@@ -1967,7 +1975,7 @@ body.gr-mode .bd-prog-t { font-size: clamp(0.85rem, 2vh, 1.6rem); margin-top: 0.
         </div>
       </div>
     </div>
-    <div class="b-mode"><div class="modechip" id="bMode" role="status"></div><button type="button" class="link-test" id="bLinkTest" title="Play 1 second in silence past the end of the session, then put ProTools back">Test</button><div class="linkchip" id="bLinkChip" role="status"></div><div class="svc-chip" id="bSvcView">Service view \u00b7 hold Unlock for rehearsal tools</div><div class="reh-chip" id="bReh" hidden><span>● Rehearsal run</span><button type="button" id="bRehEnd" hidden>End rehearsal</button></div><div class="reh-chip test-chip" id="bTest" hidden><span id="bTestT">● Test run</span><button type="button" id="bTestEnd" hidden>End test</button></div><button type="button" class="back-next" id="bBackNext" hidden>↩ Back to Next Service</button><button type="button" class="unlock-btn" id="bUnlock" hidden>Hold to unlock</button></div>
+    <div class="b-mode"><div class="modechip" id="bMode" role="status"></div><button type="button" class="link-test" id="bLinkTest" title="Play 1 second in silence past the end of the session, then put ProTools back">Test</button><div class="linkchip" id="bLinkChip" role="status"></div><div class="svc-chip" id="bSvcView">Service view · hold Unlock for rehearsal tools</div><div class="reh-chip" id="bReh" hidden><span>● Rehearsal run</span><button type="button" id="bRehEnd" hidden>End rehearsal</button></div><div class="reh-chip test-chip" id="bTest" hidden><span id="bTestT">● Test run</span><button type="button" id="bTestEnd" hidden>End test</button></div><button type="button" class="back-next" id="bBackNext" hidden>↩ Back to Next Service</button><button type="button" class="unlock-btn" id="bUnlock" hidden>Hold to unlock</button></div>
     <div class="ready" id="bReady" hidden></div>
     <div class="undo-bar" id="bUndo" hidden><span id="bUndoT"></span><button type="button" id="bUndoBtn">Undo</button></div>
     <div class="b-count" id="bCountBox">
@@ -2256,7 +2264,7 @@ body.gr-mode .bd-prog-t { font-size: clamp(0.85rem, 2vh, 1.6rem); margin-top: 0.
     });
     return k !== null && e !== null && e > k ? e - k : null;
   }
-  var APP_BUILD = "v184";
+  var APP_BUILD = "v185";
   function alignCueHeads() {
     Array.prototype.forEach.call(document.querySelectorAll(".cue-h"), function (h) {
       var card = h.closest(".b-right") || h.closest("section") || h.parentElement, rail = card && card.querySelector(".lcs-rail");
@@ -6304,7 +6312,7 @@ body.gr-mode .bd-prog-t { font-size: clamp(0.85rem, 2vh, 1.6rem); margin-top: 0.
   function renderBand() {
     if (!document.body.classList.contains("band-mode")) return;
     var now0 = nowMs(), cp = centralParts(now0);
-    setHtml($("bdClock"), cp.t + " " + cp.ap);
+    setHtml($("bdClock"), monoHtml(cp.t) + "<small>" + cp.ap + "</small>");
     if (!lastCalc || !lastCalc.svcs.length) { $("bdSvc").textContent = "No services scheduled"; return; }
     var focus = bandFocus(now0), bvf = viewPtFollow(focus, now0), now = bvf.now;   // follows ProTools in the set, rehearsals too
     var svcT = (lastCalc.program === "switch" ? "SWITCH " : focus.sv.day + " ") + svcClock(focus.sv.sec) + (document.body.classList.contains("gr-mode") ? " \u00b7 Green Room" : " \u00b7 Band");
@@ -6326,7 +6334,7 @@ body.gr-mode .bd-prog-t { font-size: clamp(0.85rem, 2vh, 1.6rem); margin-top: 0.
         if (r.who) sub.push('<span class="bd-who">' + esc(r.who) + "</span>");
         if (r.line) sub.push('<span class="bd-cue">\u201c' + esc(r.line) + "\u201d</span>");
         (r.notes || []).forEach(function (nt) { sub.push(esc(nt)); });
-        return head + '<li class="bd-row ' + r.cls + '" data-g="' + (r.g || "msg") + '"><span class="bd-t">' + esc(msClock(r.t).replace(/:\d\d (AM|PM)$/, " $1").replace(/ (AM|PM)$/, "")) + '</span><span class="bd-n">' + esc(r.n) +
+        return head + '<li class="bd-row ' + r.cls + '" data-g="' + (r.g || "msg") + '"><span class="bd-t">' + monoHtml(msClock(r.t).replace(/:\d\d (AM|PM)$/, " $1").replace(/ (AM|PM)$/, "")) + '</span><span class="bd-n">' + esc(r.n) +
           (r.key ? '<span class="bd-key">' + esc(r.key) + "</span>" : "") + '</span><span class="bd-in"></span><span class="bd-sub">' + sub.join(" \u00b7 ") + "</span></li>";
       }).join("");
     }
@@ -6339,7 +6347,7 @@ body.gr-mode .bd-prog-t { font-size: clamp(0.85rem, 2vh, 1.6rem); margin-top: 0.
       lis[i].classList.toggle("past", i < curShow || (inMsg0 && i > mi0 && i < nextI)); lis[i].classList.toggle("cur", i === curShow && now >= rows[0].t); lis[i].classList.toggle("next", i === nextI);
       lis[i].classList.toggle("gone", i < curShow || (inMsg0 && i > mi0 && i < nextI));   // what's happening now, then what's coming
       var inEl = lis[i].querySelector(".bd-in"), soonRow = nextI >= 0 && i >= nextI && i < nextI + 3;
-      if (inEl) { var it = soonRow ? "in " + bdCount(rows[i].t - now) : ""; if (inEl.textContent !== it) inEl.textContent = it; lis[i].classList.toggle("has-in", soonRow); }
+      if (inEl) { var it = soonRow ? "in " + bdCount(rows[i].t - now) : ""; if (inEl.textContent !== it) inEl.innerHTML = it ? '<span class="bd-in-w">in</span>' + monoHtml(it.slice(3)) : ""; lis[i].classList.toggle("has-in", soonRow); }
     }
     // keep the current moment in view on a TV
     var wrap = list.parentNode;
@@ -6356,7 +6364,7 @@ body.gr-mode .bd-prog-t { font-size: clamp(0.85rem, 2vh, 1.6rem); margin-top: 0.
     if (!nx) { $("bdNextK").textContent = "That\u2019s a wrap"; $("bdCd").textContent = ""; $("bdLine").textContent = ""; $("bdAt").textContent = ""; }
     else {
       setHtml($("bdNextK"), '<span class="bd-tag">Next</span><b>' + esc(nx.n) + "</b>" + (nx.key ? " \u00b7 key of " + esc(nx.key) : "") + " in");
-      var cdt = bdCount(nx.t - now), cdEl = $("bdCd"); if (cdEl.textContent !== cdt) cdEl.textContent = cdt;
+      var cdt = bdCount(nx.t - now), cdEl = $("bdCd"); if (cdEl.textContent !== cdt) cdEl.innerHTML = monoHtml(cdt);
       bdFit(cdEl);
       var ln = nx.line ? "When you hear \u201c" + nx.line + "\u201d" : ""; if ($("bdLine").textContent !== ln) $("bdLine").textContent = ln;
       var at = "at " + msClock(nx.t) + (nx.line ? " (about)" : ""); if ($("bdAt").textContent !== at) $("bdAt").textContent = at;
@@ -6412,8 +6420,8 @@ body.gr-mode .bd-prog-t { font-size: clamp(0.85rem, 2vh, 1.6rem); margin-top: 0.
     var tot = Math.max(1, b - a), el = Math.max(0, Math.min(tot, now - a));
     $("bdProgF").style.width = (el / tot * 100).toFixed(2) + "%";
     var ta = bdCount(el), tb = bdCount(tot - el) + " " + word;
-    if ($("bdProgA").textContent !== ta) $("bdProgA").textContent = ta;
-    if ($("bdProgB").textContent !== tb) $("bdProgB").textContent = tb;
+    if ($("bdProgA").textContent !== ta) $("bdProgA").innerHTML = monoHtml(ta);
+    if ($("bdProgB").textContent !== tb) $("bdProgB").innerHTML = monoHtml(bdCount(tot - el)) + '<span class="bd-prog-w"> ' + esc(word) + "</span>";
   }
   setInterval(renderBand, 250);
   function viewHash() { return /^#tv$/i.test(location.hash) ? "#tv" : /^#watch$/i.test(location.hash) ? "#watch" : "#view"; }
