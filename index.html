@@ -1822,13 +1822,18 @@ body.gr-mode .bd-prog-t { font-size: clamp(0.85rem, calc(2 * var(--grvh)), 1.6re
 
 /* Reprise banner on the cue list */
 .rep-bar { position: sticky; top: 0; z-index: 4; display: flex; align-items: center; gap: 12px; margin: 0 0 10px; padding: 10px 12px 10px 16px; border-radius: 16px;
-  background: linear-gradient(90deg, rgba(95,227,154,0.2), rgba(95,227,154,0.06)); border: 1px solid rgba(95,227,154,0.6); box-shadow: 0 8px 24px rgba(0,0,0,0.35); }
+  background: linear-gradient(90deg, rgba(95,227,154,0.2), rgba(95,227,154,0.06)), #0f1b17; border: 1px solid rgba(95,227,154,0.6); box-shadow: 0 8px 24px rgba(0,0,0,0.55); }
 .rep-bar[hidden] { display: none; }
 .rep-t { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .rep-t small { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: #5fe39a; }
 .rep-t span { font-weight: 800; font-size: 1.1rem; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rep-fire { font-style: normal; font-weight: 800; font-size: 1.05rem; line-height: 1.3; color: #ffe6a8; margin-top: 2px; white-space: normal; }
+.rep-fire:empty { display: none; }
 .rep-play { flex: none; font: inherit; font-weight: 800; min-height: 48px; padding: 0 20px; border-radius: 14px; border: 0; color: #04220f; background: linear-gradient(180deg, #9cf5c0, #4fd98a); }
 .rep-play.is-stop { color: #fff; background: linear-gradient(180deg, #ff7a70, #e2392d); }
+
+.spot { color: #1ed760; white-space: nowrap; }
+.spot i { font-style: normal; display: inline-flex; align-items: center; justify-content: center; width: 1.05em; height: 1.05em; margin-right: 0.22em; border-radius: 50%; background: #1ed760; color: #04140a; font-size: 0.72em; vertical-align: 0.08em; }
 </style>
 </head>
 <body>
@@ -2199,7 +2204,7 @@ body.gr-mode .bd-prog-t { font-size: clamp(0.85rem, calc(2 * var(--grvh)), 1.6re
     </div>
     <div class="b-right">
       <div class="card-head"><h2 class="cue-h">Cue Sheet</h2><div class="card-meta"><span class="live-badge" id="bLive" hidden><span class="ld"></span>Live</span><span class="daychip" id="bSheetSvc"></span></div></div>
-      <div class="rep-bar" id="bRep" hidden><div class="rep-t"><small id="bRepK">Cued</small><span id="bRepN">Reprise</span></div><button type="button" class="hold-btn rep-play" id="bRepPlay">Hold ▶ Play</button></div>
+      <div class="rep-bar" id="bRep" hidden><div class="rep-t"><small id="bRepK">Cued</small><span id="bRepN">Reprise</span><em class="rep-fire" id="bRepFire" data-no-tc></em></div><button type="button" class="hold-btn rep-play" id="bRepPlay">Hold ▶ Play</button></div>
       <div id="bSheet"></div>
     </div>
     </div>
@@ -2292,7 +2297,7 @@ body.gr-mode .bd-prog-t { font-size: clamp(0.85rem, calc(2 * var(--grvh)), 1.6re
   // then cue the post-message reprise
   var WEEK = { id: "2026-12-06a", len: "25:43", target: "17:45", countdown: "5:00", mode: "song",
     // after the reprise, the pad runs on: stop at PAD END (54:07.993) and reset ProTools to 0:00 for the next service
-    endPause: { at: 1560.000, cue: 1976.642, cueName: "Worship Reprise: The Love of Jesus", padEnd: 3247.993 },
+    endPause: { at: 1560.000, cue: 1976.642, cueName: "Worship Reprise: The Love of Jesus", padEnd: 3247.993, fireOn: "We\u2019re going to lift our voices, lift our hands" },
     items: [
       { t: "song", label: "The Joy / Joy To The World", len: "4:49" },
       { t: "song", label: "The Love of Jesus", len: "5:33" },
@@ -2426,7 +2431,7 @@ body.gr-mode .bd-prog-t { font-size: clamp(0.85rem, calc(2 * var(--grvh)), 1.6re
     });
     return k !== null && e !== null && e > k ? e - k : null;
   }
-  var APP_BUILD = "v194";
+  var APP_BUILD = "v195";
   function alignCueHeads() {
     Array.prototype.forEach.call(document.querySelectorAll(".cue-h"), function (h) {
       var card = h.closest(".b-right") || h.closest("section") || h.parentElement, rail = card && card.querySelector(".lcs-rail");
@@ -3775,6 +3780,7 @@ body.gr-mode .bd-prog-t { font-size: clamp(0.85rem, calc(2 * var(--grvh)), 1.6re
         var isPart = k.indexOf("part") > -1;
         var meta = isPart ? (k.indexOf("mstart") > -1 ? (c.rel - lastCalc.msg > 0 ? "Started " + fmtDur(c.rel - lastCalc.msg) + " late" : c.rel - lastCalc.msg < 0 ? "Started " + fmtDur(c.rel - lastCalc.msg) + " early" : "On time at +23:00") : fmtDur(c.rel - lastCalc.mStartRel) + " into the message" + (/^keys(\s*start)?$/i.test(String(c.label || "").trim()) && keysLasts() !== null ? ", lasts " + fmtDur(keysLasts()) : "")) : isDrop ? "" : lastCalc.program === "switch" ? (k.indexOf("swstart") > -1 ? "Starts when you press play" + (c.pt !== null ? ", ProTools " + fmtDur(Math.floor(c.pt)) : "") : c.pt !== null ? "ProTools " + fmtDur(Math.floor(c.pt)) : (swPress(sr.key, c.seg) || c.seg === 0 ? "" : "About ") + fmtSigned(Math.round((r.t - occ.t) / 1000))) : r.pt !== null && r.pt >= 0 && k.indexOf("hit") < 0 ? "ProTools " + fmtDur(r.pt) + ", " + fmtSigned(c.rel) : fmtSigned(c.rel);
         if (c.extra) meta += ", " + (lastCalc.program === "switch" ? c.extra.replace(/^Lasts/, "lasts") : c.extra.toLowerCase());
+        if (isPart && /reprise/i.test(String(c.label || "")) && !/ends/i.test(String(c.label || "")) && WEEK.endPause && WEEK.endPause.fireOn) meta += " \u00b7 Fire ProTools on \u201c" + WEEK.endPause.fireOn + "\u201d";
         var tm = msClock(r.t), sp = tm.lastIndexOf(" ");
         var right = isDrop ? '<small class="drop-k">ProTools</small><span class="drop-t">' + monoHtml(fmtDur(r.pt)) + "</span>" : monoHtml(tm.slice(0, sp)) + "<small>" + tm.slice(sp + 1) + "</small>";
         var rightBox = isPart
@@ -5709,7 +5715,9 @@ body.gr-mode .bd-prog-t { font-size: clamp(0.85rem, calc(2 * var(--grvh)), 1.6re
       else if (mv && pos >= ep.cue - 1 && pos < (ep.padEnd || ep.cue + 600)) show = "playing";
     }
     bar.hidden = !show; if (!show) return;
+    var hd = bar.parentNode.querySelector(".card-head"); if (hd) { var tp = hd.offsetHeight + "px"; if (bar.style.top !== tp) bar.style.top = tp; }   // pinned just under the Cue Sheet header
     var k = show === "cued" ? "Cued \u00b7 ProTools " + fmtPT(ep.cue) : "Playing \u00b7 " + fmtDur(Math.max(0, Math.floor(pos - ep.cue)));
+    var fire = show === "cued" && ep.fireOn ? "Fire on \u201c" + ep.fireOn + "\u201d" : ""; if ($("bRepFire").textContent !== fire) $("bRepFire").textContent = fire;
     if ($("bRepK").textContent !== k) $("bRepK").textContent = k;
     var b = $("bRepPlay"), rh = !inServiceWindow(nowMs());
     b.classList.toggle("is-stop", show === "playing");
@@ -6782,7 +6790,7 @@ body.gr-mode .bd-prog-t { font-size: clamp(0.85rem, calc(2 * var(--grvh)), 1.6re
         if (r.who) sub.push('<span class="bd-who">' + esc(r.who) + "</span>");
         if (r.line) sub.push('<span class="bd-cue">\u201c' + esc(r.line) + "\u201d</span>");
         (r.notes || []).forEach(function (nt) { sub.push(esc(nt)); });
-        return head + '<li class="bd-row ' + r.cls + '" data-g="' + (r.g || "msg") + '"><span class="bd-t">' + monoHtml(msClock(r.t).replace(/:\d\d (AM|PM)$/, " $1").replace(/ (AM|PM)$/, "")) + '</span><span class="bd-n">' + esc(r.n) +
+        return head + '<li class="bd-row ' + r.cls + '" data-g="' + (r.g || "msg") + '"><span class="bd-t">' + monoHtml(msClock(r.t).replace(/:\d\d (AM|PM)$/, " $1").replace(/ (AM|PM)$/, "")) + '</span><span class="bd-n">' + esc(r.n).replace(/Spotify/, '<span class="spot"><i aria-hidden="true">\u266a</i>Spotify</span>') +
           (r.key ? '<span class="bd-key">' + esc(r.key) + "</span>" : "") + '</span><span class="bd-in"></span><span class="bd-sub">' + sub.join(" \u00b7 ") + "</span></li>";
       }).join("");
     }
