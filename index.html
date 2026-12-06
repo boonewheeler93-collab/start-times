@@ -1607,6 +1607,8 @@ body.band-mode > *:not(#bandView):not(script):not(style) { display: none !import
 body.band-mode:not(.gr-mode) .bd-row.gone, body.band-mode:not(.gr-mode) .bd-sec.gone { display: none; }
 /* band views: the message gets its own color (orchid), clearly apart from worship and HANDS */
 #bandView [data-g="msg"] { --g: #f2a7ea; --gbg: rgba(242,167,234,0.13); --gbd: rgba(242,167,234,0.48); }
+#bandView [data-g="worship"] { --g: #5fe39a; --gbg: rgba(95,227,154,0.13); --gbd: rgba(95,227,154,0.48); }
+#bandView [data-g="stage"], #bandView [data-g="hands"] { --g: #ff6b62; --gbg: rgba(255,107,98,0.14); --gbd: rgba(255,107,98,0.52); }
 /* timeline ribbon */
 .bd-rib { position: relative; padding-top: 0; }
 .bd-rib-labels { display: none; position: relative; height: 1.4em; }
@@ -2217,7 +2219,7 @@ body.gr-mode .bd-prog-t { font-size: clamp(0.85rem, 2vh, 1.6rem); margin-top: 0.
     });
     return k !== null && e !== null && e > k ? e - k : null;
   }
-  var APP_BUILD = "v182";
+  var APP_BUILD = "v183";
   function alignCueHeads() {
     Array.prototype.forEach.call(document.querySelectorAll(".cue-h"), function (h) {
       var card = h.closest(".b-right") || h.closest("section") || h.parentElement, rail = card && card.querySelector(".lcs-rail");
@@ -2232,7 +2234,9 @@ body.gr-mode .bd-prog-t { font-size: clamp(0.85rem, 2vh, 1.6rem); margin-top: 0.
   window.addEventListener("resize", alignCueHeads);
   setInterval(alignCueHeads, 2000); setTimeout(alignCueHeads, 300);
   (function titleCaseLabels() {
-    var SEL = "h1, h2, h3, button, .b-lab, .modechip .mt, .ready-h, .ready-pill, .svc-chip, .reh-chip > span, .cued-t small, .b-times-h, .vx-next-k, .pill-s, .live-badge, summary, label.field-l, .field > label";
+    var SEL = "h1, h2, h3, button, .b-lab, .modechip .mt, .ready-h, .ready-pill, .svc-chip, .reh-chip > span, .cued-t small, .b-times-h, .vx-next-k, .pill-s, .live-badge, summary, label.field-l, .field > label" +
+      ", .lcs-label, .vt-n, .vx-chip, .vx-upd, .hero-label, label, th, td.dl, .lenlab, .ma-l, .tgt-k, .tgt-v, .sum > span, #bZone, .dl, td:first-child, .test-run > span, li:has(> .sw)" +
+      ", .bd-svc, .bd-n, .bd-next-k, .bd-now-n, .bd-sec, .bd-prog-t, .bd-tag";
     var MINOR = { a: 1, an: 1, the: 1, and: 1, but: 1, or: 1, nor: 1, for: 1, on: 1, at: 1, to: 1, from: 1, by: 1, of: 1, "in": 1, with: 1, as: 1, vs: 1, per: 1 };
     function fix(el) {
       if (el.closest("[data-no-tc]")) return;
@@ -6157,14 +6161,14 @@ body.gr-mode .bd-prog-t { font-size: clamp(0.85rem, 2vh, 1.6rem); margin-top: 0.
   // this weekend's message moments for the band (times count from Message Start; spoken lines from Planning Center)
   var BAND_WEEK = { week: "2026-12-06a",
     extra: [
-      { at: "19:00", n: "Live keys in", who: "Keys", line: "Trying to battle alone" },
-      { at: "21:00", n: "Band walks out", who: "Band", line: "We lift up holy hands" }
+      { at: "19:00", n: "Live Keys", who: "Keys", line: "Trying to battle alone" },
+      { at: "21:00", n: "Band Walks Out", who: "Band", line: "We lift up holy hands" }
     ],
     rename: {
-      "Keys Start": { n: "Keys: Spotify pad", who: "Keys" },
-      "Worship Reprise: The Love of Jesus": { n: "The Love of Jesus (full band)", key: "D", ld: "Boone", note: "Swell in with energy", who: "Band", line: "We\u2019re going to lift our voices, lift our hands", msgEnd: true },
-      "HANDS": { n: "HANDS prayer", note: "Band underscores", msgEnd: true },
-      "Keys End": { n: "Keys end", who: "Keys" }
+      "Keys Start": { n: "Keys: Spotify Pad", who: "Keys" },
+      "Worship Reprise: The Love of Jesus": { n: "The Love of Jesus (Full Band)", key: "D", ld: "Boone", note: "Swell in with energy", who: "Band", line: "We\u2019re going to lift our voices, lift our hands", msgEnd: true },
+      "HANDS": { n: "HANDS Prayer", note: "Band underscores", msgEnd: true },
+      "Keys End": { n: "Keys End", who: "Keys" }
     } };
   function bandFocus(now) {
     var occ = occurrences(now), pick = null;
@@ -6195,11 +6199,11 @@ body.gr-mode .bd-prog-t { font-size: clamp(0.85rem, 2vh, 1.6rem); margin-top: 0.
         out.push({ t: r.t, n: rn.n, cls: rn.key ? "song" : "msg", g: rn.key ? "worship" : n === "HANDS" ? "hands" : "msg", sec: "Message", who: rn.who, line: rn.line, key: rn.key, notes: rn.note ? [rn.note] : [], ld: rn.ld || r.ld, msgEnd: rn.msgEnd });
         return;
       }
-      if (/^countdown/i.test(n)) { out.push({ t: r.t, n: "Countdown starts", cls: "pre", g: "pre", sec: "Before Service" }); return; }
-      if (/^walk-in/i.test(n)) { var wi = pcSongInfo(n); out.push({ t: r.t, n: n.replace(/^walk-in:\s*/i, "Walk-in: "), cls: "song", g: "pre", sec: "Before Service", ld: r.ld, key: wi && wi.key, notes: wi ? wi.notes : [] }); return; }
+      if (/^countdown/i.test(n)) { out.push({ t: r.t, n: "Countdown Starts", cls: "pre", g: "pre", sec: "Before Service" }); return; }
+      if (/^walk-in/i.test(n)) { var wi = pcSongInfo(n); out.push({ t: r.t, n: n.replace(/^walk-in:\s*/i, "Walk-In: "), cls: "song", g: "worship", sec: "Before Service", ld: r.ld, key: wi && wi.key, notes: wi ? wi.notes : [] }); return; }
       if (/begins now/i.test(n)) { out.push({ t: r.t, n: "Begins Now", cls: "pre", g: "worship", sec: "Worship" }); return; }
       if (r.song) { var si = pcSongInfo(n); out.push({ t: r.t, n: n, cls: "song", g: "worship", sec: "Worship", ld: r.ld, key: si && si.key, notes: si ? si.notes : [] }); return; }
-      if (n === "Final downbeat" || n === "Worship ends") { out.push({ t: r.t, n: "Final downbeat", cls: "pre", g: "worship", sec: "Worship" }); return; }
+      if (n === "Final downbeat" || n === "Worship ends") { out.push({ t: r.t, n: "Final Downbeat", cls: "pre", g: "worship", sec: "Worship" }); return; }
       if (n === "Stagetime") { out.push({ t: r.t, n: "Stagetime", cls: "stage", g: "stage", sec: "Stagetime", notes: ["Band under the Campus Pastor until the offering videos"] }); return; }
       if (/^keys start|^keys end/i.test(n)) { out.push({ t: r.t, n: n, cls: "msg", g: "msg", sec: "Message", who: "Keys" }); return; }
       if (n === "HANDS") { out.push({ t: r.t, n: "HANDS", cls: "msg", g: "hands", sec: "Message", msgEnd: true }); return; }
