@@ -3168,7 +3168,7 @@ body.gr-mode .bd-sub { font-size: clamp(0.85rem, 2vh, 1.6rem); }
   }
   var PC = null;
   try { PC = JSON.parse(localStorage.getItem("start-times-pco") || "null"); } catch (e) { PC = null; }
-  function normTitle(t) { return String(t || "").toLowerCase().replace(/\([^)]*\)|\[[^\]]*\]|\*[^*]*\*/g, "").replace(/[\u2018\u2019']/g, "").replace(/[^a-z0-9]+/g, " ").trim(); }
+  function normTitle(t) { return String(t || "").replace(/^\s*\d{1,2}\s*[).]\s+/, "").toLowerCase().replace(/\([^)]*\)|\[[^\]]*\]|\*[^*]*\*/g, "").replace(/[\u2018\u2019']/g, "").replace(/[^a-z0-9]+/g, " ").trim(); }
   function pcSongs() { return PC && PC.weekend ? PC.weekend.items.filter(function (i) { return i.type === "song"; }) : []; }
   function pcLeadSw(label) {
     var n = normTitle(label); if (!n || !PC || !PC.switch) return null;
@@ -3701,7 +3701,22 @@ body.gr-mode .bd-sub { font-size: clamp(0.85rem, 2vh, 1.6rem); }
       { n: "I Was But God", t: 1210.615 }, { n: "Jesus Be The Name", t: 1479.805 }, { n: "End", t: 1862.305 }
     ]
   };
-  function curMarkers() { return MARKERS[lastCalc && lastCalc.program === "switch" ? "switch" : "weekend"] || []; }
+  // The Session Builder publishes each built session's real Memory Locations (sessionBuilder/markers/<weekend|switch>).
+  // Names stay as Pro Tools shows them ("1) THE JOY": the number helps FOH); normTitle ignores the "1) " when matching.
+  // STAGE TOSS is the final downbeat (this app's "End"); the session's own END marker becomes "Session End".
+  var PUB_MARKERS = {};
+  function fromSession(v) {
+    if (!v || !Array.isArray(v.markers) || !v.markers.length) return null;
+    return v.markers.map(function (m) {
+      var n = String(m.n || "");
+      if (/^starttime:/i.test(n)) n = "Start";
+      else if (/^(stage\s*toss|seat\s*people)$/i.test(n)) n = "End (STAGE TOSS)";   // same moment, older name
+      else if (/^end$/i.test(n)) n = "Session End";
+      return { n: n, t: +m.t || 0 };
+    }).sort(function (a, b) { return a.t - b.t; }).filter(function (m, i, a) { return i === 0 || m.n !== "Start"; })
+      .reduce(function (out, m) { if (!out.length && m.t > 0) out.push({ n: "Start", t: 0 }); out.push(m); return out; }, []);
+  }
+  function curMarkers() { var p = lastCalc && lastCalc.program === "switch" ? "switch" : "weekend"; return PUB_MARKERS[p] || MARKERS[p] || []; }
   function cueSec(c, r) {
     var k = c.cls || "";
     // the screen drop: its exact ProTools time
@@ -5147,6 +5162,14 @@ body.gr-mode .bd-sub { font-size: clamp(0.85rem, 2vh, 1.6rem); }
       });
       listen(root.child("presence"), "value", function (x) { sync.peers = x.val() || {}; renderSync(); });
       listen(root.child("booth"), "value", function (x) { sync.booth = x.val(); sync.boothRx = Date.now(); });
+      (function () {  // read-only; if it can't be read, the markers written into this app are used (no sync error shown)
+        var r = db.ref("sessionBuilder/markers"), fn = function (x) {
+          var v = x.val() || {}; PUB_MARKERS = {};
+          ["weekend", "switch"].forEach(function (p) { var l = fromSession(v[p]); if (l) PUB_MARKERS[p] = l; });
+        };
+        r.on("value", fn, function () { PUB_MARKERS = {}; });
+        sync.offs.push(function () { r.off("value", fn); });
+      })();
       listen(root.child("commands"), "child_added", function (x) {
         var c = x.val();
         if (!link.out || !c || c.by === sync.device) return;
