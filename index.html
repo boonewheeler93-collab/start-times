@@ -1618,7 +1618,7 @@ body.band-mode > *:not(#bandView):not(script):not(style) { display: none !import
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
   animation: bdSpin 4.2s linear infinite; filter: drop-shadow(0 0 4px var(--g)); }
 @keyframes bdSpin { to { --bdSpin: 360deg; } }
-body.gr-mode .bd-row.cur::before { padding: 0.3vh; }
+body.gr-mode .bd-row.cur::before { padding: calc(0.3 * var(--grvh)); }
 @media (prefers-reduced-motion: reduce) { .bd-row.cur, .bd-row.cur::before { animation: none; } }
 .bd-row.next { border-color: var(--gbd); }
 body.band-mode .bd-row.gone, body.band-mode .bd-sec.gone { display: none; }
@@ -1672,35 +1672,39 @@ body.gr-mode .bd-a2hs, body.gr-mode .bd-awake { display: none !important; }
 .bd-next-k { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; column-gap: 0.3em; }
 .bd-next-k .bd-tag { margin-right: 0.2em; }
 .bd-tag { display: inline-flex; align-items: center; line-height: 1.15; }
+/* Green Room: always a 1920x1080 TV picture, scaled as a whole to fit whatever screen opens it */
+body.gr-mode { --grvh: 10.8px; --grvw: 19.2px; overflow: hidden; background: #000; }
+body.gr-mode #bandView { position: fixed; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; max-width: none; margin: 0;
+  background: var(--bg); background-image: radial-gradient(60vmax 50vmax at 0% 0%, rgba(102,131,255,0.16), transparent 60%), radial-gradient(50vmax 40vmax at 100% 100%, rgba(111,227,238,0.08), transparent 60%); }
 /* Green Room: countdown left, run of show right, everything sized to the screen */
-body.gr-mode .bd { max-width: none; height: 100vh; height: 100dvh; padding: 2.2vh 2.4vw; gap: 1.6vh; }
-body.gr-mode .bd-top { font-size: clamp(1rem, 2.4vh, 2rem); }
-body.gr-mode .bd-main { flex: 1; min-height: 0; flex-direction: row; gap: 2vw; }
-body.gr-mode .bd-hero { flex: 0 0 52%; justify-content: center; padding: 3vh 2vw; border-radius: 2.4vh; }
-body.gr-mode .bd-msg { font-size: clamp(1rem, 3vh, 2.4rem); padding: 0.6vh 1.4vw; margin-bottom: 1.4vh; }
-body.gr-mode .bd-next-k { font-size: clamp(1.2rem, 3.6vh, 3rem); }
-body.gr-mode .bd-line { font-size: clamp(1.1rem, 3.2vh, 2.6rem); margin-top: 1vh; }
-body.gr-mode .bd-at { font-size: clamp(0.9rem, 2.2vh, 1.8rem); }
+body.gr-mode .bd { max-width: none; height: 1080px; padding: calc(2.2 * var(--grvh)) calc(2.4 * var(--grvw)); gap: calc(1.6 * var(--grvh)); }
+body.gr-mode .bd-top { font-size: clamp(1rem, calc(2.4 * var(--grvh)), 2rem); }
+body.gr-mode .bd-main { flex: 1; min-height: 0; flex-direction: row; gap: calc(2 * var(--grvw)); }
+body.gr-mode .bd-hero { flex: 0 0 52%; justify-content: center; padding: calc(3 * var(--grvh)) calc(2 * var(--grvw)); border-radius: calc(2.4 * var(--grvh)); }
+body.gr-mode .bd-msg { font-size: clamp(1rem, calc(3 * var(--grvh)), 2.4rem); padding: calc(0.6 * var(--grvh)) calc(1.4 * var(--grvw)); margin-bottom: calc(1.4 * var(--grvh)); }
+body.gr-mode .bd-next-k { font-size: clamp(1.2rem, calc(3.6 * var(--grvh)), 3rem); }
+body.gr-mode .bd-line { font-size: clamp(1.1rem, calc(3.2 * var(--grvh)), 2.6rem); margin-top: calc(1 * var(--grvh)); }
+body.gr-mode .bd-at { font-size: clamp(0.9rem, calc(2.2 * var(--grvh)), 1.8rem); }
 body.gr-mode .bd-list-wrap { flex: 1; min-height: 0; overflow: hidden; position: relative; }
-body.gr-mode .bd-list { gap: 1vh; transition: transform 0.6s ease; }
-body.gr-mode .bd-row { grid-template-columns: 4.2em 1fr auto; padding: 1.1vh 1.2vw; border-radius: 1.6vh; border-left-width: 0.5vh; }
-body.gr-mode .bd-in { font-size: clamp(1.2rem, 3.6vh, 3rem); padding-left: 1vw; }
-body.gr-mode .bd-row.past { padding-top: 0.6vh; padding-bottom: 0.6vh; }
-body.gr-mode .bd-sec .vx-chip { font-size: clamp(0.8rem, 1.8vh, 1.4rem); }
-body.gr-mode .bd-sec { margin-top: 0.8vh; }
-body.gr-mode .bd-t { font-size: clamp(0.95rem, 2.3vh, 1.9rem); }
-body.gr-mode .bd-n { font-size: clamp(1.05rem, 2.7vh, 2.2rem); }
-body.gr-mode .bd-sub { font-size: clamp(0.85rem, 2vh, 1.6rem); }
-body.gr-mode .bd-rib-labels { display: block; height: 2.6vh; }
-body.gr-mode .bd-rib-labels span { font-size: clamp(0.75rem, 1.7vh, 1.3rem); }
-body.gr-mode .bd-rib-track { height: 1.6vh; }
-body.gr-mode .bd-rib-head { width: 0.5vh; height: 2.8vh; bottom: -0.6vh; }
-body.gr-mode .bd-now { padding: 1.6vh 1.4vw; margin-bottom: 2.4vh; border-radius: 1.8vh; }
-body.gr-mode .bd-tag { font-size: clamp(0.75rem, 1.6vh, 1.3rem); padding: 0.3vh 0.8vw; }
-body.gr-mode .bd-now-n { font-size: clamp(1.1rem, 3.2vh, 2.6rem); }
-body.gr-mode .bd-now-sub { font-size: clamp(0.85rem, 2.1vh, 1.6rem); }
-body.gr-mode .bd-prog { height: 1.1vh; margin-top: 1.4vh; }
-body.gr-mode .bd-prog-t { font-size: clamp(0.85rem, 2vh, 1.6rem); margin-top: 0.8vh; }
+body.gr-mode .bd-list { gap: calc(1 * var(--grvh)); transition: transform 0.6s ease; }
+body.gr-mode .bd-row { grid-template-columns: 4.2em 1fr auto; padding: calc(1.1 * var(--grvh)) calc(1.2 * var(--grvw)); border-radius: calc(1.6 * var(--grvh)); border-left-width: calc(0.5 * var(--grvh)); }
+body.gr-mode .bd-in { font-size: clamp(1.2rem, calc(3.6 * var(--grvh)), 3rem); padding-left: calc(1 * var(--grvw)); }
+body.gr-mode .bd-row.past { padding-top: calc(0.6 * var(--grvh)); padding-bottom: calc(0.6 * var(--grvh)); }
+body.gr-mode .bd-sec .vx-chip { font-size: clamp(0.8rem, calc(1.8 * var(--grvh)), 1.4rem); }
+body.gr-mode .bd-sec { margin-top: calc(0.8 * var(--grvh)); }
+body.gr-mode .bd-t { font-size: clamp(0.95rem, calc(2.3 * var(--grvh)), 1.9rem); }
+body.gr-mode .bd-n { font-size: clamp(1.05rem, calc(2.7 * var(--grvh)), 2.2rem); }
+body.gr-mode .bd-sub { font-size: clamp(0.85rem, calc(2 * var(--grvh)), 1.6rem); }
+body.gr-mode .bd-rib-labels { display: block; height: calc(2.6 * var(--grvh)); }
+body.gr-mode .bd-rib-labels span { font-size: clamp(0.75rem, calc(1.7 * var(--grvh)), 1.3rem); }
+body.gr-mode .bd-rib-track { height: calc(1.6 * var(--grvh)); }
+body.gr-mode .bd-rib-head { width: calc(0.5 * var(--grvh)); height: calc(2.8 * var(--grvh)); bottom: calc(-0.6 * var(--grvh)); }
+body.gr-mode .bd-now { padding: calc(1.6 * var(--grvh)) calc(1.4 * var(--grvw)); margin-bottom: calc(2.4 * var(--grvh)); border-radius: calc(1.8 * var(--grvh)); }
+body.gr-mode .bd-tag { font-size: clamp(0.75rem, calc(1.6 * var(--grvh)), 1.3rem); padding: calc(0.3 * var(--grvh)) calc(0.8 * var(--grvw)); }
+body.gr-mode .bd-now-n { font-size: clamp(1.1rem, calc(3.2 * var(--grvh)), 2.6rem); }
+body.gr-mode .bd-now-sub { font-size: clamp(0.85rem, calc(2.1 * var(--grvh)), 1.6rem); }
+body.gr-mode .bd-prog { height: calc(1.1 * var(--grvh)); margin-top: calc(1.4 * var(--grvh)); }
+body.gr-mode .bd-prog-t { font-size: clamp(0.85rem, calc(2 * var(--grvh)), 1.6rem); margin-top: calc(0.8 * var(--grvh)); }
 </style>
 </head>
 <body>
@@ -2268,7 +2272,7 @@ body.gr-mode .bd-prog-t { font-size: clamp(0.85rem, 2vh, 1.6rem); margin-top: 0.
     });
     return k !== null && e !== null && e > k ? e - k : null;
   }
-  var APP_BUILD = "v186";
+  var APP_BUILD = "v187";
   function alignCueHeads() {
     Array.prototype.forEach.call(document.querySelectorAll(".cue-h"), function (h) {
       var card = h.closest(".b-right") || h.closest("section") || h.parentElement, rail = card && card.querySelector(".lcs-rail");
@@ -6268,12 +6272,19 @@ body.gr-mode .bd-prog-t { font-size: clamp(0.85rem, 2vh, 1.6rem); margin-top: 0.
   function bdFit(el) {
     var gr = document.body.classList.contains("gr-mode"), box = el.parentNode, key = el.textContent.length + "|" + box.clientWidth + "|" + innerHeight + "|" + gr;
     if (el._fit === key) return; el._fit = key;
-    var max = gr ? Math.min(innerWidth * 0.16, innerHeight * 0.34) : 88;
+    var max = gr ? Math.min(1920 * 0.16, 1080 * 0.34) : 88;
     el.style.fontSize = max + "px";
     var w = box.clientWidth - 8;
     if (el.scrollWidth > w) el.style.fontSize = Math.floor(max * w / el.scrollWidth) + "px";
   }
-  window.addEventListener("resize", function () { var c = $("bdCd"); if (c) c._fit = null; });
+  window.addEventListener("resize", function () { var c = $("bdCd"); if (c) c._fit = null; grScale(); });
+  function grScale() {
+    var v = $("bandView"); if (!v) return;
+    if (!document.body.classList.contains("gr-mode")) { v.style.transform = ""; v.style.left = v.style.top = ""; return; }
+    var sc = Math.min(innerWidth / 1920, innerHeight / 1080);
+    v.style.transform = "scale(" + sc + ")";
+    v.style.left = Math.max(0, (innerWidth - 1920 * sc) / 2) + "px"; v.style.top = Math.max(0, (innerHeight - 1080 * sc) / 2) + "px";
+  }
   // keep the screen awake while a band view is open
   var bdLock = null, bdLockWant = false;
   function bdWake() {
@@ -6466,7 +6477,7 @@ body.gr-mode .bd-prog-t { font-size: clamp(0.85rem, 2vh, 1.6rem); margin-top: 0.
     document.body.classList.toggle("gr-mode", gr);
     if (band) $("bdCd")._fit = null;
     $("bandView").hidden = !band;
-    if (band) { if (booth.open) closeBooth(); $("viewer").hidden = true; document.title = (gr ? "Green Room" : "Band") + " \u00b7 Start Times"; bdHomeScreen(gr); bdWake(); renderBand(); return; }
+    if (band) { if (booth.open) closeBooth(); $("viewer").hidden = true; document.title = (gr ? "Green Room" : "Band") + " \u00b7 Start Times"; bdHomeScreen(gr); bdWake(); grScale(); renderBand(); return; }
     var on = !!window.START_TIMES_VIEW || /^#view$/i.test(location.hash) || tv || watch;
     document.body.classList.toggle("view-mode", on);
     document.body.classList.toggle("tv-mode", tv);
