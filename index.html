@@ -1569,6 +1569,49 @@ body.watch-mode .dt-k { font-size: 9vw; } body.watch-mode .dt-n { font-size: 48v
   .bt-st { grid-area: st; }
   .bt-hit { grid-area: hit; text-align: left; }
 }
+
+/* ===== Band view (#band): band moments only; phone first, fills a green room TV ===== */
+body.band-mode { background: #05070f; overflow-x: hidden; }
+body.band-mode > *:not(#bandView):not(script):not(style) { display: none !important; }
+.bd { min-height: 100vh; min-height: 100dvh; box-sizing: border-box; padding: max(12px, env(safe-area-inset-top)) 14px max(16px, env(safe-area-inset-bottom)); color: #eef1ff;
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; display: flex; flex-direction: column; gap: 12px; }
+.bd-top { display: flex; justify-content: space-between; align-items: center; font-weight: 800; font-size: clamp(0.95rem, 2.2vh, 1.6rem); color: #c9d0ee; }
+.bd-clock { font-variant-numeric: tabular-nums; }
+.bd-main { display: flex; flex-direction: column; gap: 12px; flex: 1; min-height: 0; }
+.bd-hero { border-radius: 22px; background: linear-gradient(160deg, #121a33, #0b1022); border: 1px solid rgba(160,180,255,0.18); padding: 16px 16px 18px; text-align: center; }
+.bd-msg { display: inline-block; align-self: center; margin-bottom: 8px; padding: 6px 14px; border-radius: 999px; background: rgba(129,140,248,0.18); border: 1px solid rgba(129,140,248,0.5); color: #c7ccff; font-weight: 800; font-size: clamp(0.95rem, 2.4vh, 2rem); font-variant-numeric: tabular-nums; }
+.bd-next-k { font-weight: 800; color: #9fb0e8; font-size: clamp(1.05rem, 2.6vh, 2.4rem); }
+.bd-next-k b { color: #fff; }
+.bd-cd { font-weight: 900; letter-spacing: -0.03em; line-height: 1; font-variant-numeric: tabular-nums; font-size: clamp(4rem, 24vw, 9rem); margin: 4px 0 2px; }
+.bd-hero[data-t="soon"] .bd-cd { color: #7dd3fc; } .bd-hero[data-t="now"] .bd-cd { color: #4ade80; }
+.bd-line { font-weight: 800; font-size: clamp(1rem, 2.6vh, 2.2rem); color: #ffe6a8; } .bd-line:empty { display: none; }
+.bd-at { color: #8f99bf; font-weight: 700; font-size: clamp(0.85rem, 2vh, 1.6rem); margin-top: 4px; }
+.bd-list-wrap { flex: 1; min-height: 0; }
+.bd-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.bd-row { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; align-items: baseline; padding: 10px 12px; border-radius: 14px; background: #0d1224; border: 1px solid rgba(255,255,255,0.06); }
+.bd-t { font-weight: 800; color: #aeb8de; font-variant-numeric: tabular-nums; font-size: clamp(0.95rem, 2.1vh, 1.7rem); min-width: 5.2em; }
+.bd-n { font-weight: 800; font-size: clamp(1.05rem, 2.4vh, 2rem); }
+.bd-sub { grid-column: 2; color: #9aa5cc; font-weight: 600; font-size: clamp(0.85rem, 1.9vh, 1.5rem); }
+.bd-sub:empty { display: none; }
+.bd-key { display: inline-block; margin-left: 8px; padding: 1px 9px; border-radius: 8px; background: rgba(74,222,128,0.16); border: 1px solid rgba(74,222,128,0.45); color: #b8f5c8; font-size: 0.8em; font-weight: 800; vertical-align: 0.08em; }
+.bd-who { color: #7dd3fc; font-weight: 800; }
+.bd-cue { color: #ffe6a8; }
+.bd-row.song .bd-n { color: #c4f5d3; }
+.bd-row.stage .bd-n { color: #ff8a80; }
+.bd-row.msg .bd-n { color: #c7ccff; }
+.bd-row.past { opacity: 0.4; }
+.bd-row.cur { border-color: rgba(74,222,128,0.6); background: #0f1d1a; }
+.bd-row.next { border-color: rgba(125,211,252,0.6); }
+/* a TV or wide screen: countdown left, run of show right, everything sized to the screen */
+@media (min-aspect-ratio: 4/3) and (min-width: 900px) {
+  .bd { height: 100vh; height: 100dvh; padding: 2.2vh 2.4vw; gap: 1.6vh; }
+  .bd-main { flex-direction: row; gap: 2vw; }
+  .bd-hero { flex: 0 0 52%; display: flex; flex-direction: column; justify-content: center; padding: 3vh 2vw; }
+  .bd-cd { font-size: min(15vw, 30vh); }
+  .bd-list-wrap { overflow: hidden; position: relative; }
+  .bd-list { gap: 1vh; }
+  .bd-row { padding: 1.1vh 1.2vw; border-radius: 1.6vh; }
+}
 </style>
 </head>
 <body>
@@ -1770,6 +1813,19 @@ body.watch-mode .dt-k { font-size: 9vw; } body.watch-mode .dt-n { font-size: 48v
 
 <label class="hap-l" aria-hidden="true"><input type="checkbox" switch tabindex="-1"></label>
 <div class="hands-flash" id="handsFlash" hidden role="alert"></div>
+<div id="bandView" class="bd" hidden>
+  <div class="bd-top"><span class="bd-svc" id="bdSvc"></span><span class="bd-clock" id="bdClock"></span></div>
+  <div class="bd-main">
+    <section class="bd-hero" id="bdHero">
+      <div class="bd-msg" id="bdMsg" hidden></div>
+      <div class="bd-next-k" id="bdNextK"></div>
+      <div class="bd-cd" id="bdCd"></div>
+      <div class="bd-line" id="bdLine"></div>
+      <div class="bd-at" id="bdAt"></div>
+    </section>
+    <section class="bd-list-wrap"><ol class="bd-list" id="bdList"></ol></section>
+  </div>
+</div>
 <div id="viewer" class="vx" hidden>
   <header class="vx-top">
     <span class="vx-svc" id="vSvc"><span class="vx-dot" aria-hidden="true"></span><span id="vSvcT"></span></span>
@@ -2109,7 +2165,7 @@ body.watch-mode .dt-k { font-size: 9vw; } body.watch-mode .dt-n { font-size: 48v
     });
     return k !== null && e !== null && e > k ? e - k : null;
   }
-  var APP_BUILD = "v174";
+  var APP_BUILD = "v175";
   function alignCueHeads() {
     Array.prototype.forEach.call(document.querySelectorAll(".cue-h"), function (h) {
       var card = h.closest(".b-right") || h.closest("section") || h.parentElement, rail = card && card.querySelector(".lcs-rail");
@@ -6001,9 +6057,131 @@ body.watch-mode .dt-k { font-size: 9vw; } body.watch-mode .dt-n { font-size: 48v
     else if (done && occ.length > 1) foot = "Next service: " + occ[1].sv.day + " " + svcClock(occ[1].sv.sec);
     if ($("vFoot").textContent !== foot) $("vFoot").textContent = foot;
   }
+  // ---------- BAND VIEW (#band): the band's moments only ----------
+  // this weekend's message moments for the band (times count from Message Start; spoken lines from Planning Center)
+  var BAND_WEEK = { week: "2026-12-05a",
+    extra: [
+      { at: "19:00", n: "Live keys in", who: "Keys", line: "Trying to battle alone" },
+      { at: "21:00", n: "Band walks out", who: "Band", line: "We lift up holy hands" }
+    ],
+    rename: {
+      "Keys Start": { n: "Keys: Spotify pad", who: "Keys" },
+      "Worship Reprise: The Love of Jesus": { n: "The Love of Jesus (full band)", key: "D", ld: "Boone", note: "Swell in with energy", who: "Band", line: "We\u2019re going to lift our voices, lift our hands", msgEnd: true },
+      "HANDS": { n: "HANDS prayer", note: "Band underscores", msgEnd: true },
+      "Keys End": { n: "Keys end", who: "Keys" }
+    } };
+  function bandFocus(now) {
+    var occ = occurrences(now), pick = null;
+    occ.forEach(function (o) { if (!pick && now < o.t + ((lastCalc.tail || lastCalc.msg || 0) + 5) * 1000) pick = o; });
+    var focus = pick ? sheetFocus(now, pick) : heldOcc(now);
+    if (!focus) focus = occ[0];
+    var tbF = (sync && (sync.booth || sync.pubBooth)) || null, rxF = tbF ? (tbF === sync.booth ? sync.boothRx : sync.pubBoothRx) : 0;
+    if (tbF && tbF.focus && Date.now() - (rxF || 0) < 20000) occurrences(now - 6 * 3600000).forEach(function (o) { if (keyOf(o) === tbF.focus) focus = o; });
+    return focus;
+  }
+  function pcSongInfo(title) {
+    var items = PC && PC.weekend && lastCalc && lastCalc.program !== "switch" ? PC.weekend.items : PC && PC.switch ? PC.switch.items : [];
+    var clean = function (t) { return normTitle(String(t || "").replace(/^\s*walk[- ]?in\s*:\s*/i, "").replace(/\s+-\s+[^-]*$/, "")); };
+    var want = clean(title), hit = null;
+    (items || []).forEach(function (i) { if (!hit && clean(i.title) === want) hit = i; });
+    if (!hit) return null;
+    var notes = String(hit.description || "").split(/\r?\n/).map(function (l) { return l.trim(); })
+      .filter(function (l) { return /^(\*|!!)/.test(l) && !/^\*\*/.test(l); }).map(function (l) { return l.replace(/^(\*+|!!)\s*/, ""); });
+    return { key: hit.key || "", notes: notes };
+  }
+  function bandRows(focus) {
+    var rows = viewRows(focus), out = [], msgT = null, wk = WEEK && WEEK.id === BAND_WEEK.week && lastCalc.program !== "switch" ? BAND_WEEK : null;
+    rows.forEach(function (r) {
+      var n = r.n, low = n.toLowerCase();
+      if (n === "Message" || n === "Message starts") { msgT = r.t; if (out.length && out[out.length - 1].msg0) { out[out.length - 1].t = r.t; return; } out.push({ t: r.t, n: "Message", cls: "msg", msg0: true }); return; }
+      var rn = wk && wk.rename[n];
+      if (rn) {
+        out.push({ t: r.t, n: rn.n, cls: rn.key ? "song" : "msg", who: rn.who, line: rn.line, key: rn.key, notes: rn.note ? [rn.note] : [], ld: rn.ld || r.ld, msgEnd: rn.msgEnd });
+        return;
+      }
+      if (/^countdown/i.test(n)) { out.push({ t: r.t, n: "Countdown starts", cls: "pre" }); return; }
+      if (/^walk-in/i.test(n)) { var wi = pcSongInfo(n); out.push({ t: r.t, n: n.replace(/^walk-in:\s*/i, "Walk-in: "), cls: "song", ld: r.ld, key: wi && wi.key, notes: wi ? wi.notes : [] }); return; }
+      if (/begins now/i.test(n)) { out.push({ t: r.t, n: "Begins Now", cls: "pre" }); return; }
+      if (r.song) { var si = pcSongInfo(n); out.push({ t: r.t, n: n, cls: "song", ld: r.ld, key: si && si.key, notes: si ? si.notes : [] }); return; }
+      if (n === "Final downbeat" || n === "Worship ends") { out.push({ t: r.t, n: "Final downbeat", cls: "pre" }); return; }
+      if (n === "Stagetime") { out.push({ t: r.t, n: "Stagetime", cls: "stage", notes: ["Band under the Campus Pastor until the offering videos"] }); return; }
+      if (/^keys start|^keys end/i.test(n)) { out.push({ t: r.t, n: n, cls: "msg", who: "Keys" }); return; }
+      if (n === "HANDS") { out.push({ t: r.t, n: "HANDS", cls: "msg", msgEnd: true }); return; }
+    });
+    if (wk && msgT !== null) wk.extra.forEach(function (x) { var sec = parseDur(x.at); if (sec !== null) out.push({ t: msgT + sec * 1000, n: x.n, cls: "msg", who: x.who, line: x.line }); });
+    out.sort(function (a, b) { return a.t - b.t; });
+    return out;
+  }
+  function pad2(n) { return (n < 10 ? "0" : "") + n; }
+  function bdCount(ms) {
+    var s = Math.max(0, Math.ceil(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = s % 60;
+    return h ? h + ":" + pad2(m) + ":" + pad2(x) : m + ":" + pad2(x);
+  }
+  function renderBand() {
+    if (!document.body.classList.contains("band-mode")) return;
+    var now0 = nowMs(), cp = centralParts(now0);
+    setHtml($("bdClock"), cp.t + " " + cp.ap);
+    if (!lastCalc || !lastCalc.svcs.length) { $("bdSvc").textContent = "No services scheduled"; return; }
+    var focus = bandFocus(now0), now = now0;
+    // inside the set, follow ProTools like the TV view
+    if (lastCalc.program !== "switch" && state.live && state.live.key === keyOf(focus)) {
+      var bp = boothPT(), s0 = state.live.at;
+      if (bp) { var ppos = bp.sec + (bp.playing ? (Date.now() - bp.at) / 1000 : 0); if (ppos >= 0 && ppos <= lastCalc.len + 30 && now < s0 + (lastCalc.len + 60) * 1000) now = s0 + ppos * 1000; }
+    }
+    var svcT = (lastCalc.program === "switch" ? "SWITCH " : focus.sv.day + " ") + svcClock(focus.sv.sec) + " \u00b7 Band";
+    if ($("bdSvc").textContent !== svcT) $("bdSvc").textContent = svcT;
+    var rows = bandRows(focus), nextI = -1;
+    rows.forEach(function (r, i) { if (nextI < 0 && r.t > now) nextI = i; });
+    var curI = nextI < 0 ? rows.length - 1 : nextI - 1;
+    // the list
+    var list = $("bdList"), sig = rows.map(function (r) { return r.n + "@" + Math.round(r.t / 1000) + (r.key || "") + (r.ld || ""); }).join("|");
+    if (list._sig !== sig) {
+      list._sig = sig;
+      list.innerHTML = rows.map(function (r) {
+        var sub = [];
+        if (r.ld) sub.push(esc(r.ld));
+        if (r.who) sub.push('<span class="bd-who">' + esc(r.who) + "</span>");
+        if (r.line) sub.push('<span class="bd-cue">\u201c' + esc(r.line) + "\u201d</span>");
+        (r.notes || []).forEach(function (nt) { sub.push(esc(nt)); });
+        return '<li class="bd-row ' + r.cls + '"><span class="bd-t">' + esc(msClock(r.t).replace(/:\d\d (AM|PM)$/, " $1").replace(/ (AM|PM)$/, "")) + '</span><span class="bd-n">' + esc(r.n) +
+          (r.key ? '<span class="bd-key">' + esc(r.key) + "</span>" : "") + '</span><span class="bd-sub">' + sub.join(" \u00b7 ") + "</span></li>";
+      }).join("");
+    }
+    var lis = list.children;
+    for (var i = 0; i < lis.length; i++) {
+      lis[i].classList.toggle("past", i < curI); lis[i].classList.toggle("cur", i === curI && now >= rows[0].t); lis[i].classList.toggle("next", i === nextI);
+    }
+    // keep the current moment in view on a TV
+    var wrap = list.parentNode;
+    if (getComputedStyle(wrap).overflow === "hidden" && lis.length) {
+      var tgt = lis[Math.max(0, curI - 1)], off = tgt ? tgt.offsetTop - list.offsetTop : 0;
+      var maxOff = Math.max(0, list.scrollHeight - wrap.clientHeight);
+      list.style.transform = "translateY(" + (-Math.min(off, maxOff)) + "px)";
+    } else list.style.transform = "";
+    // the hero: the band's next moment
+    var hero = $("bdHero"), nx = nextI >= 0 ? rows[nextI] : null;
+    if (!nx) { $("bdNextK").textContent = "That\u2019s a wrap"; $("bdCd").textContent = ""; $("bdLine").textContent = ""; $("bdAt").textContent = ""; }
+    else {
+      setHtml($("bdNextK"), "<b>" + esc(nx.n) + "</b>" + (nx.key ? " \u00b7 key of " + esc(nx.key) : "") + " in");
+      var cdt = bdCount(nx.t - now); if ($("bdCd").textContent !== cdt) $("bdCd").textContent = cdt;
+      var ln = nx.line ? "When you hear \u201c" + nx.line + "\u201d" : ""; if ($("bdLine").textContent !== ln) $("bdLine").textContent = ln;
+      var at = "at " + msClock(nx.t) + (nx.line ? " (about)" : ""); if ($("bdAt").textContent !== at) $("bdAt").textContent = at;
+      var left = nx.t - now; hero.setAttribute("data-t", left <= 30000 ? "now" : left <= 120000 ? "soon" : "");
+    }
+    // how long left in the message
+    var mi = -1; rows.forEach(function (r, j) { if (r.msg0) mi = j; });
+    var me = null; if (mi >= 0) for (var k = mi + 1; k < rows.length; k++) if (rows[k].msgEnd) { me = rows[k]; break; }
+    var inMsg = mi >= 0 && me && now >= rows[mi].t && now < me.t;
+    $("bdMsg").hidden = !inMsg;
+    if (inMsg) { var mt = "Message \u00b7 " + bdCount(me.t - now) + " left"; if ($("bdMsg").textContent !== mt) $("bdMsg").textContent = mt; }
+  }
+  setInterval(renderBand, 250);
   function viewHash() { return /^#tv$/i.test(location.hash) ? "#tv" : /^#watch$/i.test(location.hash) ? "#watch" : "#view"; }
   function applyViewMode() {
-    var tv = /^#tv$/i.test(location.hash), watch = /^#watch$/i.test(location.hash);
+    var tv = /^#tv$/i.test(location.hash), watch = /^#watch$/i.test(location.hash), band = /^#band$/i.test(location.hash);
+    document.body.classList.toggle("band-mode", band);
+    $("bandView").hidden = !band;
+    if (band) { if (booth.open) closeBooth(); $("viewer").hidden = true; document.title = "Band \u00b7 Start Times"; renderBand(); return; }
     var on = !!window.START_TIMES_VIEW || /^#view$/i.test(location.hash) || tv || watch;
     document.body.classList.toggle("view-mode", on);
     document.body.classList.toggle("tv-mode", tv);
