@@ -1613,7 +1613,7 @@ body.band-mode > *:not(#bandView):not(script):not(style) { display: none !import
 /* a short bright streak that circles the current row's border */
 @property --bdSpin { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
 .bd-row { position: relative; }
-.bd-row.cur::before { content: ""; position: absolute; inset: -1px; border-radius: inherit; padding: 2px; pointer-events: none;
+.bd-row.cur::before { display: none; content: ""; position: absolute; inset: -1px; border-radius: inherit; padding: 2px; pointer-events: none;
   background: conic-gradient(from var(--bdSpin), transparent 0deg, transparent 250deg, var(--gbd) 300deg, var(--g) 345deg, #fff 352deg, transparent 360deg);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
   animation: bdSpin 4.2s linear infinite; filter: drop-shadow(0 0 4px var(--g)); }
@@ -1811,11 +1811,24 @@ body.gr-mode .bd-prog-t { font-size: clamp(0.85rem, calc(2 * var(--grvh)), 1.6re
 .b-parts .bp[data-c] .bpn { color: var(--c); }
 .b-parts .bp.next { animation: bpPulse 2.6s ease-in-out infinite; }
 @keyframes bpPulse { 0%, 100% { box-shadow: 0 0 0 1px var(--cbd), 0 0 14px var(--cbg); } 50% { box-shadow: 0 0 0 2px var(--c), 0 0 30px var(--cbd); } }
-.b-parts .bp.next::before, .lcs-row.next::before { content: ""; position: absolute; inset: -1px; border-radius: inherit; padding: 2px; pointer-events: none;
-  background: conic-gradient(from var(--bdSpin), transparent 0deg, transparent 250deg, var(--cbd, rgba(111,227,238,0.45)) 300deg, var(--c, #6fe3ee) 345deg, #fff 352deg, transparent 360deg);
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
-  animation: bdSpin 4.2s linear infinite; filter: drop-shadow(0 0 4px var(--c, #6fe3ee)); }
-@media (prefers-reduced-motion: reduce) { .b-parts .bp.next, .b-parts .bp.next::before, .lcs-row.next::before { animation: none; } }
+/* the comet: an SVG line that runs along the border at a steady speed */
+.comet { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; z-index: 2; }
+.comet rect { x: 1px; y: 1px; width: calc(100% - 2px); height: calc(100% - 2px); fill: none; stroke: var(--c, var(--g, #6fe3ee)); stroke-linecap: round; }
+.comet .ct { stroke-width: 2px; stroke-dasharray: 22 78; opacity: 0.35; animation: cometRun 4.2s linear infinite; }
+.comet .ch { stroke-width: 2.5px; stroke-dasharray: 5 95; stroke: #fff; filter: drop-shadow(0 0 4px var(--c, var(--g, #6fe3ee))); animation: cometRun 4.2s linear infinite; animation-delay: -0.1s; }
+@keyframes cometRun { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -100; } }
+:not(.next):not(.cur) > .comet { display: none; }
+@media (prefers-reduced-motion: reduce) { .b-parts .bp.next, .comet .ct, .comet .ch { animation: none; } }
+
+/* Reprise banner on the cue list */
+.rep-bar { position: sticky; top: 0; z-index: 4; display: flex; align-items: center; gap: 12px; margin: 0 0 10px; padding: 10px 12px 10px 16px; border-radius: 16px;
+  background: linear-gradient(90deg, rgba(95,227,154,0.2), rgba(95,227,154,0.06)); border: 1px solid rgba(95,227,154,0.6); box-shadow: 0 8px 24px rgba(0,0,0,0.35); }
+.rep-bar[hidden] { display: none; }
+.rep-t { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.rep-t small { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: #5fe39a; }
+.rep-t span { font-weight: 800; font-size: 1.1rem; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rep-play { flex: none; font: inherit; font-weight: 800; min-height: 48px; padding: 0 20px; border-radius: 14px; border: 0; color: #04220f; background: linear-gradient(180deg, #9cf5c0, #4fd98a); }
+.rep-play.is-stop { color: #fff; background: linear-gradient(180deg, #ff7a70, #e2392d); }
 </style>
 </head>
 <body>
@@ -2186,6 +2199,7 @@ body.gr-mode .bd-prog-t { font-size: clamp(0.85rem, calc(2 * var(--grvh)), 1.6re
     </div>
     <div class="b-right">
       <div class="card-head"><h2 class="cue-h">Cue Sheet</h2><div class="card-meta"><span class="live-badge" id="bLive" hidden><span class="ld"></span>Live</span><span class="daychip" id="bSheetSvc"></span></div></div>
+      <div class="rep-bar" id="bRep" hidden><div class="rep-t"><small id="bRepK">Cued</small><span id="bRepN">Reprise</span></div><button type="button" class="hold-btn rep-play" id="bRepPlay">Hold ▶ Play</button></div>
       <div id="bSheet"></div>
     </div>
     </div>
@@ -2384,9 +2398,11 @@ body.gr-mode .bd-prog-t { font-size: clamp(0.85rem, calc(2 * var(--grvh)), 1.6re
   // HANDS 33:59, Keys End 39:49. The reprise is The Love of Jesus (full band) = session marker "4) LOVE OF JESUS ENDING"
   // at 32:56.000 (sample 94848000), played by hand; the clip runs 4:04, so it ends about 31:41 after Message Start.
   // Sunday's reprise clip runs 2:36 (32:56.642 to END 35:32.317), so it ends about 30:13 after Message Start
-  var WEEK_RESI = { id: "2026-12-06-resi3", newWeek: true, msgParts: [
+  // + Live Keys Start at 21:30 (Planning Center said 19:00; moved 2:30 later on Sunday)
+  var WEEK_RESI = { id: "2026-12-06-resi5", newWeek: true, msgParts: [
     { name: "Message Start", at: "0:00" },
     { name: "Keys Start", at: "18:25" },
+    { name: "Live Keys Start", at: "21:30" },
     { name: "Worship Reprise: The Love of Jesus", at: "27:37" },
     { name: "Reprise Ends", at: "30:13" },
     { name: "HANDS", at: "33:59" },
@@ -2409,7 +2425,7 @@ body.gr-mode .bd-prog-t { font-size: clamp(0.85rem, calc(2 * var(--grvh)), 1.6re
     });
     return k !== null && e !== null && e > k ? e - k : null;
   }
-  var APP_BUILD = "v191";
+  var APP_BUILD = "v192";
   function alignCueHeads() {
     Array.prototype.forEach.call(document.querySelectorAll(".cue-h"), function (h) {
       var card = h.closest(".b-right") || h.closest("section") || h.parentElement, rail = card && card.querySelector(".lcs-rail");
@@ -4228,7 +4244,7 @@ body.gr-mode .bd-prog-t { font-size: clamp(0.85rem, calc(2 * var(--grvh)), 1.6re
         var isNext = left > 0 && !seenNext; if (isNext) seenNext = true;
         var ptT = msClock(svcT(mOcc) + pt.rel * 1000), ptS = ptT.lastIndexOf(" ");
         var pn = pt.hands ? "HANDS" : /^worship reprise/i.test(pt.name) ? "Reprise" : String(pt.name).replace(/:.*$/, "");
-        var pc = pt.hands || /^hands|prayer/i.test(pn) ? "hands" : /reprise/i.test(pn) ? "worship" : /^keys/i.test(pn) ? "cue" : "msg";
+        var pc = pt.hands || /^hands|prayer/i.test(pn) ? "hands" : /reprise/i.test(pn) ? "worship" : /keys/i.test(pn) ? "cue" : "msg";
         ph += '<div class="bp' + st + (isNext ? " next" : "") + (pt.hands ? " hands" : "") + '" data-c="' + pc + '"><div class="bpn">' + esc(pn) + '</div><div class="bpt">' + monoHtml(fmtMMSS(left)) + '</div><div class="bpa">' + ptT.slice(0, ptS) + "<small>" + ptT.slice(ptS + 1) + "</small></div></div>";
       });
       if ($("bParts")._h !== ph) { $("bParts").innerHTML = ph; $("bParts")._h = ph; }
@@ -5677,6 +5693,28 @@ body.gr-mode .bd-prog-t { font-size: clamp(0.85rem, calc(2 * var(--grvh)), 1.6re
   $("bCuedPlay").addEventListener("click", function () { var el = this; if (!inServiceWindow(nowMs()) && Date.now() - (el._fired || 0) > 1500) cuedAct(el); });
   $("bCuedX").addEventListener("click", function () { $("bCued").hidden = true; });
   $("bPtFind").addEventListener("click", startFind);
+  // REPRISE BANNER: shows while ProTools is parked on (or playing) this week's post-message reprise
+  function repAct(el) {
+    if (ptMoving()) { el._fired = Date.now(); if (linkOff()) return flashBtn(el, "Link is off"); if (ptSend(MMC_STOP, "Stop (Reprise banner)", null, true)) flashBtn(el, "Stopped"); }
+    else ptPlayHere(el);
+  }
+  holdToFire($("bRepPlay"), function () { repAct($("bRepPlay")); });
+  $("bRepPlay").addEventListener("click", function () { var el = this; if (!inServiceWindow(nowMs()) && Date.now() - (el._fired || 0) > 1500) repAct(el); });
+  function renderRep() {
+    var ep = lastCalc && lastCalc.program !== "switch" && WEEK.endPause ? WEEK.endPause : null, bar = $("bRep");
+    var pos = ep && link.out && !linkOff() ? ptPosNow() : null, mv = ptMoving(), show = false;
+    if (pos !== null) {
+      if (!mv && Math.abs(pos - ep.cue) < 1.5) show = "cued";
+      else if (mv && pos >= ep.cue - 1 && pos < (ep.padEnd || ep.cue + 600)) show = "playing";
+    }
+    bar.hidden = !show; if (!show) return;
+    var k = show === "cued" ? "Cued \u00b7 ProTools " + fmtPT(ep.cue) : "Playing \u00b7 " + fmtDur(Math.max(0, Math.floor(pos - ep.cue)));
+    if ($("bRepK").textContent !== k) $("bRepK").textContent = k;
+    var b = $("bRepPlay"), rh = !inServiceWindow(nowMs());
+    b.classList.toggle("is-stop", show === "playing");
+    if (Date.now() - (b._fired || 0) > 2100) { var bt = show === "playing" ? (rh ? "\u25a0 Stop" : "Hold \u25a0 Stop") : (rh ? "\u25b6 Play" : "Hold \u25b6 Play"); if (b.textContent !== bt) b.textContent = bt; }
+  }
+  setInterval(renderRep, 250);
   $("bPtsl").addEventListener("click", function () { state.ptslOn = !state.ptslOn; ptsl.st = null; ptsl.err = null; persist(); renderPtsl(); ptslPoll(); });
   // SET TIMING: nudge the final downbeat target (so every start in the set) by 5 s, or go back to this weekend's plan
   function planTarget() { return WEEK.target || "17:45"; }
@@ -5699,6 +5737,15 @@ body.gr-mode .bd-prog-t { font-size: clamp(0.85rem, calc(2 * var(--grvh)), 1.6re
     $("bTgt").classList.toggle("off-plan", d !== 0);
     $("bTgtPlan").disabled = d === 0;
   }
+  // COMETS: an SVG light that runs around the active card or row
+  function cometSvg(r) { return '<svg class="comet" aria-hidden="true"><rect class="ct" rx="' + r + '" ry="' + r + '" pathLength="100"></rect><rect class="ch" rx="' + r + '" ry="' + r + '" pathLength="100"></rect></svg>'; }
+  setInterval(function () {
+    Array.prototype.forEach.call(document.querySelectorAll(".b-parts .bp.next, .lcs-row.next, .bd-row.cur"), function (el) {
+      if (el.querySelector(":scope > .comet") || !el.offsetParent) return;
+      var r = Math.max(0, parseFloat(getComputedStyle(el).borderTopLeftRadius) - 1) || 12;
+      el.insertAdjacentHTML("beforeend", cometSvg(r));
+    });
+  }, 400);
   // GREEN ROOM MESSAGE: shows on the Green Room's visualizer for 30 seconds
   var GRM_SECS = 30;
   function grmSend(text) {
@@ -6373,7 +6420,7 @@ body.gr-mode .bd-prog-t { font-size: clamp(0.85rem, calc(2 * var(--grvh)), 1.6re
   var BAND_WEEK = { week: "2026-12-06a",
     stageLead: [{ at: "13:00", lead: "Megan" }, { lead: "Mike" }],
     extra: [
-      { at: "19:00", n: "Live Keys", who: "Keys", line: "Trying to battle alone" },
+      { at: "21:30", n: "Live Keys", who: "Keys" },
       { at: "21:00", n: "Band Walks Out", who: "Band", line: "We lift up holy hands" }
     ],
     rename: {
