@@ -2443,7 +2443,7 @@ body.gr-mode .bd-prog-t { font-size: clamp(0.85rem, calc(2 * var(--grvh)), 1.6re
     });
     return k !== null && e !== null && e > k ? e - k : null;
   }
-  var APP_BUILD = "v198";
+  var APP_BUILD = "v199";
   function alignCueHeads() {
     Array.prototype.forEach.call(document.querySelectorAll(".cue-h"), function (h) {
       var card = h.closest(".b-right") || h.closest("section") || h.parentElement, rail = card && card.querySelector(".lcs-rail");
@@ -4258,7 +4258,7 @@ body.gr-mode .bd-prog-t { font-size: clamp(0.85rem, calc(2 * var(--grvh)), 1.6re
       $("bBig")._h = mh;
       var sameSvc = keyOf(mOcc) === keyOf(cur);
       $("bSub").textContent = "Hands at " + msClock(handsT) + (sameSvc ? "" : ". Next: " + cur.sv.day + " " + svcClock(cur.sv.sec) + ", ProTools start at " + msClock(startAt)); $("bSub")._h = "";
-      var ph = "", seenNext = false, shown = 0;
+      var ph = "", seenNext = false, shown = 0, digits = [];
       lastCalc.parts.forEach(function (pt) {
         var left = Math.max(0, Math.ceil((svcT(mOcc) + pt.rel * 1000 - now) / 1000));
         if (left === 0 || shown >= 3) return;      // just the next three
@@ -4268,9 +4268,19 @@ body.gr-mode .bd-prog-t { font-size: clamp(0.85rem, calc(2 * var(--grvh)), 1.6re
         var ptT = msClock(svcT(mOcc) + pt.rel * 1000), ptS = ptT.lastIndexOf(" ");
         var pn = pt.hands ? "HANDS" : /^worship reprise/i.test(pt.name) ? "Reprise" : String(pt.name).replace(/:.*$/, "");
         var pc = pt.hands || /^hands|prayer/i.test(pn) ? "hands" : /reprise/i.test(pn) ? "worship" : /keys|band/i.test(pn) ? "cue" : "msg";
-        ph += '<div class="bp' + st + (isNext ? " next" : "") + (pt.hands ? " hands" : "") + '" data-c="' + pc + '"><div class="bpn">' + esc(pn) + '</div><div class="bpt">' + monoHtml(fmtMMSS(left)) + '</div><div class="bpa">' + ptT.slice(0, ptS) + "<small>" + ptT.slice(ptS + 1) + "</small></div></div>";
+        digits.push(monoHtml(fmtMMSS(left)));
+        ph += '<div class="bp' + st + (isNext ? " next" : "") + (pt.hands ? " hands" : "") + '" data-c="' + pc + '"' + (isNext ? ' style="animation-delay:-' + ((Date.now() % 2600) / 1000).toFixed(3) + 's"' : "") + '><div class="bpn">' + esc(pn) + (/^keys start$/i.test(pn) && typeof SPOT === "string" ? " " + SPOT : "") + '</div><div class="bpt">\u0000</div><div class="bpa">' + ptT.slice(0, ptS) + "<small>" + ptT.slice(ptS + 1) + "</small></div></div>";
       });
-      if ($("bParts")._h !== ph) { $("bParts").innerHTML = ph; $("bParts")._h = ph; }
+      // rebuild only when the cards themselves change (a cue passed, a color step); otherwise just update the numbers
+      var bpEl = $("bParts"), shape = ph.replace(/ style="animation-delay:[^"]*"/g, "");
+      if (bpEl._shape !== shape) {
+        bpEl._shape = shape;
+        bpEl.innerHTML = ph.split("\u0000").map(function (seg, i) { return i ? digits[i - 1] + seg : seg; }).join("");
+        var nx = bpEl.querySelector(".bp.next"); if (nx) nx.insertAdjacentHTML("beforeend", cometSvg(19));
+      } else {
+        var tEls = bpEl.querySelectorAll(".bpt");
+        for (var di = 0; di < tEls.length; di++) if (tEls[di]._h !== digits[di]) { tEls[di].innerHTML = digits[di]; tEls[di]._h = digits[di]; }
+      }
     }
     $("bParts").hidden = !msgMode;
     // during the message the three section timers replace the big countdown
