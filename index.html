@@ -2045,7 +2045,10 @@ body.gr-mode .bd-sub { font-size: clamp(0.85rem, 2vh, 1.6rem); }
   // ProTools session !NKC.11.21-22 (markers): lengths chosen so each part lands on its rounded marker
   // !NKC.12.5-6, Sunday export (samples at 48 kHz): Cover 5:00.000, BEGINS NOW 7:53.684, The Joy 8:20.884, The Love of Jesus 13:09.975,
   // Holy Forever 18:43.308, STAGE TOSS 25:43.308 (final downbeat), LOVE OF JESUS ENDING 32:56.642, END 35:32.317
+  // after Stage Toss, let ProTools run on to 26:00 (Holy Forever's last audio ends 25:52.5; silent until 32:56.6), pause there,
+  // then cue the post-message reprise
   var WEEK = { id: "2026-12-06a", len: "25:43", target: "17:45", countdown: "5:00", mode: "song",
+    endPause: { at: 1560.000, cue: 1976.642, cueName: "Worship Reprise: The Love of Jesus" },
     items: [
       { t: "song", label: "The Joy / Joy To The World", len: "4:49" },
       { t: "song", label: "The Love of Jesus", len: "5:33" },
@@ -2176,7 +2179,7 @@ body.gr-mode .bd-sub { font-size: clamp(0.85rem, 2vh, 1.6rem); }
     });
     return k !== null && e !== null && e > k ? e - k : null;
   }
-  var APP_BUILD = "v178";
+  var APP_BUILD = "v179";
   function alignCueHeads() {
     Array.prototype.forEach.call(document.querySelectorAll(".cue-h"), function (h) {
       var card = h.closest(".b-right") || h.closest("section") || h.parentElement, rail = card && card.querySelector(".lcs-rail");
@@ -3168,7 +3171,7 @@ body.gr-mode .bd-sub { font-size: clamp(0.85rem, 2vh, 1.6rem); }
   }
   var PC = null;
   try { PC = JSON.parse(localStorage.getItem("start-times-pco") || "null"); } catch (e) { PC = null; }
-  function normTitle(t) { return String(t || "").replace(/^\s*\d{1,2}\s*[).]\s+/, "").toLowerCase().replace(/\([^)]*\)|\[[^\]]*\]|\*[^*]*\*/g, "").replace(/[\u2018\u2019']/g, "").replace(/[^a-z0-9]+/g, " ").trim(); }
+  function normTitle(t) { return String(t || "").toLowerCase().replace(/\([^)]*\)|\[[^\]]*\]|\*[^*]*\*/g, "").replace(/[\u2018\u2019']/g, "").replace(/[^a-z0-9]+/g, " ").trim(); }
   function pcSongs() { return PC && PC.weekend ? PC.weekend.items.filter(function (i) { return i.type === "song"; }) : []; }
   function pcLeadSw(label) {
     var n = normTitle(label); if (!n || !PC || !PC.switch) return null;
@@ -3701,22 +3704,7 @@ body.gr-mode .bd-sub { font-size: clamp(0.85rem, 2vh, 1.6rem); }
       { n: "I Was But God", t: 1210.615 }, { n: "Jesus Be The Name", t: 1479.805 }, { n: "End", t: 1862.305 }
     ]
   };
-  // The Session Builder publishes each built session's real Memory Locations (sessionBuilder/markers/<weekend|switch>).
-  // Names stay as Pro Tools shows them ("1) THE JOY": the number helps FOH); normTitle ignores the "1) " when matching.
-  // STAGE TOSS is the final downbeat (this app's "End"); the session's own END marker becomes "Session End".
-  var PUB_MARKERS = {};
-  function fromSession(v) {
-    if (!v || !Array.isArray(v.markers) || !v.markers.length) return null;
-    return v.markers.map(function (m) {
-      var n = String(m.n || "");
-      if (/^starttime:/i.test(n)) n = "Start";
-      else if (/^(stage\s*toss|seat\s*people)$/i.test(n)) n = "End (STAGE TOSS)";   // same moment, older name
-      else if (/^end$/i.test(n)) n = "Session End";
-      return { n: n, t: +m.t || 0 };
-    }).sort(function (a, b) { return a.t - b.t; }).filter(function (m, i, a) { return i === 0 || m.n !== "Start"; })
-      .reduce(function (out, m) { if (!out.length && m.t > 0) out.push({ n: "Start", t: 0 }); out.push(m); return out; }, []);
-  }
-  function curMarkers() { var p = lastCalc && lastCalc.program === "switch" ? "switch" : "weekend"; return PUB_MARKERS[p] || MARKERS[p] || []; }
+  function curMarkers() { return MARKERS[lastCalc && lastCalc.program === "switch" ? "switch" : "weekend"] || []; }
   function cueSec(c, r) {
     var k = c.cls || "";
     // the screen drop: its exact ProTools time
@@ -4920,13 +4908,23 @@ body.gr-mode .bd-sub { font-size: clamp(0.85rem, 2vh, 1.6rem); }
     if (link.startPending || link.jumpCand || !link.tcAt || !link.firstQF || link.tcAt <= link.firstQF + 40) { link.endSeen = 0; return; }
     var end = sessionEndPT(), pos = ptPosNow();
     if (end !== null && pos !== null && pos < end) link.belowEnd = link.firstQF;      // this playback was seen inside the session
-    if (end === null || pos === null || pos < end + 30) { link.endSeen = 0; return; }
+    var ep = lastCalc && lastCalc.program !== "switch" && WEEK.endPause && end !== null && WEEK.endPause.at > end && WEEK.endPause.cue > WEEK.endPause.at ? WEEK.endPause : null;
+    var stopAt = ep ? ep.at : end + 30;
+    if (end === null || pos === null || pos < stopAt) { link.endSeen = 0; return; }
+    if (ep && pos >= ep.cue - 2) { link.endSeen = 0; return; }                 // never stop inside the reprise itself
     if (link.belowEnd !== link.firstQF) return;                                       // it must have played THROUGH the end, not just appear past it
     if (!link.endSeen) { link.endSeen = link.tcAt; return; }          // first block past the line: wait for the next one
     if (link.tcAt === link.endSeen) return;                           // same block: still waiting
     link.endStopped = link.firstQF;
-    ptLog("ProTools ran 30 s past the end of the session, so it was paused there");
     var here = pos;
+    if (ep) {
+      ptLog("Past Stage Toss: ProTools paused at " + fmtDur(Math.floor(here)) + " (silent) and cued " + ep.cueName + " at " + fmtDur(Math.floor(ep.cue)));
+      var lk0 = state.live && state.live.key, le0 = lk0 ? svcLogFor(lk0) : null; if (le0) le0.endPause = here;
+      ptSend(MMC_STOP, "Stop (silent spot after Stage Toss)", null, true);
+      setTimeout(function () { locateTo(ep.cue, ep.cueName + " (ready to fire)"); }, 700);
+      return;
+    }
+    ptLog("ProTools ran 30 s past the end of the session, so it was paused there");
     var lk = state.live && state.live.key, le = lk ? svcLogFor(lk) : null; if (le) le.endPause = here;
     ptSend(MMC_STOP, "Stop (end of session)", null, true);
     // ProTools jumps back to where playback started when it stops; put it back where it stopped (a pause)
@@ -5162,14 +5160,6 @@ body.gr-mode .bd-sub { font-size: clamp(0.85rem, 2vh, 1.6rem); }
       });
       listen(root.child("presence"), "value", function (x) { sync.peers = x.val() || {}; renderSync(); });
       listen(root.child("booth"), "value", function (x) { sync.booth = x.val(); sync.boothRx = Date.now(); });
-      (function () {  // read-only; if it can't be read, the markers written into this app are used (no sync error shown)
-        var r = db.ref("sessionBuilder/markers"), fn = function (x) {
-          var v = x.val() || {}; PUB_MARKERS = {};
-          ["weekend", "switch"].forEach(function (p) { var l = fromSession(v[p]); if (l) PUB_MARKERS[p] = l; });
-        };
-        r.on("value", fn, function () { PUB_MARKERS = {}; });
-        sync.offs.push(function () { r.off("value", fn); });
-      })();
       listen(root.child("commands"), "child_added", function (x) {
         var c = x.val();
         if (!link.out || !c || c.by === sync.device) return;
