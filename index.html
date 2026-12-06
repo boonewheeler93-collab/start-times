@@ -1571,37 +1571,40 @@ body.watch-mode .dt-k { font-size: 9vw; } body.watch-mode .dt-n { font-size: 48v
 }
 
 /* ===== Band view (#band): phone first. Green Room (#greenroom): the same content laid out for a desktop or TV ===== */
-body.band-mode { background: #05070f; overflow-x: hidden; }
+body.band-mode { background: var(--bg); background-image: radial-gradient(60vmax 50vmax at 0% 0%, rgba(102,131,255,0.16), transparent 60%), radial-gradient(50vmax 40vmax at 100% 100%, rgba(111,227,238,0.08), transparent 60%); background-attachment: fixed; overflow-x: hidden; }
 body.band-mode > *:not(#bandView):not(script):not(style) { display: none !important; }
-.bd { box-sizing: border-box; max-width: 560px; margin: 0 auto; padding: max(10px, env(safe-area-inset-top)) 12px max(16px, env(safe-area-inset-bottom)); color: #eef1ff;
-  font-family: Inter, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; display: flex; flex-direction: column; gap: 10px; }
+.bd { box-sizing: border-box; max-width: 560px; margin: 0 auto; padding: max(10px, env(safe-area-inset-top)) 12px max(16px, env(safe-area-inset-bottom)); color: var(--ink);
+  font-family: var(--display); display: flex; flex-direction: column; gap: 10px; }
 .bd-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-weight: 800; font-size: 0.95rem; color: #c9d0ee; }
 .bd-clock { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .bd-main { display: flex; flex-direction: column; gap: 10px; }
-.bd-hero { display: flex; flex-direction: column; align-items: center; border-radius: 18px; background: linear-gradient(160deg, #121a33, #0b1022); border: 1px solid rgba(160,180,255,0.18); padding: 12px 12px 14px; text-align: center; overflow: hidden; }
-.bd-msg { display: inline-block; margin-bottom: 6px; padding: 4px 12px; border-radius: 999px; background: rgba(129,140,248,0.18); border: 1px solid rgba(129,140,248,0.5); color: #c7ccff; font-weight: 800; font-size: 0.95rem; font-variant-numeric: tabular-nums; }
-.bd-next-k { font-weight: 800; color: #9fb0e8; font-size: 1.05rem; line-height: 1.25; }
-.bd-next-k b { color: #fff; }
-.bd-cd { align-self: stretch; font-weight: 900; letter-spacing: -0.03em; line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; font-size: 88px; margin: 4px 0 2px; }
-.bd-hero[data-t="soon"] .bd-cd { color: #7dd3fc; } .bd-hero[data-t="now"] .bd-cd { color: #4ade80; }
+.bd-hero { --g: var(--accent); --gbg: rgba(157,176,255,0.12); --gbd: var(--glass-line);
+  display: flex; flex-direction: column; align-items: center; border-radius: var(--radius, 22px); text-align: center; overflow: hidden; padding: 12px 12px 14px;
+  background: radial-gradient(120% 90% at 50% 0%, var(--gbg), transparent 70%), linear-gradient(160deg, var(--glass-a), var(--glass-b));
+  border: 1px solid var(--gbd); box-shadow: inset 0 1px 0 var(--glass-hi), 0 18px 40px rgba(0,0,0,0.35); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); transition: border-color 0.4s, background 0.4s; }
+.bd-msg { display: inline-block; margin-bottom: 6px; padding: 4px 12px; border-radius: 999px; background: rgba(180,165,255,0.14); border: 1px solid rgba(180,165,255,0.5); color: #b4a5ff; font-weight: 800; font-size: 0.95rem; font-variant-numeric: tabular-nums; }
+.bd-next-k { font-weight: 800; color: #a6afcb; font-size: 1.05rem; line-height: 1.25; }
+.bd-next-k b { color: var(--g); }
+.bd-cd { align-self: stretch; font-weight: 800; letter-spacing: -0.04em; line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; font-size: 88px; margin: 4px 0 2px; color: #f4f6ff; transition: color 0.4s; }
+.bd-hero[data-t="soon"] .bd-cd { color: #7fb2ff; } .bd-hero[data-t="now"] .bd-cd { color: #4ade80; }
 .bd-line { font-weight: 800; font-size: 1rem; line-height: 1.3; color: #ffe6a8; } .bd-line:empty { display: none; }
 .bd-at { color: #8f99bf; font-weight: 700; font-size: 0.85rem; margin-top: 2px; }
 .bd-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
-.bd-row { display: grid; grid-template-columns: 3.4em 1fr; gap: 1px 10px; align-items: baseline; padding: 8px 10px; border-radius: 12px; background: #0d1224; border: 1px solid rgba(255,255,255,0.06); }
-.bd-t { font-weight: 800; color: #aeb8de; font-variant-numeric: tabular-nums; font-size: 0.9rem; }
-.bd-n { font-weight: 800; font-size: 1rem; line-height: 1.3; }
-.bd-sub { grid-column: 2; color: #9aa5cc; font-weight: 600; font-size: 0.82rem; line-height: 1.35; }
+.bd-sec { margin: 8px 0 0; } .bd-sec:first-child { margin-top: 0; }
+.bd-sec .vx-chip { font-size: 0.78rem; letter-spacing: 0.04em; text-transform: uppercase; }
+.bd-row { display: grid; grid-template-columns: 3.4em 1fr; gap: 1px 10px; align-items: baseline; padding: 8px 10px 8px 12px; border-radius: 14px;
+  background: linear-gradient(90deg, var(--gbg), rgba(255,255,255,0.02) 70%); border: 1px solid rgba(255,255,255,0.07); border-left: 4px solid var(--g); }
+.bd-t { font-weight: 800; color: var(--g); font-variant-numeric: tabular-nums; font-size: 0.9rem; }
+.bd-n { font-weight: 800; font-size: 1rem; line-height: 1.3; color: var(--ink); }
+.bd-sub { grid-column: 2; color: #a6afcb; font-weight: 600; font-size: 0.82rem; line-height: 1.35; }
 .bd-sub:empty { display: none; }
-.bd-key { display: inline-block; margin-left: 6px; padding: 0 7px; border-radius: 7px; background: rgba(74,222,128,0.16); border: 1px solid rgba(74,222,128,0.45); color: #b8f5c8; font-size: 0.8em; font-weight: 800; white-space: nowrap; vertical-align: 0.06em; }
-.bd-who { color: #7dd3fc; font-weight: 800; }
+.bd-key { display: inline-block; margin-left: 6px; padding: 0 7px; border-radius: 7px; background: rgba(255,255,255,0.08); border: 1px solid var(--gbd); color: var(--g); font-size: 0.8em; font-weight: 800; white-space: nowrap; vertical-align: 0.06em; }
+.bd-who { color: var(--g); font-weight: 800; }
 .bd-cue { color: #ffe6a8; }
-.bd-row.song .bd-n { color: #c4f5d3; }
-.bd-row.stage .bd-n { color: #ff8a80; }
-.bd-row.msg .bd-n { color: #c7ccff; }
-.bd-row.past { opacity: 0.4; }
-body.band-mode:not(.gr-mode) .bd-row.gone { display: none; }
-.bd-row.cur { border-color: rgba(74,222,128,0.6); background: #0f1d1a; }
-.bd-row.next { border-color: rgba(125,211,252,0.6); }
+.bd-row.past { opacity: 0.42; }
+.bd-row.cur { border-color: var(--gbd); border-left-color: var(--g); box-shadow: 0 0 0 1px var(--gbd), 0 0 22px var(--gbg); }
+.bd-row.next { border-color: var(--gbd); }
+body.band-mode:not(.gr-mode) .bd-row.gone, body.band-mode:not(.gr-mode) .bd-sec.gone { display: none; }
 /* Green Room: countdown left, run of show right, everything sized to the screen */
 body.gr-mode .bd { max-width: none; height: 100vh; height: 100dvh; padding: 2.2vh 2.4vw; gap: 1.6vh; }
 body.gr-mode .bd-top { font-size: clamp(1rem, 2.4vh, 2rem); }
@@ -1613,7 +1616,9 @@ body.gr-mode .bd-line { font-size: clamp(1.1rem, 3.2vh, 2.6rem); margin-top: 1vh
 body.gr-mode .bd-at { font-size: clamp(0.9rem, 2.2vh, 1.8rem); }
 body.gr-mode .bd-list-wrap { flex: 1; min-height: 0; overflow: hidden; position: relative; }
 body.gr-mode .bd-list { gap: 1vh; transition: transform 0.6s ease; }
-body.gr-mode .bd-row { grid-template-columns: 4.2em 1fr; padding: 1.1vh 1.2vw; border-radius: 1.6vh; }
+body.gr-mode .bd-row { grid-template-columns: 4.2em 1fr; padding: 1.1vh 1.2vw; border-radius: 1.6vh; border-left-width: 0.5vh; }
+body.gr-mode .bd-sec .vx-chip { font-size: clamp(0.8rem, 1.8vh, 1.4rem); }
+body.gr-mode .bd-sec { margin-top: 0.8vh; }
 body.gr-mode .bd-t { font-size: clamp(0.95rem, 2.3vh, 1.9rem); }
 body.gr-mode .bd-n { font-size: clamp(1.05rem, 2.7vh, 2.2rem); }
 body.gr-mode .bd-sub { font-size: clamp(0.85rem, 2vh, 1.6rem); }
@@ -2170,7 +2175,7 @@ body.gr-mode .bd-sub { font-size: clamp(0.85rem, 2vh, 1.6rem); }
     });
     return k !== null && e !== null && e > k ? e - k : null;
   }
-  var APP_BUILD = "v176";
+  var APP_BUILD = "v177";
   function alignCueHeads() {
     Array.prototype.forEach.call(document.querySelectorAll(".cue-h"), function (h) {
       var card = h.closest(".b-right") || h.closest("section") || h.parentElement, rail = card && card.querySelector(".lcs-rail");
@@ -6098,22 +6103,22 @@ body.gr-mode .bd-sub { font-size: clamp(0.85rem, 2vh, 1.6rem); }
     var rows = viewRows(focus), out = [], msgT = null, wk = WEEK && WEEK.id === BAND_WEEK.week && lastCalc.program !== "switch" ? BAND_WEEK : null;
     rows.forEach(function (r) {
       var n = r.n, low = n.toLowerCase();
-      if (n === "Message" || n === "Message starts") { msgT = r.t; if (out.length && out[out.length - 1].msg0) { out[out.length - 1].t = r.t; return; } out.push({ t: r.t, n: "Message", cls: "msg", msg0: true }); return; }
+      if (n === "Message" || n === "Message starts") { msgT = r.t; if (out.length && out[out.length - 1].msg0) { out[out.length - 1].t = r.t; return; } out.push({ t: r.t, n: "Message", cls: "msg", g: "msg", sec: "Message", msg0: true }); return; }
       var rn = wk && wk.rename[n];
       if (rn) {
-        out.push({ t: r.t, n: rn.n, cls: rn.key ? "song" : "msg", who: rn.who, line: rn.line, key: rn.key, notes: rn.note ? [rn.note] : [], ld: rn.ld || r.ld, msgEnd: rn.msgEnd });
+        out.push({ t: r.t, n: rn.n, cls: rn.key ? "song" : "msg", g: rn.key ? "worship" : n === "HANDS" ? "hands" : "msg", sec: "Message", who: rn.who, line: rn.line, key: rn.key, notes: rn.note ? [rn.note] : [], ld: rn.ld || r.ld, msgEnd: rn.msgEnd });
         return;
       }
-      if (/^countdown/i.test(n)) { out.push({ t: r.t, n: "Countdown starts", cls: "pre" }); return; }
-      if (/^walk-in/i.test(n)) { var wi = pcSongInfo(n); out.push({ t: r.t, n: n.replace(/^walk-in:\s*/i, "Walk-in: "), cls: "song", ld: r.ld, key: wi && wi.key, notes: wi ? wi.notes : [] }); return; }
-      if (/begins now/i.test(n)) { out.push({ t: r.t, n: "Begins Now", cls: "pre" }); return; }
-      if (r.song) { var si = pcSongInfo(n); out.push({ t: r.t, n: n, cls: "song", ld: r.ld, key: si && si.key, notes: si ? si.notes : [] }); return; }
-      if (n === "Final downbeat" || n === "Worship ends") { out.push({ t: r.t, n: "Final downbeat", cls: "pre" }); return; }
-      if (n === "Stagetime") { out.push({ t: r.t, n: "Stagetime", cls: "stage", notes: ["Band under the Campus Pastor until the offering videos"] }); return; }
-      if (/^keys start|^keys end/i.test(n)) { out.push({ t: r.t, n: n, cls: "msg", who: "Keys" }); return; }
-      if (n === "HANDS") { out.push({ t: r.t, n: "HANDS", cls: "msg", msgEnd: true }); return; }
+      if (/^countdown/i.test(n)) { out.push({ t: r.t, n: "Countdown starts", cls: "pre", g: "pre", sec: "Before Service" }); return; }
+      if (/^walk-in/i.test(n)) { var wi = pcSongInfo(n); out.push({ t: r.t, n: n.replace(/^walk-in:\s*/i, "Walk-in: "), cls: "song", g: "pre", sec: "Before Service", ld: r.ld, key: wi && wi.key, notes: wi ? wi.notes : [] }); return; }
+      if (/begins now/i.test(n)) { out.push({ t: r.t, n: "Begins Now", cls: "pre", g: "worship", sec: "Worship" }); return; }
+      if (r.song) { var si = pcSongInfo(n); out.push({ t: r.t, n: n, cls: "song", g: "worship", sec: "Worship", ld: r.ld, key: si && si.key, notes: si ? si.notes : [] }); return; }
+      if (n === "Final downbeat" || n === "Worship ends") { out.push({ t: r.t, n: "Final downbeat", cls: "pre", g: "worship", sec: "Worship" }); return; }
+      if (n === "Stagetime") { out.push({ t: r.t, n: "Stagetime", cls: "stage", g: "stage", sec: "Stagetime", notes: ["Band under the Campus Pastor until the offering videos"] }); return; }
+      if (/^keys start|^keys end/i.test(n)) { out.push({ t: r.t, n: n, cls: "msg", g: "msg", sec: "Message", who: "Keys" }); return; }
+      if (n === "HANDS") { out.push({ t: r.t, n: "HANDS", cls: "msg", g: "hands", sec: "Message", msgEnd: true }); return; }
     });
-    if (wk && msgT !== null) wk.extra.forEach(function (x) { var sec = parseDur(x.at); if (sec !== null) out.push({ t: msgT + sec * 1000, n: x.n, cls: "msg", who: x.who, line: x.line }); });
+    if (wk && msgT !== null) wk.extra.forEach(function (x) { var sec = parseDur(x.at); if (sec !== null) out.push({ t: msgT + sec * 1000, n: x.n, cls: "msg", g: "msg", sec: "Message", who: x.who, line: x.line }); });
     out.sort(function (a, b) { return a.t - b.t; });
     return out;
   }
@@ -6151,25 +6156,31 @@ body.gr-mode .bd-sub { font-size: clamp(0.85rem, 2vh, 1.6rem); }
     var list = $("bdList"), sig = rows.map(function (r) { return r.n + "@" + Math.round(r.t / 1000) + (r.key || "") + (r.ld || ""); }).join("|");
     if (list._sig !== sig) {
       list._sig = sig;
+      var lastSec = "";
       list.innerHTML = rows.map(function (r) {
+        var head = "";
+        if (r.sec && r.sec !== lastSec) { lastSec = r.sec; head = '<li class="bd-sec" data-g="' + (r.sec === "Before Service" ? "pre" : r.sec === "Worship" ? "worship" : r.sec === "Stagetime" ? "stage" : "msg") + '"><span class="vx-chip">' + esc(r.sec) + "</span></li>"; }
         var sub = [];
         if (r.ld) sub.push(esc(r.ld));
         if (r.who) sub.push('<span class="bd-who">' + esc(r.who) + "</span>");
         if (r.line) sub.push('<span class="bd-cue">\u201c' + esc(r.line) + "\u201d</span>");
         (r.notes || []).forEach(function (nt) { sub.push(esc(nt)); });
-        return '<li class="bd-row ' + r.cls + '"><span class="bd-t">' + esc(msClock(r.t).replace(/:\d\d (AM|PM)$/, " $1").replace(/ (AM|PM)$/, "")) + '</span><span class="bd-n">' + esc(r.n) +
+        return head + '<li class="bd-row ' + r.cls + '" data-g="' + (r.g || "msg") + '"><span class="bd-t">' + esc(msClock(r.t).replace(/:\d\d (AM|PM)$/, " $1").replace(/ (AM|PM)$/, "")) + '</span><span class="bd-n">' + esc(r.n) +
           (r.key ? '<span class="bd-key">' + esc(r.key) + "</span>" : "") + '</span><span class="bd-sub">' + sub.join(" \u00b7 ") + "</span></li>";
       }).join("");
     }
-    var lis = list.children;
+    var lis = list.querySelectorAll(".bd-row");
     for (var i = 0; i < lis.length; i++) {
       lis[i].classList.toggle("past", i < curI); lis[i].classList.toggle("cur", i === curI && now >= rows[0].t); lis[i].classList.toggle("next", i === nextI);
       lis[i].classList.toggle("gone", i < curI - 1);   // phone: keep only the moment just finished
     }
     // keep the current moment in view on a TV
     var wrap = list.parentNode;
+    // phone: a section header goes away with its rows
+    Array.prototype.forEach.call(list.querySelectorAll(".bd-sec"), function (h) { var nx2 = h.nextElementSibling; while (nx2 && !nx2.classList.contains("bd-row")) nx2 = nx2.nextElementSibling; h.classList.toggle("gone", !!(nx2 && nx2.classList.contains("gone") && (function () { var q = nx2; while (q && q.classList.contains("bd-row")) { if (!q.classList.contains("gone")) return false; q = q.nextElementSibling; } return true; })())); });
     if (document.body.classList.contains("gr-mode") && lis.length) {
-      var tgt = lis[Math.max(0, curI - 1)], off = tgt ? tgt.offsetTop - list.offsetTop : 0;
+      var tgt = lis[Math.max(0, curI - 1)], prevEl = tgt && tgt.previousElementSibling; if (prevEl && prevEl.classList.contains("bd-sec")) tgt = prevEl;
+      var off = tgt ? tgt.offsetTop - list.offsetTop : 0;
       var maxOff = Math.max(0, list.scrollHeight - wrap.clientHeight);
       list.style.transform = "translateY(" + (-Math.min(off, maxOff)) + "px)";
     } else list.style.transform = "";
@@ -6183,6 +6194,7 @@ body.gr-mode .bd-sub { font-size: clamp(0.85rem, 2vh, 1.6rem); }
       var ln = nx.line ? "When you hear \u201c" + nx.line + "\u201d" : ""; if ($("bdLine").textContent !== ln) $("bdLine").textContent = ln;
       var at = "at " + msClock(nx.t) + (nx.line ? " (about)" : ""); if ($("bdAt").textContent !== at) $("bdAt").textContent = at;
       var left = nx.t - now; hero.setAttribute("data-t", left <= 30000 ? "now" : left <= 120000 ? "soon" : "");
+      if (hero.getAttribute("data-g") !== (nx.g || "msg")) hero.setAttribute("data-g", nx.g || "msg");
     }
     // how long left in the message
     var mi = -1; rows.forEach(function (r, j) { if (r.msg0) mi = j; });
