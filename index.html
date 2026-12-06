@@ -2180,7 +2180,7 @@ body.gr-mode .bd-sub { font-size: clamp(0.85rem, 2vh, 1.6rem); }
     });
     return k !== null && e !== null && e > k ? e - k : null;
   }
-  var APP_BUILD = "v180";
+  var APP_BUILD = "v181";
   function alignCueHeads() {
     Array.prototype.forEach.call(document.querySelectorAll(".cue-h"), function (h) {
       var card = h.closest(".b-right") || h.closest("section") || h.parentElement, rail = card && card.querySelector(".lcs-rail");
@@ -3296,7 +3296,7 @@ body.gr-mode .bd-sub { font-size: clamp(0.85rem, 2vh, 1.6rem); }
         .sort(function (a, b) { return a.t - b.t || a.c.o - b.c.o; });
       return { rows: swr, key: keyOf(occ), startAt: swAnchor(occ, Math.min(1, lastCalc.segs.length - 1)) };
     }
-    var key = keyOf(occ), live = state.live && state.live.key === key ? state.live.at : null;
+    var key = keyOf(occ), live = state.live && state.live.key === key ? state.live.at : viewPtLive && viewPtLive.key === key ? viewPtLive.at : null;
     var startAt = live !== null ? live : occ.t + lastCalc.startRel * 1000;
     var rows = lastCalc.cues.map(function (c) {
       var svcAnchored = c.cls.indexOf("svc") > -1;
@@ -5860,6 +5860,33 @@ body.gr-mode .bd-sub { font-size: clamp(0.85rem, 2vh, 1.6rem); }
   function setHtml(el, h) { if (el._h !== h) { el.innerHTML = h; el._h = h; } }
   var vPtc = { on: false, raf: false, base: null };
   // the booth's shared ProTools status, if fresh: { sec, playing, at }
+  var viewPtLive = null;   // views only: a rehearsal playback the booth reports, used as the set's start
+  function viewPtFollow(focus, now) {
+    var out = { now: now, held: false, reh: false };
+    if (!lastCalc || lastCalc.program === "switch" || !focus) { viewPtLive = null; return out; }
+    var key = keyOf(focus), bp = boothPT();
+    if (state.live && state.live.key === key) {
+      viewPtLive = null;
+      var s0 = state.live.at;
+      if (bp) {
+        var pp = bp.sec + (bp.playing ? (Date.now() - bp.at) / 1000 : 0);
+        if (bp.playing && pp >= 0 && pp <= lastCalc.len + 30 && now < s0 + (lastCalc.len + 60) * 1000) out.now = s0 + pp * 1000;
+        else if (!bp.playing && pp >= 0 && pp <= lastCalc.len && now < s0 + (lastCalc.len + 1) * 1000) { out.now = s0 + pp * 1000; out.held = true; }
+      }
+      out.reh = !!state.rehearsal;
+      return out;
+    }
+    // rehearsal from anywhere in the set: no service window, ProTools playing inside the set
+    if (bp && !inServiceWindow(now)) {
+      var p2 = bp.sec + (bp.playing ? (Date.now() - bp.at) / 1000 : 0);
+      if (bp.playing && p2 >= 0 && p2 <= lastCalc.len + 30) { viewPtLive = { key: key, at: now - p2 * 1000, seen: Date.now() }; out.now = now; out.reh = true; return out; }
+      if (!bp.playing && viewPtLive && viewPtLive.key === key && Date.now() - viewPtLive.seen < 8000 && p2 >= 0 && p2 <= lastCalc.len + 30) {
+        out.now = viewPtLive.at + p2 * 1000; out.held = true; out.reh = true; return out;   // just stopped: hold briefly
+      }
+    }
+    viewPtLive = null;
+    return out;
+  }
   function boothPT() {
     var t = (sync && (sync.booth || sync.pubBooth)) || null;
     if (!t || !t.tc) return null;
@@ -5980,15 +6007,8 @@ body.gr-mode .bd-sub { font-size: clamp(0.85rem, 2vh, 1.6rem); }
     } else if (state.rehearsal && state.rehearsal.key) {
       occurrences(now - 6 * 3600000).forEach(function (o) { if (keyOf(o) === state.rehearsal.key) focus = o; });
     }
-    var rows = viewRows(focus), nextI = -1, viewHeld = false;
-    if (lastCalc.program !== "switch" && state.live && state.live.key === keyOf(focus)) {
-      var bp = boothPT(), s0 = state.live.at;
-      if (bp) {
-        var ppos = bp.sec + (bp.playing ? (Date.now() - bp.at) / 1000 : 0);
-        if (bp.playing && ppos >= 0 && ppos <= lastCalc.len + 30 && now < s0 + (lastCalc.len + 60) * 1000) now = s0 + ppos * 1000;
-        else if (!bp.playing && ppos >= 0 && ppos <= lastCalc.len && now < s0 + (lastCalc.len + 1) * 1000) { now = s0 + ppos * 1000; viewHeld = true; }
-      }
-    }
+    var vf = viewPtFollow(focus, now); now = vf.now;
+    var rows = viewRows(focus), nextI = -1, viewHeld = vf.held, viewReh = vf.reh;
     document.body.classList.toggle("pt-held", viewHeld);
     if (/[?&]debug\b/.test(location.search)) {
       var dbg = $("vDebug"); if (!dbg) { dbg = document.createElement("pre"); dbg.id = "vDebug"; document.body.appendChild(dbg); }
@@ -6002,7 +6022,7 @@ body.gr-mode .bd-sub { font-size: clamp(0.85rem, 2vh, 1.6rem); }
     rows.forEach(function (r, i) { if (nextI < 0 && r.t > now) nextI = i; });
     var started = rows.length && now >= rows[0].t, done = started && nextI < 0;
     var svcT = (lastCalc.program === "switch" ? "SWITCH " : focus.sv.day + " ") + svcClock(focus.sv.sec);
-    if (state.rehearsal) svcT = "Rehearsal \u00b7 " + svcT;
+    if (state.rehearsal || viewReh) svcT = "Rehearsal \u00b7 " + svcT;
     if ($("vSvcT").textContent !== svcT) $("vSvcT").textContent = svcT;
     $("vSvc").classList.toggle("is-live", started && !done);
 
@@ -6170,13 +6190,9 @@ body.gr-mode .bd-sub { font-size: clamp(0.85rem, 2vh, 1.6rem); }
     var now0 = nowMs(), cp = centralParts(now0);
     setHtml($("bdClock"), cp.t + " " + cp.ap);
     if (!lastCalc || !lastCalc.svcs.length) { $("bdSvc").textContent = "No services scheduled"; return; }
-    var focus = bandFocus(now0), now = now0;
-    // inside the set, follow ProTools like the TV view
-    if (lastCalc.program !== "switch" && state.live && state.live.key === keyOf(focus)) {
-      var bp = boothPT(), s0 = state.live.at;
-      if (bp) { var ppos = bp.sec + (bp.playing ? (Date.now() - bp.at) / 1000 : 0); if (ppos >= 0 && ppos <= lastCalc.len + 30 && now < s0 + (lastCalc.len + 60) * 1000) now = s0 + ppos * 1000; }
-    }
+    var focus = bandFocus(now0), bvf = viewPtFollow(focus, now0), now = bvf.now;   // follows ProTools in the set, rehearsals too
     var svcT = (lastCalc.program === "switch" ? "SWITCH " : focus.sv.day + " ") + svcClock(focus.sv.sec) + (document.body.classList.contains("gr-mode") ? " \u00b7 Green Room" : " \u00b7 Band");
+    if (bvf.reh) svcT = "Rehearsal \u00b7 " + svcT;
     if ($("bdSvc").textContent !== svcT) $("bdSvc").textContent = svcT;
     var rows = bandRows(focus), nextI = -1;
     rows.forEach(function (r, i) { if (nextI < 0 && r.t > now) nextI = i; });
