@@ -1586,8 +1586,11 @@ body.band-mode > *:not(#bandView):not(script):not(style) { display: none !import
 .bd-next-k { font-weight: 800; color: #a6afcb; font-size: 1.05rem; line-height: 1.25; }
 .bd-next-k b { color: var(--g); }
 .bd-cd { align-self: stretch; font-weight: 800; letter-spacing: -0.04em; line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; font-size: 88px; margin: 4px 0 2px; color: #f4f6ff; transition: color 0.4s; }
-.bd-hero[data-t="soon"] .bd-cd { color: #7fb2ff; } .bd-hero[data-t="now"] .bd-cd { color: #4ade80; }
-.bd-line { font-weight: 800; font-size: 1rem; line-height: 1.3; color: #ffe6a8; } .bd-line:empty { display: none; }
+.bd-hero .bd-cd { color: var(--g); transition: color 0.5s, text-shadow 0.5s; }
+.bd-hero[data-imp][data-t="y"] .bd-cd { color: #ffd166; text-shadow: 0 0 26px rgba(255,209,102,0.3); }
+.bd-hero[data-imp][data-t="o"] .bd-cd { color: #ff9f43; text-shadow: 0 0 28px rgba(255,159,67,0.35); }
+.bd-hero[data-imp][data-t="r"] .bd-cd { color: #ff4d4d; text-shadow: 0 0 30px rgba(255,77,77,0.45), 0 0 70px rgba(255,77,77,0.2); }
+.bd-line { font-weight: 700; font-style: italic; font-size: 1rem; line-height: 1.3; color: #eef1fb; } .bd-line:empty { display: none; }
 .bd-at { color: #8f99bf; font-weight: 700; font-size: 0.85rem; margin-top: 2px; }
 .bd-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .bd-sec { margin: 8px 0 0; } .bd-sec:first-child { margin-top: 0; }
@@ -1600,13 +1603,41 @@ body.band-mode > *:not(#bandView):not(script):not(style) { display: none !import
 .bd-sub:empty { display: none; }
 .bd-key { display: inline-block; margin-left: 6px; padding: 0 7px; border-radius: 7px; background: rgba(255,255,255,0.08); border: 1px solid var(--gbd); color: var(--g); font-size: 0.8em; font-weight: 800; white-space: nowrap; vertical-align: 0.06em; }
 .bd-who { color: var(--g); font-weight: 800; }
-.bd-cue { color: #ffe6a8; }
+.bd-cue { color: #eef1fb; font-style: italic; }
 .bd-row.past { opacity: 0.42; }
-.bd-row.cur { border-color: var(--gbd); border-left-color: var(--g); box-shadow: 0 0 0 1px var(--gbd), 0 0 22px var(--gbg); }
+.bd-row.cur { border-color: var(--gbd); border-left-color: var(--g); box-shadow: 0 0 0 1px var(--gbd), 0 0 22px var(--gbg); animation: bdPulse 2.6s ease-in-out infinite; }
+@keyframes bdPulse {
+  0%, 100% { box-shadow: 0 0 0 1px var(--gbd), 0 0 14px var(--gbg); border-color: var(--gbd); }
+  50% { box-shadow: 0 0 0 2px var(--g), 0 0 30px var(--gbd); border-color: var(--g); }
+}
+/* a short bright streak that circles the current row's border */
+@property --bdSpin { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
+.bd-row { position: relative; }
+.bd-row.cur::before { content: ""; position: absolute; inset: -1px; border-radius: inherit; padding: 2px; pointer-events: none;
+  background: conic-gradient(from var(--bdSpin), transparent 0deg, transparent 250deg, var(--gbd) 300deg, var(--g) 345deg, #fff 352deg, transparent 360deg);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+  animation: bdSpin 4.2s linear infinite; filter: drop-shadow(0 0 4px var(--g)); }
+@keyframes bdSpin { to { --bdSpin: 360deg; } }
+body.gr-mode .bd-row.cur::before { padding: 0.3vh; }
+@media (prefers-reduced-motion: reduce) { .bd-row.cur, .bd-row.cur::before { animation: none; } }
 .bd-row.next { border-color: var(--gbd); }
-body.band-mode:not(.gr-mode) .bd-row.gone, body.band-mode:not(.gr-mode) .bd-sec.gone { display: none; }
+body.band-mode .bd-row.gone, body.band-mode .bd-sec.gone { display: none; }
+.bd-row { grid-template-columns: 3.4em 1fr auto; }
+.bd-sub { grid-column: 2 / 4; }
+.bd-in { grid-column: 3; grid-row: 1 / span 2; align-self: center; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--g); font-size: 1.1rem; white-space: nowrap; }
+.bd-in:empty { display: none; }
+.bd-row.past { padding-top: 4px; padding-bottom: 4px; } .bd-row.past .bd-sub { display: none; } .bd-row.past .bd-n { font-size: 0.9em; }
+/* phone: the Now/Next card stays pinned while the run of show scrolls */
+body.band-mode:not(.gr-mode) .bd-hero { position: sticky; top: max(6px, env(safe-area-inset-top)); z-index: 5;
+  background: radial-gradient(120% 90% at 50% 0%, var(--gbg), transparent 70%), linear-gradient(160deg, rgba(22,28,52,0.97), rgba(12,16,34,0.97)); }
+.bd-awake { align-self: stretch; font: inherit; font-size: 0.8rem; font-weight: 800; padding: 6px 10px; border-radius: 10px; border: 1px solid rgba(255,209,102,0.55); background: rgba(255,209,102,0.12); color: #ffd166; }
+.bd-a2hs { display: flex; align-items: center; gap: 10px; padding: 8px 10px 8px 12px; border-radius: 12px; background: rgba(157,176,255,0.1); border: 1px solid rgba(157,176,255,0.35); color: #c9d0ee; font-size: 0.8rem; line-height: 1.35; }
+.bd-a2hs button { flex: none; font: inherit; font-size: 1.1rem; line-height: 1; width: 28px; height: 28px; border-radius: 999px; border: 0; background: rgba(255,255,255,0.08); color: #c9d0ee; }
+body.gr-mode .bd-a2hs, body.gr-mode .bd-awake { display: none !important; }
 /* band views: the message gets its own color (orchid), clearly apart from worship and HANDS */
-#bandView [data-g="msg"] { --g: #f2a7ea; --gbg: rgba(242,167,234,0.13); --gbd: rgba(242,167,234,0.48); }
+#bandView [data-g="msg"] { --g: #ffd166; --gbg: rgba(255,209,102,0.13); --gbd: rgba(255,209,102,0.50); }
+#bandView [data-g="cue"] { --g: #b48cff; --gbg: rgba(180,140,255,0.15); --gbd: rgba(180,140,255,0.55); }
+#bandView [data-g="pre"] { --g: #6fe3ee; --gbg: rgba(111,227,238,0.12); --gbd: rgba(111,227,238,0.42); }
 #bandView [data-g="worship"] { --g: #5fe39a; --gbg: rgba(95,227,154,0.13); --gbd: rgba(95,227,154,0.48); }
 #bandView [data-g="stage"], #bandView [data-g="hands"] { --g: #ff6b62; --gbg: rgba(255,107,98,0.14); --gbd: rgba(255,107,98,0.52); }
 /* timeline ribbon */
@@ -1619,14 +1650,16 @@ body.band-mode:not(.gr-mode) .bd-row.gone, body.band-mode:not(.gr-mode) .bd-sec.
 .bd-rib-head { position: absolute; bottom: -3px; width: 3px; height: 14px; margin-left: -1.5px; border-radius: 2px; background: #fff; box-shadow: 0 0 8px rgba(255,255,255,0.8); transition: left 0.25s linear; }
 /* the Now card */
 .bd-now { --g: var(--accent); align-self: stretch; text-align: left; padding: 10px 12px; margin-bottom: 10px; border-radius: 14px; background: linear-gradient(90deg, var(--gbg), rgba(255,255,255,0.03)); border: 1px solid var(--gbd); }
-.bd-now-k { display: flex; align-items: baseline; gap: 8px; }
+.bd-now-k { display: flex; align-items: center; gap: 8px; }
 .bd-tag { flex: none; font-size: 0.7rem; font-weight: 900; letter-spacing: 0.08em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; color: #05070f; background: var(--g); }
 .bd-now-n { font-weight: 800; font-size: 1.05rem; line-height: 1.25; color: var(--ink); }
 .bd-now-sub { color: #a6afcb; font-weight: 600; font-size: 0.82rem; margin-top: 2px; } .bd-now-sub:empty { display: none; }
 .bd-prog { height: 6px; border-radius: 999px; background: rgba(255,255,255,0.08); overflow: hidden; margin-top: 8px; }
 .bd-prog i { display: block; height: 100%; width: 0; background: var(--g); border-radius: 999px; transition: width 0.25s linear; }
 .bd-prog-t { display: flex; justify-content: space-between; margin-top: 4px; font-weight: 800; font-size: 0.78rem; color: #a6afcb; font-variant-numeric: tabular-nums; }
-.bd-next-k .bd-tag { margin-right: 6px; vertical-align: 0.15em; }
+.bd-next-k { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; column-gap: 0.3em; }
+.bd-next-k .bd-tag { margin-right: 0.2em; }
+.bd-tag { display: inline-flex; align-items: center; line-height: 1.15; }
 /* Green Room: countdown left, run of show right, everything sized to the screen */
 body.gr-mode .bd { max-width: none; height: 100vh; height: 100dvh; padding: 2.2vh 2.4vw; gap: 1.6vh; }
 body.gr-mode .bd-top { font-size: clamp(1rem, 2.4vh, 2rem); }
@@ -1638,7 +1671,9 @@ body.gr-mode .bd-line { font-size: clamp(1.1rem, 3.2vh, 2.6rem); margin-top: 1vh
 body.gr-mode .bd-at { font-size: clamp(0.9rem, 2.2vh, 1.8rem); }
 body.gr-mode .bd-list-wrap { flex: 1; min-height: 0; overflow: hidden; position: relative; }
 body.gr-mode .bd-list { gap: 1vh; transition: transform 0.6s ease; }
-body.gr-mode .bd-row { grid-template-columns: 4.2em 1fr; padding: 1.1vh 1.2vw; border-radius: 1.6vh; border-left-width: 0.5vh; }
+body.gr-mode .bd-row { grid-template-columns: 4.2em 1fr auto; padding: 1.1vh 1.2vw; border-radius: 1.6vh; border-left-width: 0.5vh; }
+body.gr-mode .bd-in { font-size: clamp(1.2rem, 3.6vh, 3rem); padding-left: 1vw; }
+body.gr-mode .bd-row.past { padding-top: 0.6vh; padding-bottom: 0.6vh; }
 body.gr-mode .bd-sec .vx-chip { font-size: clamp(0.8rem, 1.8vh, 1.4rem); }
 body.gr-mode .bd-sec { margin-top: 0.8vh; }
 body.gr-mode .bd-t { font-size: clamp(0.95rem, 2.3vh, 1.9rem); }
@@ -1857,6 +1892,8 @@ body.gr-mode .bd-prog-t { font-size: clamp(0.85rem, 2vh, 1.6rem); margin-top: 0.
 <div class="hands-flash" id="handsFlash" hidden role="alert"></div>
 <div id="bandView" class="bd" hidden>
   <div class="bd-top"><span class="bd-svc" id="bdSvc"></span><span class="bd-clock" id="bdClock"></span></div>
+  <button type="button" class="bd-awake" id="bdAwake" hidden data-no-tc>☀︎ Tap here to keep the screen on</button>
+  <div class="bd-a2hs" id="bdA2hs" hidden><span>Add this to your Home Screen: tap <b>Share</b>, then <b>Add to Home Screen</b>. It opens full screen, like an app.</span><button type="button" id="bdA2hsX" aria-label="Dismiss">×</button></div>
   <div class="bd-rib" id="bdRib"><div class="bd-rib-labels" id="bdRibL"></div><div class="bd-rib-track" id="bdRibT"></div><div class="bd-rib-head" id="bdRibH"></div></div>
   <div class="bd-main">
     <section class="bd-hero" id="bdHero">
@@ -2219,7 +2256,7 @@ body.gr-mode .bd-prog-t { font-size: clamp(0.85rem, 2vh, 1.6rem); margin-top: 0.
     });
     return k !== null && e !== null && e > k ? e - k : null;
   }
-  var APP_BUILD = "v183";
+  var APP_BUILD = "v184";
   function alignCueHeads() {
     Array.prototype.forEach.call(document.querySelectorAll(".cue-h"), function (h) {
       var card = h.closest(".b-right") || h.closest("section") || h.parentElement, rail = card && card.querySelector(".lcs-rail");
@@ -6196,7 +6233,7 @@ body.gr-mode .bd-prog-t { font-size: clamp(0.85rem, 2vh, 1.6rem); margin-top: 0.
       if (n === "Message" || n === "Message starts") { msgT = r.t; if (out.length && out[out.length - 1].msg0) { out[out.length - 1].t = r.t; return; } out.push({ t: r.t, n: "Message", cls: "msg", g: "msg", sec: "Message", msg0: true }); return; }
       var rn = wk && wk.rename[n];
       if (rn) {
-        out.push({ t: r.t, n: rn.n, cls: rn.key ? "song" : "msg", g: rn.key ? "worship" : n === "HANDS" ? "hands" : "msg", sec: "Message", who: rn.who, line: rn.line, key: rn.key, notes: rn.note ? [rn.note] : [], ld: rn.ld || r.ld, msgEnd: rn.msgEnd });
+        out.push({ t: r.t, n: rn.n, cls: rn.key ? "song" : "msg", g: rn.key ? "worship" : n === "HANDS" ? "hands" : "cue", sec: "Message", who: rn.who, line: rn.line, key: rn.key, notes: rn.note ? [rn.note] : [], ld: rn.ld || r.ld, msgEnd: rn.msgEnd });
         return;
       }
       if (/^countdown/i.test(n)) { out.push({ t: r.t, n: "Countdown Starts", cls: "pre", g: "pre", sec: "Before Service" }); return; }
@@ -6205,10 +6242,10 @@ body.gr-mode .bd-prog-t { font-size: clamp(0.85rem, 2vh, 1.6rem); margin-top: 0.
       if (r.song) { var si = pcSongInfo(n); out.push({ t: r.t, n: n, cls: "song", g: "worship", sec: "Worship", ld: r.ld, key: si && si.key, notes: si ? si.notes : [] }); return; }
       if (n === "Final downbeat" || n === "Worship ends") { out.push({ t: r.t, n: "Final Downbeat", cls: "pre", g: "worship", sec: "Worship" }); return; }
       if (n === "Stagetime") { out.push({ t: r.t, n: "Stagetime", cls: "stage", g: "stage", sec: "Stagetime", notes: ["Band under the Campus Pastor until the offering videos"] }); return; }
-      if (/^keys start|^keys end/i.test(n)) { out.push({ t: r.t, n: n, cls: "msg", g: "msg", sec: "Message", who: "Keys" }); return; }
+      if (/^keys start|^keys end/i.test(n)) { out.push({ t: r.t, n: n, cls: "msg", g: "cue", sec: "Message", who: "Keys" }); return; }
       if (n === "HANDS") { out.push({ t: r.t, n: "HANDS", cls: "msg", g: "hands", sec: "Message", msgEnd: true }); return; }
     });
-    if (wk && msgT !== null) wk.extra.forEach(function (x) { var sec = parseDur(x.at); if (sec !== null) out.push({ t: msgT + sec * 1000, n: x.n, cls: "msg", g: "msg", sec: "Message", who: x.who, line: x.line }); });
+    if (wk && msgT !== null) wk.extra.forEach(function (x) { var sec = parseDur(x.at); if (sec !== null) out.push({ t: msgT + sec * 1000, n: x.n, cls: "msg", g: "cue", sec: "Message", who: x.who, line: x.line }); });
     out.sort(function (a, b) { return a.t - b.t; });
     return out;
   }
@@ -6221,6 +6258,44 @@ body.gr-mode .bd-prog-t { font-size: clamp(0.85rem, 2vh, 1.6rem); margin-top: 0.
     if (el.scrollWidth > w) el.style.fontSize = Math.floor(max * w / el.scrollWidth) + "px";
   }
   window.addEventListener("resize", function () { var c = $("bdCd"); if (c) c._fit = null; });
+  // keep the screen awake while a band view is open
+  var bdLock = null, bdLockWant = false;
+  function bdWake() {
+    if (!document.body.classList.contains("band-mode") || document.visibilityState !== "visible") return;
+    if (!("wakeLock" in navigator)) { $("bdAwake").hidden = true; return; }
+    if (bdLock && !bdLock.released) return;
+    navigator.wakeLock.request("screen").then(function (l) {
+      bdLock = l; $("bdAwake").hidden = true;
+      l.addEventListener("release", function () { bdLock = null; });
+    }).catch(function () { $("bdAwake").hidden = document.body.classList.contains("gr-mode"); });
+  }
+  document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") bdWake(); });
+  $("bdAwake").addEventListener("click", bdWake);
+  setInterval(bdWake, 15000);
+  // Home Screen: its own name, icon and full-screen launch
+  function bdHomeScreen(gr) {
+    var name = gr ? "Green Room" : "Band";
+    function meta(n, v) { var m = document.querySelector('meta[name="' + n + '"]'); if (!m) { m = document.createElement("meta"); m.name = n; document.head.appendChild(m); } m.content = v; }
+    meta("apple-mobile-web-app-capable", "yes"); meta("mobile-web-app-capable", "yes");
+    meta("apple-mobile-web-app-status-bar-style", "black-translucent"); meta("apple-mobile-web-app-title", name);
+    var c = document.createElement("canvas"); c.width = c.height = 180; var x = c.getContext("2d");
+    var g = x.createLinearGradient(0, 0, 180, 180); g.addColorStop(0, "#141c38"); g.addColorStop(1, "#060914"); x.fillStyle = g; x.fillRect(0, 0, 180, 180);
+    x.lineWidth = 10; x.lineCap = "round";
+    [["#6fe3ee", -0.5, 0.2], ["#5fe39a", 0.3, 1.6], ["#ff6b62", 1.7, 2.1], ["#ffd166", 2.2, 3.3], ["#b48cff", 3.4, 4.3], ["#ff6b62", 4.4, 5.6]].forEach(function (a) {
+      x.strokeStyle = a[0]; x.beginPath(); x.arc(90, 90, 66, a[1], a[2]); x.stroke(); });
+    x.fillStyle = "#eef1fb"; x.font = "800 64px Manrope, Helvetica, Arial, sans-serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(gr ? "GR" : "B", 90, 95);
+    var icon = c.toDataURL("image/png");
+    var li = document.querySelector('link[rel="apple-touch-icon"]'); if (!li) { li = document.createElement("link"); li.rel = "apple-touch-icon"; document.head.appendChild(li); } li.href = icon;
+    var start = location.origin + location.pathname.replace(/[^/]*$/, "") + (gr ? "greenroom.html" : "band.html");
+    var man = { name: name + " \u00b7 Start Times", short_name: name, start_url: start, scope: location.origin + location.pathname.replace(/[^/]*$/, ""), display: "standalone",
+      background_color: "#060914", theme_color: "#060914", icons: [{ src: icon, sizes: "180x180", type: "image/png" }] };
+    var ml = document.querySelector('link[rel="manifest"]'); if (!ml) { ml = document.createElement("link"); ml.rel = "manifest"; document.head.appendChild(ml); }
+    ml.href = "data:application/manifest+json," + encodeURIComponent(JSON.stringify(man));
+    var standalone = window.navigator.standalone || (window.matchMedia && matchMedia("(display-mode: standalone)").matches);
+    var dismissed = false; try { dismissed = localStorage.getItem("bd-a2hs-x") === "1"; } catch (e) {}
+    $("bdA2hs").hidden = gr || standalone || dismissed || !/iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+  }
+  $("bdA2hsX").addEventListener("click", function () { $("bdA2hs").hidden = true; try { localStorage.setItem("bd-a2hs-x", "1"); } catch (e) {} });
   function pad2(n) { return (n < 10 ? "0" : "") + n; }
   function bdCount(ms) {
     var s = Math.max(0, Math.ceil(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = s % 60;
@@ -6252,24 +6327,30 @@ body.gr-mode .bd-prog-t { font-size: clamp(0.85rem, 2vh, 1.6rem); margin-top: 0.
         if (r.line) sub.push('<span class="bd-cue">\u201c' + esc(r.line) + "\u201d</span>");
         (r.notes || []).forEach(function (nt) { sub.push(esc(nt)); });
         return head + '<li class="bd-row ' + r.cls + '" data-g="' + (r.g || "msg") + '"><span class="bd-t">' + esc(msClock(r.t).replace(/:\d\d (AM|PM)$/, " $1").replace(/ (AM|PM)$/, "")) + '</span><span class="bd-n">' + esc(r.n) +
-          (r.key ? '<span class="bd-key">' + esc(r.key) + "</span>" : "") + '</span><span class="bd-sub">' + sub.join(" \u00b7 ") + "</span></li>";
+          (r.key ? '<span class="bd-key">' + esc(r.key) + "</span>" : "") + '</span><span class="bd-in"></span><span class="bd-sub">' + sub.join(" \u00b7 ") + "</span></li>";
       }).join("");
     }
     var lis = list.querySelectorAll(".bd-row");
+    var mi0 = -1; rows.forEach(function (r, j) { if (r.msg0) mi0 = j; });
+    var me0 = -1; if (mi0 >= 0) for (var k0 = mi0 + 1; k0 < rows.length; k0++) if (rows[k0].msgEnd) { me0 = k0; break; }
+    var inMsg0 = mi0 >= 0 && me0 >= 0 && now >= rows[mi0].t && now < rows[me0].t;
+    var curShow = inMsg0 ? mi0 : curI;
     for (var i = 0; i < lis.length; i++) {
-      lis[i].classList.toggle("past", i < curI); lis[i].classList.toggle("cur", i === curI && now >= rows[0].t); lis[i].classList.toggle("next", i === nextI);
-      lis[i].classList.toggle("gone", i < curI - 1);   // phone: keep only the moment just finished
+      lis[i].classList.toggle("past", i < curShow || (inMsg0 && i > mi0 && i < nextI)); lis[i].classList.toggle("cur", i === curShow && now >= rows[0].t); lis[i].classList.toggle("next", i === nextI);
+      lis[i].classList.toggle("gone", i < curShow || (inMsg0 && i > mi0 && i < nextI));   // what's happening now, then what's coming
+      var inEl = lis[i].querySelector(".bd-in"), soonRow = nextI >= 0 && i >= nextI && i < nextI + 3;
+      if (inEl) { var it = soonRow ? "in " + bdCount(rows[i].t - now) : ""; if (inEl.textContent !== it) inEl.textContent = it; lis[i].classList.toggle("has-in", soonRow); }
     }
     // keep the current moment in view on a TV
     var wrap = list.parentNode;
     // phone: a section header goes away with its rows
     Array.prototype.forEach.call(list.querySelectorAll(".bd-sec"), function (h) { var nx2 = h.nextElementSibling; while (nx2 && !nx2.classList.contains("bd-row")) nx2 = nx2.nextElementSibling; h.classList.toggle("gone", !!(nx2 && nx2.classList.contains("gone") && (function () { var q = nx2; while (q && q.classList.contains("bd-row")) { if (!q.classList.contains("gone")) return false; q = q.nextElementSibling; } return true; })())); });
-    if (document.body.classList.contains("gr-mode") && lis.length) {
+    if (false) {
       var tgt = lis[Math.max(0, curI - 1)], prevEl = tgt && tgt.previousElementSibling; if (prevEl && prevEl.classList.contains("bd-sec")) tgt = prevEl;
       var off = tgt ? tgt.offsetTop - list.offsetTop : 0;
       var maxOff = Math.max(0, list.scrollHeight - wrap.clientHeight);
       list.style.transform = "translateY(" + (-Math.min(off, maxOff)) + "px)";
-    } else list.style.transform = "";
+    } else list.style.transform = "";   // older rows are tucked away, so the list starts at the last finished moment
     // the hero: the band's next moment
     var hero = $("bdHero"), nx = nextI >= 0 ? rows[nextI] : null;
     if (!nx) { $("bdNextK").textContent = "That\u2019s a wrap"; $("bdCd").textContent = ""; $("bdLine").textContent = ""; $("bdAt").textContent = ""; }
@@ -6279,8 +6360,11 @@ body.gr-mode .bd-prog-t { font-size: clamp(0.85rem, 2vh, 1.6rem); margin-top: 0.
       bdFit(cdEl);
       var ln = nx.line ? "When you hear \u201c" + nx.line + "\u201d" : ""; if ($("bdLine").textContent !== ln) $("bdLine").textContent = ln;
       var at = "at " + msClock(nx.t) + (nx.line ? " (about)" : ""); if ($("bdAt").textContent !== at) $("bdAt").textContent = at;
-      var left = nx.t - now; hero.setAttribute("data-t", left <= 30000 ? "now" : left <= 120000 ? "soon" : "");
+      var left = nx.t - now, step = left <= 60000 ? "r" : left <= 120000 ? "o" : left <= 150000 ? "y" : "";
+      if (hero.getAttribute("data-t") !== step) hero.setAttribute("data-t", step);
       if (hero.getAttribute("data-g") !== (nx.g || "msg")) hero.setAttribute("data-g", nx.g || "msg");
+      var imp = /^(Countdown Starts|Stagetime|Band Walks Out|Live Keys|Keys: Spotify Pad|HANDS|HANDS Prayer)$/.test(nx.n) || (nx.g === "worship" && nx.sec === "Message");
+      if (imp) hero.setAttribute("data-imp", ""); else hero.removeAttribute("data-imp");
     }
     // how long left in the message, and the Now card
     var mi = -1; rows.forEach(function (r, j) { if (r.msg0) mi = j; });
@@ -6339,7 +6423,7 @@ body.gr-mode .bd-prog-t { font-size: clamp(0.85rem, 2vh, 1.6rem); margin-top: 0.
     document.body.classList.toggle("gr-mode", gr);
     if (band) $("bdCd")._fit = null;
     $("bandView").hidden = !band;
-    if (band) { if (booth.open) closeBooth(); $("viewer").hidden = true; document.title = (gr ? "Green Room" : "Band") + " \u00b7 Start Times"; renderBand(); return; }
+    if (band) { if (booth.open) closeBooth(); $("viewer").hidden = true; document.title = (gr ? "Green Room" : "Band") + " \u00b7 Start Times"; bdHomeScreen(gr); bdWake(); renderBand(); return; }
     var on = !!window.START_TIMES_VIEW || /^#view$/i.test(location.hash) || tv || watch;
     document.body.classList.toggle("view-mode", on);
     document.body.classList.toggle("tv-mode", tv);
