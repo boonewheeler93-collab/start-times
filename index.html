@@ -2398,11 +2398,12 @@ body.gr-mode .bd-prog-t { font-size: clamp(0.85rem, calc(2 * var(--grvh)), 1.6re
   // HANDS 33:59, Keys End 39:49. The reprise is The Love of Jesus (full band) = session marker "4) LOVE OF JESUS ENDING"
   // at 32:56.000 (sample 94848000), played by hand; the clip runs 4:04, so it ends about 31:41 after Message Start.
   // Sunday's reprise clip runs 2:36 (32:56.642 to END 35:32.317), so it ends about 30:13 after Message Start
-  // + Live Keys Start at 21:30 (Planning Center said 19:00; moved 2:30 later on Sunday)
-  var WEEK_RESI = { id: "2026-12-06-resi5", newWeek: true, msgParts: [
+  // + Live Keys Start at 21:30 (Planning Center said 19:00; moved 2:30 later on Sunday); Band Walks Out 2:30 before the Reprise
+  var WEEK_RESI = { id: "2026-12-06-resi6", newWeek: true, msgParts: [
     { name: "Message Start", at: "0:00" },
     { name: "Keys Start", at: "18:25" },
     { name: "Live Keys Start", at: "21:30" },
+    { name: "Band Walks Out", at: "25:07" },
     { name: "Worship Reprise: The Love of Jesus", at: "27:37" },
     { name: "Reprise Ends", at: "30:13" },
     { name: "HANDS", at: "33:59" },
@@ -2425,7 +2426,7 @@ body.gr-mode .bd-prog-t { font-size: clamp(0.85rem, calc(2 * var(--grvh)), 1.6re
     });
     return k !== null && e !== null && e > k ? e - k : null;
   }
-  var APP_BUILD = "v192";
+  var APP_BUILD = "v193";
   function alignCueHeads() {
     Array.prototype.forEach.call(document.querySelectorAll(".cue-h"), function (h) {
       var card = h.closest(".b-right") || h.closest("section") || h.parentElement, rail = card && card.querySelector(".lcs-rail");
@@ -4244,7 +4245,7 @@ body.gr-mode .bd-prog-t { font-size: clamp(0.85rem, calc(2 * var(--grvh)), 1.6re
         var isNext = left > 0 && !seenNext; if (isNext) seenNext = true;
         var ptT = msClock(svcT(mOcc) + pt.rel * 1000), ptS = ptT.lastIndexOf(" ");
         var pn = pt.hands ? "HANDS" : /^worship reprise/i.test(pt.name) ? "Reprise" : String(pt.name).replace(/:.*$/, "");
-        var pc = pt.hands || /^hands|prayer/i.test(pn) ? "hands" : /reprise/i.test(pn) ? "worship" : /keys/i.test(pn) ? "cue" : "msg";
+        var pc = pt.hands || /^hands|prayer/i.test(pn) ? "hands" : /reprise/i.test(pn) ? "worship" : /keys|band/i.test(pn) ? "cue" : "msg";
         ph += '<div class="bp' + st + (isNext ? " next" : "") + (pt.hands ? " hands" : "") + '" data-c="' + pc + '"><div class="bpn">' + esc(pn) + '</div><div class="bpt">' + monoHtml(fmtMMSS(left)) + '</div><div class="bpa">' + ptT.slice(0, ptS) + "<small>" + ptT.slice(ptS + 1) + "</small></div></div>";
       });
       if ($("bParts")._h !== ph) { $("bParts").innerHTML = ph; $("bParts")._h = ph; }
@@ -6421,7 +6422,7 @@ body.gr-mode .bd-prog-t { font-size: clamp(0.85rem, calc(2 * var(--grvh)), 1.6re
     stageLead: [{ at: "13:00", lead: "Megan" }, { lead: "Mike" }],
     extra: [
       { at: "21:30", n: "Live Keys", who: "Keys" },
-      { at: "21:00", n: "Band Walks Out", who: "Band", line: "We lift up holy hands" }
+      { at: "25:07", n: "Band Walks Out", who: "Band" }
     ],
     rename: {
       "Keys Start": { n: "Keys: Spotify Pad", who: "Keys" },
