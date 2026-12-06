@@ -1834,6 +1834,18 @@ body.gr-mode .bd-prog-t { font-size: clamp(0.85rem, calc(2 * var(--grvh)), 1.6re
 
 .spot { color: #1ed760; white-space: nowrap; }
 .spot i { font-style: normal; display: inline-flex; align-items: center; justify-content: center; width: 1.05em; height: 1.05em; margin-right: 0.22em; border-radius: 50%; background: #1ed760; color: #04140a; font-size: 0.72em; vertical-align: 0.08em; }
+
+/* booth cue sheet: the band/Green Room colors */
+#bSheet .lcs-row[data-c="pre"] { --c: #6fe3ee; --cbg: rgba(111,227,238,0.1); --cbd: rgba(111,227,238,0.45); }
+#bSheet .lcs-row[data-c="worship"] { --c: #5fe39a; --cbg: rgba(95,227,154,0.1); --cbd: rgba(95,227,154,0.45); }
+#bSheet .lcs-row[data-c="hands"] { --c: #ff6b62; --cbg: rgba(255,107,98,0.1); --cbd: rgba(255,107,98,0.48); }
+#bSheet .lcs-row[data-c="msg"] { --c: #ffd166; --cbg: rgba(255,209,102,0.1); --cbd: rgba(255,209,102,0.45); }
+#bSheet .lcs-row[data-c="cue"] { --c: #b48cff; --cbg: rgba(180,140,255,0.12); --cbd: rgba(180,140,255,0.5); }
+#bSheet .lcs-row[data-c] .lcs-label { color: var(--c); }
+#bSheet .lcs-row[data-c] .lcs-dot { border-color: var(--c); }
+#bSheet .lcs-row[data-c].past .lcs-dot, #bSheet .lcs-row[data-c].next .lcs-dot { background: var(--c); }
+#bSheet .lcs-row[data-c].next { background: linear-gradient(90deg, var(--cbg), rgba(255,255,255,0.03)); box-shadow: inset 0 0 0 1px var(--cbd); }
+.bpn .spot { font-size: 0.85em; }
 </style>
 </head>
 <body>
@@ -2431,7 +2443,7 @@ body.gr-mode .bd-prog-t { font-size: clamp(0.85rem, calc(2 * var(--grvh)), 1.6re
     });
     return k !== null && e !== null && e > k ? e - k : null;
   }
-  var APP_BUILD = "v197";
+  var APP_BUILD = "v198";
   function alignCueHeads() {
     Array.prototype.forEach.call(document.querySelectorAll(".cue-h"), function (h) {
       var card = h.closest(".b-right") || h.closest("section") || h.parentElement, rail = card && card.querySelector(".lcs-rail");
@@ -5762,6 +5774,28 @@ body.gr-mode .bd-prog-t { font-size: clamp(0.85rem, calc(2 * var(--grvh)), 1.6re
       el.insertAdjacentHTML("beforeend", cometSvg(r));
     });
   }, 100);
+  // CUE SHEET COLORS: the band/Green Room palette on the booth's cue sheet, and the Spotify badge on Keys Start
+  function cueGroup(row) {
+    var n = (row.querySelector(".lcs-label") || {}).textContent || "", k = row.className;
+    if (/\bdrop\b/.test(k)) return "";
+    if (/\bhit\b/.test(k)) return "pre";
+    if (/\bis-song\b|\bfinal\b/.test(k) || /^walk-?in|begins now|reprise/i.test(n)) return "worship";
+    if (/^stagetime|^hands|prayer/i.test(n)) return "hands";
+    if (/keys|band walks|live keys/i.test(n)) return "cue";
+    if (/message/i.test(n)) return "msg";
+    return "";
+  }
+  var SPOT = '<span class="spot" data-no-tc><i aria-hidden="true">\u266a</i>Spotify</span>';
+  setInterval(function () {
+    Array.prototype.forEach.call(document.querySelectorAll("#bSheet .lcs-row"), function (r) {
+      var g = cueGroup(r); if ((r.getAttribute("data-c") || "") !== g) { if (g) r.setAttribute("data-c", g); else r.removeAttribute("data-c"); }
+      var lb = r.querySelector(".lcs-label");
+      if (lb && /^keys start$/i.test(lb.textContent.trim()) && !lb.querySelector(".spot")) lb.insertAdjacentHTML("beforeend", " " + SPOT);
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("#bParts .bp .bpn"), function (b) {
+      if (/^keys start$/i.test(b.textContent.trim()) && !b.querySelector(".spot")) b.insertAdjacentHTML("beforeend", " " + SPOT);
+    });
+  }, 150);
   // GREEN ROOM MESSAGE: shows on the Green Room's visualizer for 30 seconds
   var GRM_SECS = 30;
   function grmSend(text) {
