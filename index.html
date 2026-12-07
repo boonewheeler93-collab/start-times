@@ -1618,7 +1618,6 @@ body.band-mode > *:not(#bandView):not(script):not(style) { display: none !import
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
   animation: bdSpin 4.2s linear infinite; filter: drop-shadow(0 0 4px var(--g)); }
 @keyframes bdSpin { to { --bdSpin: 360deg; } }
-body.gr-mode .bd-row.cur::before { padding: calc(0.3 * var(--grvh)); }
 @media (prefers-reduced-motion: reduce) { .bd-row.cur, .bd-row.cur::before { animation: none; } }
 .bd-row.next { border-color: var(--gbd); }
 body.band-mode .bd-row.gone, body.band-mode .bd-sec.gone { display: none; }
@@ -1691,12 +1690,13 @@ body.gr-mode #bandView { position: fixed; left: 0; top: 0; width: 1920px; height
 /* Green Room left column: the countdown panel from the top left, a visualizer below (later: the camera) */
 .bd-viz { display: none; }
 body.gr-mode .bd-main { display: grid; grid-template-columns: 52% 1fr; grid-template-rows: auto 1fr; column-gap: calc(2 * var(--grvw)); row-gap: calc(1.6 * var(--grvh)); }
-body.gr-mode .bd-hero { grid-column: 1; grid-row: 1; justify-content: flex-start !important; padding: calc(1.6 * var(--grvh)) calc(1.6 * var(--grvw)) calc(1.4 * var(--grvh)) !important; }
-body.gr-mode .bd-now { padding: calc(1.1 * var(--grvh)) calc(1.2 * var(--grvw)) !important; margin-bottom: calc(1 * var(--grvh)) !important; }
-body.gr-mode .bd-prog { margin-top: calc(0.9 * var(--grvh)) !important; }
-body.gr-mode .bd-cd { margin: calc(0.2 * var(--grvh)) 0 0 !important; }
-body.gr-mode .bd-at { margin-top: calc(0.2 * var(--grvh)) !important; }
-body.gr-mode .bd-main { row-gap: calc(1.2 * var(--grvh)) !important; }
+/* Green Room = the Band view's own design, scaled up for a TV (the media player keeps its own size) */
+body.gr-mode .bd-top, body.gr-mode .bd-rib { zoom: 2; }
+body.gr-mode .bd-hero { zoom: 1.8; align-self: start; }
+body.gr-mode .bd-list-wrap { zoom: 1.85; }
+body.gr-mode .bd { padding: 20px 28px; gap: 14px; }
+body.gr-mode .bd-main { flex: 1; min-height: 0; row-gap: 18px; column-gap: 36px; grid-template-rows: auto minmax(0, 1fr) !important; }
+body.gr-mode .bd-viz { min-height: 0; overflow: hidden; }
 body.gr-mode .bd-viz { display: flex; grid-column: 1; grid-row: 2; min-height: 0; justify-content: center; align-items: stretch; }
 .xp { --u: calc(0.1 * var(--grvh)); position: relative; display: flex; flex-direction: column; height: 100%; width: 100%; border-radius: calc(34 * var(--u));
   background: linear-gradient(180deg, #ffffff 0%, #eef0f4 7%, #d3d8e0 20%, #b4bbc7 46%, #9aa2b0 54%, #c3c9d3 74%, #eef1f5 94%, #c9ced7 100%);
@@ -1772,34 +1772,8 @@ body.gr-mode .bd-viz { display: flex; grid-column: 1; grid-row: 2; min-height: 0
 body.gr-mode .bd-list-wrap { grid-column: 2; grid-row: 1 / span 2; }
 /* Green Room: countdown left, run of show right, everything sized to the screen */
 body.gr-mode .bd { max-width: none; height: 1080px; padding: calc(2.2 * var(--grvh)) calc(2.4 * var(--grvw)); gap: calc(1.6 * var(--grvh)); }
-body.gr-mode .bd-top { font-size: clamp(1rem, calc(2.4 * var(--grvh)), 2rem); }
-body.gr-mode .bd-main { flex: 1; min-height: 0; flex-direction: row; gap: calc(2 * var(--grvw)); }
-body.gr-mode .bd-hero { flex: 0 0 52%; justify-content: center; padding: calc(3 * var(--grvh)) calc(2 * var(--grvw)); border-radius: calc(2.4 * var(--grvh)); }
-body.gr-mode .bd-msg { font-size: clamp(1rem, calc(3 * var(--grvh)), 2.4rem); padding: calc(0.6 * var(--grvh)) calc(1.4 * var(--grvw)); margin-bottom: calc(1.4 * var(--grvh)); }
-body.gr-mode .bd-next-k { font-size: clamp(1.2rem, calc(4.6 * var(--grvh)), 3.4rem); }
-body.gr-mode .bd-line { font-size: clamp(1.1rem, calc(3.2 * var(--grvh)), 2.6rem); margin-top: calc(1 * var(--grvh)); }
-body.gr-mode .bd-at { font-size: clamp(0.9rem, calc(2.2 * var(--grvh)), 1.8rem); }
 body.gr-mode .bd-list-wrap { flex: 1; min-height: 0; overflow: hidden; position: relative;
   -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 10 * var(--grvh)), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 10 * var(--grvh)), transparent); }
-body.gr-mode .bd-list { gap: calc(1 * var(--grvh)); transition: transform 0.6s ease; }
-body.gr-mode .bd-row { grid-template-columns: 4.2em 1fr auto; padding: calc(1.1 * var(--grvh)) calc(1.2 * var(--grvw)); border-radius: calc(1.6 * var(--grvh)); border-left-width: calc(0.5 * var(--grvh)); }
-body.gr-mode .bd-in { font-size: clamp(1.2rem, calc(3.6 * var(--grvh)), 3rem); padding-left: calc(1 * var(--grvw)); }
-body.gr-mode .bd-row.past { padding-top: calc(0.6 * var(--grvh)); padding-bottom: calc(0.6 * var(--grvh)); }
-body.gr-mode .bd-sec .vx-chip { font-size: clamp(0.8rem, calc(1.8 * var(--grvh)), 1.4rem); }
-body.gr-mode .bd-sec { margin-top: calc(0.8 * var(--grvh)); }
-body.gr-mode .bd-t { font-size: clamp(0.95rem, calc(2.3 * var(--grvh)), 1.9rem); }
-body.gr-mode .bd-n { font-size: clamp(1.05rem, calc(2.7 * var(--grvh)), 2.2rem); }
-body.gr-mode .bd-sub { font-size: clamp(0.85rem, calc(2 * var(--grvh)), 1.6rem); }
-body.gr-mode .bd-rib-labels { display: block; height: calc(2.6 * var(--grvh)); }
-body.gr-mode .bd-rib-labels span { font-size: clamp(0.75rem, calc(1.7 * var(--grvh)), 1.3rem); }
-body.gr-mode .bd-rib-track { height: calc(1.6 * var(--grvh)); }
-body.gr-mode .bd-rib-head { width: calc(0.5 * var(--grvh)); height: calc(2.8 * var(--grvh)); bottom: calc(-0.6 * var(--grvh)); }
-body.gr-mode .bd-now { padding: calc(1.6 * var(--grvh)) calc(1.4 * var(--grvw)); margin-bottom: calc(2.4 * var(--grvh)); border-radius: calc(1.8 * var(--grvh)); }
-body.gr-mode .bd-tag { font-size: clamp(0.75rem, calc(1.6 * var(--grvh)), 1.3rem); padding: calc(0.3 * var(--grvh)) calc(0.8 * var(--grvw)); }
-body.gr-mode .bd-now-n { font-size: clamp(1.1rem, calc(3.2 * var(--grvh)), 2.6rem); }
-body.gr-mode .bd-now-sub { font-size: clamp(0.85rem, calc(2.1 * var(--grvh)), 1.6rem); }
-body.gr-mode .bd-prog { height: calc(1.1 * var(--grvh)); margin-top: calc(1.4 * var(--grvh)); }
-body.gr-mode .bd-prog-t { font-size: clamp(0.85rem, calc(2 * var(--grvh)), 1.6rem); margin-top: calc(0.8 * var(--grvh)); }
 
 /* booth message cards: band view colors, and the band view's circling light on the next one */
 .b-parts .bp { position: relative; }
@@ -2443,7 +2417,7 @@ body.gr-mode .bd-prog-t { font-size: clamp(0.85rem, calc(2 * var(--grvh)), 1.6re
     });
     return k !== null && e !== null && e > k ? e - k : null;
   }
-  var APP_BUILD = "v199";
+  var APP_BUILD = "v200";
   function alignCueHeads() {
     Array.prototype.forEach.call(document.querySelectorAll(".cue-h"), function (h) {
       var card = h.closest(".b-right") || h.closest("section") || h.parentElement, rail = card && card.querySelector(".lcs-rail");
@@ -6537,7 +6511,7 @@ body.gr-mode .bd-prog-t { font-size: clamp(0.85rem, calc(2 * var(--grvh)), 1.6re
   function bdFit(el) {
     var gr = document.body.classList.contains("gr-mode"), box = el.parentNode, key = el.textContent.length + "|" + box.clientWidth + "|" + innerHeight + "|" + gr + "|" + (document.fonts && document.fonts.status);
     if (el._fit === key) return; el._fit = key;
-    var max = gr ? 1080 * 0.165 : 88;
+    var max = gr ? 100 : 88;
     el.style.fontSize = max + "px";
     var cs = getComputedStyle(box), w = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - (gr ? 24 : 8);
     if (el.scrollWidth > w) el.style.fontSize = Math.floor(max * w / el.scrollWidth) + "px";
