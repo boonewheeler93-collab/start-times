@@ -1,17 +1,17 @@
 {
-  "updated": "2026-12-06T19:33:14Z",
+  "updated": "2026-12-08T00:51:38Z",
   "weekend": {
-    "plan_id": "93135714",
-    "title": "Lift Your Hands",
+    "plan_id": "93135715",
+    "title": "Bring Your Gifts",
     "series": "Come to Worship",
-    "dates": "December 5 & 6, 2026",
-    "sort_date": "2026-12-05T17:00:00Z",
+    "dates": "December 12 & 13, 2026",
+    "sort_date": "2026-12-12T17:00:00Z",
     "times": [
-      "2026-12-05T23:00:00Z",
-      "2026-12-06T14:30:00Z",
-      "2026-12-06T16:00:00Z",
-      "2026-12-06T17:30:00Z",
-      "2026-12-06T19:00:00Z"
+      "2026-12-12T23:00:00Z",
+      "2026-12-13T14:30:00Z",
+      "2026-12-13T16:00:00Z",
+      "2026-12-13T17:30:00Z",
+      "2026-12-13T19:00:00Z"
     ],
     "items": [
       {
@@ -31,7 +31,7 @@
         "section": "Life.Church Northland Address",
         "length": 0,
         "position": "during",
-        "description": "“In a moment, I’m going to ask you to stand” \n\nProTools - “WE’RE GOING TO LIFT OUR VOICES, LIFT OUR HANDS” FIRE PROTOOLS\n\nLIGHTS - “Worship Him for Who He Is…” hit the worship cue",
+        "description": null,
         "key": null,
         "notes": [],
         "lead": null
@@ -57,15 +57,15 @@
         "lead": null
       },
       {
-        "title": "Walk-in:  Run Rudolph Run - Chuck Berry",
+        "title": "Walk-in:  Underneath The Tree - Kelly Clarkson",
         "type": "item",
         "section": "WALK-IN SONG",
         "length": 240,
         "position": "during",
-        "description": "+ Kari\n*BGVs\n*Guitars have FUN",
+        "description": "+ Jill",
         "key": null,
         "notes": [],
-        "lead": "Kari"
+        "lead": "Jill"
       },
       {
         "title": "BEGINS NOW",
@@ -79,15 +79,37 @@
         "lead": null
       },
       {
-        "title": "The Joy / Joy To The World",
+        "title": "Alleluia",
         "type": "song",
         "section": "WORSHIP",
-        "length": 341,
+        "length": 258,
         "position": "during",
-        "description": "+ Boone / Kari\n",
+        "description": "+ Boone",
+        "key": "A",
+        "notes": [],
+        "lead": "Boone"
+      },
+      {
+        "title": "Hark! Hallelujah (Live)",
+        "type": "song",
+        "section": "WORSHIP",
+        "length": 230,
+        "position": "during",
+        "description": "+ Boone",
         "key": "D",
         "notes": [],
-        "lead": "Boone / Kari"
+        "lead": "Boone"
+      },
+      {
+        "title": "Who Else",
+        "type": "song",
+        "section": "WORSHIP",
+        "length": 289,
+        "position": "during",
+        "description": "+ Micle",
+        "key": "G",
+        "notes": [],
+        "lead": "Micle"
       },
       {
         "title": "The Love of Jesus",
@@ -95,40 +117,29 @@
         "section": "WORSHIP",
         "length": 336,
         "position": "during",
-        "description": "+ Boone\n* Energy on intro\n!! Reprise AFTER MESSAGE!",
-        "key": "D",
-        "notes": [],
-        "lead": "Boone"
-      },
-      {
-        "title": "Holy Forever",
-        "type": "song",
-        "section": "WORSHIP",
-        "length": 503,
-        "position": "during",
-        "description": "+ Ana",
+        "description": "+ Ana\n* BIG ENDING",
         "key": "G",
         "notes": [],
         "lead": "Ana"
       },
       {
-        "title": "Stage Time + Offering",
+        "title": "Offering + Stage Time",
         "type": "item",
         "section": "S T A G E  T I M E - 300",
         "length": 330,
         "position": "during",
-        "description": "+ Mike - Morning / + Megan - 1:00pm\r\n** Bands remain under Campus Pastor up until Offering Videos begin",
+        "description": "** Promo Videos following Offering Prayer\r\n** Bands remain under Campus Pastor up until Offering Videos begin",
         "key": null,
         "notes": [],
         "lead": null
       },
       {
-        "title": "MESSAGE VIDEO",
+        "title": "Message • ",
         "type": "item",
         "section": "M E S S A G E",
-        "length": 1920,
+        "length": 2160,
         "position": "during",
-        "description": "* Pastor Craig will lead BAND into worship!\n\n- KEYS: Spotify Pad first (when timer hits KEYS START)\n- LIVE KEYS: 19:00 into message “Trying to battle alone”\n- BAND: 21:00 “We lift up Holy Hands” band come out\n\n+ ProTools: “WE’RE GOING TO LIFT OUR VOICES, LIFT OUR HANDS” FIRE PROTOOLS\n\n* SWITCHER: Switch from Resi (Message) to ProPresenter and have live Lyrics from ProP.\n\n* Lights: hit Worship cue (Go to +) after Pastor Craig leads us into song.",
+        "description": "* Pastor Craig",
         "key": null,
         "notes": [
           {
@@ -140,28 +151,6 @@
             "content": "Craig"
           }
         ],
-        "lead": null
-      },
-      {
-        "title": "THE LOVE OF JESUS - FULL BAND",
-        "type": "song",
-        "section": "M E S S A G E",
-        "length": 336,
-        "position": "during",
-        "description": "+ Boone (Start with full band intro>Chorus)\n* SWELL IN and make intro have energy.\n\nSUNDAY - Band big on intro, Chorus 2x, V3 breakdown, build, Chorus 2x, END",
-        "key": "D",
-        "notes": [],
-        "lead": "Boone (Start with full band intro>Chorus)"
-      },
-      {
-        "title": "HANDS PRAYER",
-        "type": "item",
-        "section": "M E S S A G E",
-        "length": 180,
-        "position": "during",
-        "description": "+ Stage Communicator LIVE (Band Underscore)\n\n*LIGHTS - bring front wash down when Stage Communicator starts praying",
-        "key": null,
-        "notes": [],
         "lead": null
       },
       {
@@ -249,39 +238,6 @@
         "lead": null
       },
       {
-        "title": "Alleluia",
-        "type": "song",
-        "section": "Worship",
-        "length": 258,
-        "position": "during",
-        "description": null,
-        "key": "A",
-        "notes": [],
-        "lead": null
-      },
-      {
-        "title": "God I'm Just Grateful",
-        "type": "song",
-        "section": "Worship",
-        "length": 303,
-        "position": "during",
-        "description": null,
-        "key": "E",
-        "notes": [],
-        "lead": null
-      },
-      {
-        "title": "What A God",
-        "type": "song",
-        "section": "Worship",
-        "length": 431,
-        "position": "during",
-        "description": null,
-        "key": "A",
-        "notes": [],
-        "lead": null
-      },
-      {
         "title": "BEGINS NOW",
         "type": "item",
         "section": "Worship",
@@ -291,6 +247,39 @@
         "key": null,
         "notes": [],
         "lead": null
+      },
+      {
+        "title": "Alleluia",
+        "type": "song",
+        "section": "Worship",
+        "length": 258,
+        "position": "during",
+        "description": "+ Boone",
+        "key": "A",
+        "notes": [],
+        "lead": "Boone"
+      },
+      {
+        "title": "God I'm Just Grateful",
+        "type": "song",
+        "section": "Worship",
+        "length": 303,
+        "position": "during",
+        "description": "+ Ana",
+        "key": "E",
+        "notes": [],
+        "lead": "Ana"
+      },
+      {
+        "title": "What A God",
+        "type": "song",
+        "section": "Worship",
+        "length": 431,
+        "position": "during",
+        "description": "+ Ana / Boone",
+        "key": "A",
+        "notes": [],
+        "lead": "Ana / Boone"
       },
       {
         "title": "Transition out of Worship",
