@@ -2345,19 +2345,19 @@ body.gr-mode .bd-list-wrap { flex: 1; min-height: 0; overflow: hidden; position:
 
   // this Wednesday's SWITCH plan from Planning Center, applied once per device
   // ProTools markers from !SW.11.18 (seconds into the session)
-  // !SW.12.2: Begins Now 13:52.000, I Thank God 14:18.000, I Was But God 20:10.615, Jesus Be The Name 24:39.805, END 31:02.305
-  var WEEK_SW = { id: "2026-12-02c", plan: "92310720", start: "-10:00", trim: true, items: [
+  // !SW.12.9 (30 fps): Begins Now 12:00.000, Alleluia 12:26.000, God I'm Just Grateful 16:39.440, What a God 21:36.107, END 28:41.423
+  // the message is a video this week (Resi cues to come); hidden items still count toward timing
+  var WEEK_SW = { id: "2026-12-09a", plan: "93362161", start: "-10:00", trim: true, liveMsg: false, items: [
     { sec: "Pre-Experience", name: "10-Minute Countdown", len: "10:01", start: true, pt: 0, ptEnd: 601 },
     { sec: "Opener/Introduction", name: "Welcome", len: "2:00", hide: true },
-    { sec: "Opener/Introduction", name: "Begins Now", len: "0:26", start: true, pt: 832.000 },
-    { sec: "Worship", name: "I Thank God", len: "5:53", lead: "Ana / Kennedy", pt: 858.000 },
-    { sec: "Worship", name: "I Was But God", len: "4:29", lead: "Boone", pt: 1210.615 },
-    { sec: "Worship", name: "Jesus Be The Name", len: "6:22", lead: "Ana", pt: 1479.805, ptEnd: 1862.305 },
-    { sec: "Message", name: "Transition out of Worship", len: "1:30", hide: true },
-    { sec: "Message", name: "Offering + Videos", len: "2:00", hide: true },
-    { sec: "Message", name: "Stagetime", len: "5:00", start: true },
-    { sec: "Message", name: "Small Group Discussion", len: "5:00", hide: true },
-    { sec: "Message", name: "Message (live)", len: "20:00", hide: true },
+    { sec: "Worship", name: "Begins Now", len: "0:26", start: true, pt: 720.000 },
+    { sec: "Worship", name: "Alleluia", len: "4:13", lead: "Boone", pt: 746.000 },
+    { sec: "Worship", name: "God I'm Just Grateful", len: "4:57", lead: "Ana", pt: 999.440 },
+    { sec: "Worship", name: "What a God", len: "7:05", lead: "Ana / Boone", pt: 1296.107, ptEnd: 1721.423 },
+    { sec: "Stagetime", name: "Transition out of Worship", len: "1:30", hide: true },
+    { sec: "Stagetime", name: "Stagetime", len: "3:00", start: true },
+    { sec: "Stagetime", name: "Offering + Videos", len: "2:00", hide: true },
+    { sec: "Message", name: "Message Video", len: "20:00", start: true },
     { sec: "Wrap-Up", name: "Momentum/Next Steps", len: "3:00", hide: true },
     { sec: "Wrap-Up", name: "Set Up Switch Groups", len: "1:30", hide: true },
     { sec: "Post-Experience", name: "Switch Group Time", len: "30:00", hide: true },
@@ -2417,7 +2417,7 @@ body.gr-mode .bd-list-wrap { flex: 1; min-height: 0; overflow: hidden; position:
     });
     return k !== null && e !== null && e > k ? e - k : null;
   }
-  var APP_BUILD = "v200";
+  var APP_BUILD = "v201";
   function alignCueHeads() {
     Array.prototype.forEach.call(document.querySelectorAll(".cue-h"), function (h) {
       var card = h.closest(".b-right") || h.closest("section") || h.parentElement, rail = card && card.querySelector(".lcs-rail");
@@ -3449,7 +3449,7 @@ body.gr-mode .bd-list-wrap { flex: 1; min-height: 0; overflow: hidden; position:
   // SWITCH message cues from Resi (from MSG START), for one plan only, so another week's plan never shows these times
   var SW_RESI = { id: "2026-11-18-resi", plan: "92310718", keys: 11 * 60 + 53, prayer: 21 * 60 + 12, end: 21 * 60 + 52 };
   function swApplyResi() {
-    if (!SW_RESI.plan || String(state.swPlan) !== SW_RESI.plan || state.swResi === SW_RESI.id || state.swTrim) return false;
+    if (!SW_RESI.plan || String(state.swPlan) !== SW_RESI.plan || state.swResi === SW_RESI.id || (WEEK_SW && WEEK_SW.liveMsg)) return false;
     var out = [], done = false;
     state.swItems.forEach(function (it) {
       if (!done && /message\s*video/i.test(String(it.name || ""))) {
@@ -3945,8 +3945,8 @@ body.gr-mode .bd-list-wrap { flex: 1; min-height: 0; overflow: hidden; position:
       { n: "Worship Reprise: The Love of Jesus", t: 1976.642 }
     ],
     "switch": [
-      { n: "10-Minute Countdown", t: 0 }, { n: "Begins Now", t: 832.000 }, { n: "I Thank God", t: 858.000 },
-      { n: "I Was But God", t: 1210.615 }, { n: "Jesus Be The Name", t: 1479.805 }, { n: "End", t: 1862.305 }
+      { n: "10-Minute Countdown", t: 0 }, { n: "Begins Now", t: 720.000 }, { n: "Alleluia", t: 746.000 },
+      { n: "God I'm Just Grateful", t: 999.440 }, { n: "What a God", t: 1296.107 }, { n: "End", t: 1721.423 }
     ]
   };
   function curMarkers() { return MARKERS[lastCalc && lastCalc.program === "switch" ? "switch" : "weekend"] || []; }
