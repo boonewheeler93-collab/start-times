@@ -2418,7 +2418,7 @@ body.gr-mode .bd-list-wrap { flex: 1; min-height: 0; overflow: hidden; position:
     });
     return k !== null && e !== null && e > k ? e - k : null;
   }
-  var APP_BUILD = "v203";
+  var APP_BUILD = "v204";
   function alignCueHeads() {
     Array.prototype.forEach.call(document.querySelectorAll(".cue-h"), function (h) {
       var card = h.closest(".b-right") || h.closest("section") || h.parentElement, rail = card && card.querySelector(".lcs-rail");
@@ -3308,6 +3308,11 @@ body.gr-mode .bd-list-wrap { flex: 1; min-height: 0; overflow: hidden; position:
     var svcs = state.services.map(function (s) { return { day: s.day, sec: parseClock(s.time) }; })
       .filter(function (s) { return s.sec !== null; })
       .sort(function (a, b) { return dayRank(a.day) - dayRank(b.day) || a.sec - b.sec; });
+    // a test service for this screen only (?demo=now or ?demo=HHMM); never synced, never shown on the booth
+    if (DEMO_HP && document.body.classList.contains("band-mode") && lastCalc && lastCalc.program !== "switch") {
+      var dSvc = new Date(DEMO_HP - startRel * 1000);
+      if (nowMs() < DEMO_HP + 2 * 3600000) svcs.unshift({ day: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][dSvc.getDay()], sec: dSvc.getHours() * 3600 + dSvc.getMinutes() * 60 + dSvc.getSeconds(), test: true, demo: true });
+    }
     // a test run from the booth: a temporary service whose hit play is a few minutes away
     if (state.testRun && nowMs() < state.testRun.until) svcs.unshift({ day: state.testRun.day, sec: state.testRun.sec, test: true });
     if (state.sel >= svcs.length || state.sel < 0) state.sel = 0;
@@ -6197,6 +6202,7 @@ body.gr-mode .bd-list-wrap { flex: 1; min-height: 0; overflow: hidden; position:
   var viewPtLive = null;   // views only: a rehearsal playback the booth reports, used as the set's start
   function viewPtFollow(focus, now) {
     var out = { now: now, held: false, reh: false };
+    if (DEMO_HP) return out;   // a test plays out on the clock
     if (!lastCalc || lastCalc.program === "switch" || !focus) { viewPtLive = null; return out; }
     var key = keyOf(focus), bp = boothPT();
     if (state.live && state.live.key === key) {
@@ -6470,6 +6476,7 @@ body.gr-mode .bd-list-wrap { flex: 1; min-height: 0; overflow: hidden; position:
     var focus = pick ? sheetFocus(now, pick) : heldOcc(now);
     if (!focus) focus = occ[0];
     var tbF = (sync && (sync.booth || sync.pubBooth)) || null, rxF = tbF ? (tbF === sync.booth ? sync.boothRx : sync.pubBoothRx) : 0;
+    if (DEMO_HP) { occurrences(now - 6 * 3600000).forEach(function (o) { if (o.sv && o.sv.demo) focus = o; }); return focus; }
     if (tbF && tbF.focus && Date.now() - (rxF || 0) < 20000) occurrences(now - 6 * 3600000).forEach(function (o) { if (keyOf(o) === tbF.focus) focus = o; });
     return focus;
   }
@@ -6564,6 +6571,13 @@ body.gr-mode .bd-list-wrap { flex: 1; min-height: 0; overflow: hidden; position:
   }
   $("bdA2hsX").addEventListener("click", function () { $("bdA2hs").hidden = true; try { localStorage.setItem("bd-a2hs-x", "1"); } catch (e) {} });
   var bdVizState = null;
+  var DEMO_HP = (function () {
+    var q = null; try { q = new URLSearchParams(location.search).get("demo"); } catch (e) {}
+    if (!q) return 0;
+    if (/^now$/i.test(q)) return Math.ceil((Date.now() + 60000) / 1000) * 1000;
+    var m = String(q).match(/^(\d{1,2}):?(\d{2})$/); if (!m) return 0;
+    var d = new Date(); d.setHours(+m[1], +m[2], 0, 0); return d.getTime();
+  })();
   var BAND_BPM = { "run rudolph run": 152, "the joy joy to the world": 132, "the love of jesus": 144, "holy forever": 72, "the love of jesus full band": 144 };
   function bdBpm(name) { var k = normTitle(String(name || "").replace(/^walk-?in:\s*/i, "").replace(/\(full band\)/i, "full band")); return BAND_BPM[k] || 0; }
   // numbers in plain text (service names, times in notes) get the booth's number font
@@ -6799,6 +6813,7 @@ body.gr-mode .bd-list-wrap { flex: 1; min-height: 0; overflow: hidden; position:
     var focus = bandFocus(now0), bvf = viewPtFollow(focus, now0), now = bvf.now;   // follows ProTools in the set, rehearsals too
     var svcT = (lastCalc.program === "switch" ? "SWITCH " : focus.sv.day + " ") + svcClock(focus.sv.sec) + (document.body.classList.contains("gr-mode") ? " \u00b7 Green Room" : " \u00b7 Band");
     if (bvf.reh) svcT = "Rehearsal \u00b7 " + svcT;
+    if (DEMO_HP) svcT = "Test \u00b7 " + svcT;
     if ($("bdSvc").textContent !== svcT) $("bdSvc").textContent = svcT;
     var rows = bandRows(focus), nextI = -1;
     rows.forEach(function (r, i) { if (nextI < 0 && r.t > now) nextI = i; });
@@ -6961,7 +6976,7 @@ body.gr-mode .bd-list-wrap { flex: 1; min-height: 0; overflow: hidden; position:
     document.body.classList.toggle("gr-mode", gr);
     if (band) $("bdCd")._fit = null;
     $("bandView").hidden = !band;
-    if (band) { if (booth.open) closeBooth(); $("viewer").hidden = true; document.title = (gr ? "Green Room" : "Band") + " \u00b7 Start Times"; bdHomeScreen(gr); bdWake(); grScale(); renderBand(); return; }
+    if (band) { if (booth.open) closeBooth(); $("viewer").hidden = true; document.title = (gr ? "Green Room" : "Band") + " \u00b7 Start Times"; bdHomeScreen(gr); bdWake(); grScale(); if (DEMO_HP) compute(); renderBand(); return; }
     var on = !!window.START_TIMES_VIEW || /^#view$/i.test(location.hash) || tv || watch;
     document.body.classList.toggle("view-mode", on);
     document.body.classList.toggle("tv-mode", tv);
