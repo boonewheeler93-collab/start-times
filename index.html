@@ -2418,7 +2418,7 @@ body.gr-mode .bd-list-wrap { flex: 1; min-height: 0; overflow: hidden; position:
     });
     return k !== null && e !== null && e > k ? e - k : null;
   }
-  var APP_BUILD = "v202";
+  var APP_BUILD = "v203";
   function alignCueHeads() {
     Array.prototype.forEach.call(document.querySelectorAll(".cue-h"), function (h) {
       var card = h.closest(".b-right") || h.closest("section") || h.parentElement, rail = card && card.querySelector(".lcs-rail");
@@ -2994,7 +2994,7 @@ body.gr-mode .bd-list-wrap { flex: 1; min-height: 0; overflow: hidden; position:
     if (PC && PC.switch && PC.switch.plan_id && String(PC.switch.plan_id) !== String(WEEK_SW.plan)) return;   // a newer plan is up: no session loaded for it yet
     var want = JSON.stringify(WEEK_SW.items);
     var keep = state.swItems && state.swItems.length === WEEK_SW.items.length && state.swItems.every(function (it, i) {
-      var w = WEEK_SW.items[i]; return it.name === w.name && String(it.pt) === String(w.pt) && !!it.hide === !!w.hide && !!it.start === !!w.start;
+      var w = WEEK_SW.items[i]; return it.name === w.name && String(it.pt) === String(w.pt) && String(it.ptEnd) === String(w.ptEnd) && String(it.len) === String(w.len) && !!it.hide === !!w.hide && !!it.start === !!w.start;
     });
     if (!keep || state.swStart !== (WEEK_SW.start || "-10:00") || state.swPlan !== WEEK_SW.plan || !state.swTrim !== !WEEK_SW.trim) {
       // keep any length edits made on the cue rows, but restore names, ProTools spots and which rows show
