@@ -2345,15 +2345,16 @@ body.gr-mode .bd-list-wrap { flex: 1; min-height: 0; overflow: hidden; position:
 
   // this Wednesday's SWITCH plan from Planning Center, applied once per device
   // ProTools markers from !SW.11.18 (seconds into the session)
-  // !SW.12.9 (30 fps): Begins Now 12:00.000, Alleluia 12:26.000, God I'm Just Grateful 16:39.440, What a God 21:36.107, END 28:41.423
+  // !SW.12.9 (30 fps): Begins Now 12:00.000, Alleluia 12:26.000, God I'm Just Grateful 16:39.440, What a God 21:36.107,
+  // actual end 26:40.000 (the session's END marker is 28:41.423; What a God's tracks run to 28:47, so the link test plays at 29:50)
   // the message is a video this week (Resi cues to come); hidden items still count toward timing
-  var WEEK_SW = { id: "2026-12-09a", plan: "93362161", start: "-10:00", trim: true, liveMsg: false, items: [
+  var WEEK_SW = { id: "2026-12-09b", plan: "93362161", start: "-10:00", trim: true, liveMsg: false, testAt: 1790, items: [
     { sec: "Pre-Experience", name: "10-Minute Countdown", len: "10:01", start: true, pt: 0, ptEnd: 601 },
     { sec: "Opener/Introduction", name: "Welcome", len: "2:00", hide: true },
     { sec: "Worship", name: "Begins Now", len: "0:26", start: true, pt: 720.000 },
     { sec: "Worship", name: "Alleluia", len: "4:13", lead: "Boone", pt: 746.000 },
     { sec: "Worship", name: "God I'm Just Grateful", len: "4:57", lead: "Ana", pt: 999.440 },
-    { sec: "Worship", name: "What a God", len: "7:05", lead: "Ana / Boone", pt: 1296.107, ptEnd: 1721.423 },
+    { sec: "Worship", name: "What a God", len: "5:04", lead: "Ana / Boone", pt: 1296.107, ptEnd: 1600.000 },
     { sec: "Stagetime", name: "Transition out of Worship", len: "1:30", hide: true },
     { sec: "Stagetime", name: "Stagetime", len: "3:00", start: true },
     { sec: "Stagetime", name: "Offering + Videos", len: "2:00", hide: true },
@@ -2417,7 +2418,7 @@ body.gr-mode .bd-list-wrap { flex: 1; min-height: 0; overflow: hidden; position:
     });
     return k !== null && e !== null && e > k ? e - k : null;
   }
-  var APP_BUILD = "v201";
+  var APP_BUILD = "v202";
   function alignCueHeads() {
     Array.prototype.forEach.call(document.querySelectorAll(".cue-h"), function (h) {
       var card = h.closest(".b-right") || h.closest("section") || h.parentElement, rail = card && card.querySelector(".lcs-rail");
@@ -3946,7 +3947,7 @@ body.gr-mode .bd-list-wrap { flex: 1; min-height: 0; overflow: hidden; position:
     ],
     "switch": [
       { n: "10-Minute Countdown", t: 0 }, { n: "Begins Now", t: 720.000 }, { n: "Alleluia", t: 746.000 },
-      { n: "God I'm Just Grateful", t: 999.440 }, { n: "What a God", t: 1296.107 }, { n: "End", t: 1721.423 }
+      { n: "God I'm Just Grateful", t: 999.440 }, { n: "What a God", t: 1296.107 }, { n: "End", t: 1600.000 }
     ]
   };
   function curMarkers() { return MARKERS[lastCalc && lastCalc.program === "switch" ? "switch" : "weekend"] || []; }
@@ -4686,7 +4687,7 @@ body.gr-mode .bd-list-wrap { flex: 1; min-height: 0; overflow: hidden; position:
     var b = this, why = linkTestBlocked(); if (why) { flashBtn(b, why); return; }
     var back = ptPosNow(); if (back === null && link.restoredPos != null) back = link.restoredPos;
     if (back === null) back = 0;          // nothing remembered: finish at the top of the session
-    var silent = sessionEndPT() + 60, before = link.lastPlayHeard || 0;
+    var silent = (lastCalc && lastCalc.program === "switch" && WEEK_SW.testAt) ? WEEK_SW.testAt : sessionEndPT() + 60, before = link.lastPlayHeard || 0;
     link.checkBack = back;
     link.checking = true; b.disabled = true; b.textContent = "Testing\u2026";
     locateTo(silent, "link test (silence past the end)");
