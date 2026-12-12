@@ -1820,6 +1820,17 @@ body.gr-mode .bd-list-wrap { flex: 1; min-height: 0; overflow: hidden; position:
 #bSheet .lcs-row[data-c].past .lcs-dot, #bSheet .lcs-row[data-c].next .lcs-dot { background: var(--c); }
 #bSheet .lcs-row[data-c].next { background: linear-gradient(90deg, var(--cbg), rgba(255,255,255,0.03)); box-shadow: inset 0 0 0 1px var(--cbd); }
 .bpn .spot { font-size: 0.85em; }
+
+/* the intro video (ProPresenter) vs the live message: a color and badge each */
+#bandView [data-g="video"], #bSheet .lcs-row[data-c="video"] { --g: #7fb2ff; --gbg: rgba(127,178,255,0.13); --gbd: rgba(127,178,255,0.5); --c: #7fb2ff; --cbg: rgba(127,178,255,0.12); --cbd: rgba(127,178,255,0.5); }
+.mbadge { display: inline-flex; align-items: center; gap: 0.35em; margin-left: 0.45em; padding: 0.08em 0.55em; border-radius: 999px; font-size: 0.66em; font-weight: 900; letter-spacing: 0.06em; text-transform: uppercase; vertical-align: 0.15em; white-space: nowrap; }
+.mbadge.vid { color: #cfe0ff; background: rgba(127,178,255,0.18); border: 1px solid rgba(127,178,255,0.6); }
+.mbadge.live { color: #fff; background: #e2392d; border: 1px solid #ff8a80; box-shadow: 0 0 10px rgba(226,57,45,0.45); }
+.mbadge.live i { width: 0.55em; height: 0.55em; border-radius: 50%; background: #fff; animation: liveDot 1.6s ease-in-out infinite; }
+@keyframes liveDot { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+.mwho { color: #6fe3ee; font-weight: 800; font-size: 0.82em; }
+.bd-now-sub .mbadge { font-size: 0.75em; margin-left: 0; margin-right: 0.3em; }
+@media (prefers-reduced-motion: reduce) { .mbadge.live i { animation: none; } }
 </style>
 </head>
 <body>
@@ -2413,7 +2424,7 @@ body.gr-mode .bd-list-wrap { flex: 1; min-height: 0; overflow: hidden; position:
     });
     return k !== null && e !== null && e > k ? e - k : null;
   }
-  var APP_BUILD = "v208";
+  var APP_BUILD = "v209";
   function alignCueHeads() {
     Array.prototype.forEach.call(document.querySelectorAll(".cue-h"), function (h) {
       var card = h.closest(".b-right") || h.closest("section") || h.parentElement, rail = card && card.querySelector(".lcs-rail");
@@ -5767,6 +5778,7 @@ body.gr-mode .bd-list-wrap { flex: 1; min-height: 0; overflow: hidden; position:
     if (/\bis-song\b|\bfinal\b/.test(k) || /^walk-?in|begins now|reprise/i.test(n)) return "worship";
     if (/^stagetime|^hands|prayer/i.test(n)) return "hands";
     if (/keys|band walks|live keys/i.test(n)) return "cue";
+    if (/^message start/i.test(n) && typeof BAND_WEEK !== "undefined" && BAND_WEEK.msgName && WEEK && WEEK.id === BAND_WEEK.week) return "video";
     if (/message/i.test(n)) return "msg";
     return "";
   }
@@ -5776,9 +5788,12 @@ body.gr-mode .bd-list-wrap { flex: 1; min-height: 0; overflow: hidden; position:
       var g = cueGroup(r); if ((r.getAttribute("data-c") || "") !== g) { if (g) r.setAttribute("data-c", g); else r.removeAttribute("data-c"); }
       var lb = r.querySelector(".lcs-label");
       if (lb && /^keys start$/i.test(lb.textContent.trim()) && !lb.querySelector(".spot")) lb.insertAdjacentHTML("beforeend", " " + SPOT);
+      if (lb && g === "video" && !lb.querySelector(".mbadge")) lb.insertAdjacentHTML("beforeend", " " + bdBadge("video") + ' <span class="mwho">Pastor Craig</span>');
+      if (lb && /^live message$/i.test(lb.textContent.trim()) && !lb.querySelector(".mbadge")) lb.insertAdjacentHTML("beforeend", " " + bdBadge("live") + ' <span class="mwho">Pastor Mike</span>');
     });
     Array.prototype.forEach.call(document.querySelectorAll("#bParts .bp .bpn"), function (b) {
       if (/^keys start$/i.test(b.textContent.trim()) && !b.querySelector(".spot")) b.insertAdjacentHTML("beforeend", " " + SPOT);
+      if (/^live message$/i.test(b.textContent.trim()) && !b.querySelector(".mbadge")) b.insertAdjacentHTML("beforeend", " " + bdBadge("live"));
     });
   }, 150);
   // GREEN ROOM MESSAGE: shows on the Green Room's visualizer for 30 seconds
@@ -6458,7 +6473,7 @@ body.gr-mode .bd-list-wrap { flex: 1; min-height: 0; overflow: hidden; position:
     extra: [],
     msgName: "Message Intro Video", msgLead: "Pastor Craig",
     rename: {
-      "Live Message": { n: "Live Message", ld: "Pastor Mike", g: "msg", note: "About 25:00" },
+      "Live Message": { n: "Live Message", ld: "Pastor Mike", g: "msg", badge: "live", note: "On stage \u00b7 about 25:00" },
       "Keys Start": { n: "Keys: Spotify Pad", who: "Keys", line: "What we treasure often determines what we\u2019re willing to sacrifice", note: "After the Tracie & KC story" },
       "Live Keys Start": { n: "Live Keys", who: "Keys", line: "What would happen if we opened ours?", note: "Slow closing \u00b7 play until Close" },
       "HANDS": { n: "HANDS Prayer", ld: "Pastor Mike", note: "Live keys under", msgEnd: true },
@@ -6488,11 +6503,11 @@ body.gr-mode .bd-list-wrap { flex: 1; min-height: 0; overflow: hidden; position:
     var rows = viewRows(focus), out = [], msgT = null, wk = WEEK && WEEK.id === BAND_WEEK.week && lastCalc.program !== "switch" ? BAND_WEEK : null;
     rows.forEach(function (r) {
       var n = r.n, low = n.toLowerCase();
-      if (n === "Message" || n === "Message starts") { msgT = r.t; if (out.length && out[out.length - 1].msg0) { out[out.length - 1].t = r.t; return; } out.push({ t: r.t, n: wk && wk.msgName || "Message", ld: wk && wk.msgLead || null, cls: "msg", g: "msg", sec: "Message", msg0: true }); return; }
+      if (n === "Message" || n === "Message starts") { msgT = r.t; if (out.length && out[out.length - 1].msg0) { out[out.length - 1].t = r.t; return; } out.push({ t: r.t, n: wk && wk.msgName || "Message", ld: wk && wk.msgLead || null, cls: "msg", g: wk && wk.msgName ? "video" : "msg", badge: wk && wk.msgName ? "video" : null, sec: "Message", msg0: true }); return; }
       var rn = wk && wk.rename[n];
       if (rn) {
         var rld = rn.ld || r.ld; if (rn.ldBy) { rld = null; rn.ldBy.forEach(function (x) { if (rld === null && (!x.at || parseDur(x.at) * 60 === focus.sv.sec)) rld = x.lead; }); }
-        out.push({ t: r.t, n: rn.n, cls: rn.key ? "song" : "msg", g: rn.g || (rn.key ? "worship" : n === "HANDS" ? "hands" : "cue"), sec: "Message", who: rn.who, line: rn.line, key: rn.key, notes: rn.note ? [rn.note] : [], ld: rld, msgEnd: rn.msgEnd });
+        out.push({ t: r.t, n: rn.n, cls: rn.key ? "song" : "msg", g: rn.g || (rn.key ? "worship" : n === "HANDS" ? "hands" : "cue"), badge: rn.badge || null, sec: "Message", who: rn.who, line: rn.line, key: rn.key, notes: rn.note ? [rn.note] : [], ld: rld, msgEnd: rn.msgEnd });
         return;
       }
       if (/^countdown/i.test(n)) { out.push({ t: r.t, n: "Countdown Starts", cls: "pre", g: "pre", sec: "Before Service" }); return; }
@@ -6827,7 +6842,7 @@ body.gr-mode .bd-list-wrap { flex: 1; min-height: 0; overflow: hidden; position:
         if (r.line) sub.push('<span class="bd-cue">\u201c' + esc(r.line) + "\u201d</span>");
         (r.notes || []).forEach(function (nt) { sub.push(esc(nt)); });
         return head + '<li class="bd-row ' + r.cls + '" data-g="' + (r.g || "msg") + '"><span class="bd-t">' + monoHtml(msClock(r.t).replace(/:\d\d (AM|PM)$/, " $1").replace(/ (AM|PM)$/, "")) + '</span><span class="bd-n">' + esc(r.n).replace(/Spotify/, '<span class="spot"><i aria-hidden="true">\u266a</i>Spotify</span>') +
-          (r.key ? '<span class="bd-key">' + esc(r.key) + "</span>" : "") + '</span><span class="bd-in"></span><span class="bd-sub">' + sub.join(" \u00b7 ") + "</span></li>";
+          (r.key ? '<span class="bd-key">' + esc(r.key) + "</span>" : "") + bdBadge(r.badge) + '</span><span class="bd-in"></span><span class="bd-sub">' + sub.join(" \u00b7 ") + "</span></li>";
       }).join("");
     }
     var lis = list.querySelectorAll(".bd-row");
@@ -6855,7 +6870,7 @@ body.gr-mode .bd-list-wrap { flex: 1; min-height: 0; overflow: hidden; position:
     var hero = $("bdHero"), nx = nextI >= 0 ? rows[nextI] : null;
     if (!nx) { $("bdNextK").textContent = "That\u2019s a wrap"; $("bdCd").textContent = ""; $("bdLine").textContent = ""; $("bdAt").textContent = ""; }
     else {
-      setHtml($("bdNextK"), '<span class="bd-tag">Next</span><b>' + esc(nx.n) + "</b>" + (nx.key ? " \u00b7 key of " + esc(nx.key) : "") + " in");
+      setHtml($("bdNextK"), '<span class="bd-tag">Next</span><b>' + esc(nx.n) + "</b>" + bdBadge(nx.badge) + (nx.key ? " \u00b7 key of " + esc(nx.key) : "") + " in");
       var cdt = bdCount(nx.t - now), cdEl = $("bdCd"); if (cdEl.textContent !== cdt) cdEl.innerHTML = monoHtml(cdt);
       bdFit(cdEl);
       var ln = nx.line ? "When you hear \u201c" + nx.line + "\u201d" : ""; if ($("bdLine").textContent !== ln) $("bdLine").textContent = ln;
@@ -6872,9 +6887,14 @@ body.gr-mode .bd-list-wrap { flex: 1; min-height: 0; overflow: hidden; position:
     var inMsg = mi >= 0 && me && now >= rows[mi].t && now < me.t;
     $("bdMsg").hidden = true;
     var nowCard = $("bdNow"), cur = curI >= 0 && rows.length && now >= rows[0].t ? rows[curI] : null;
-    if (inMsg) {
+    if (inMsg && rows[mi].badge === "video" && curI === mi) {
+      // the intro video: its own card until the live message starts
+      var lv = null; for (var q0 = mi + 1; q0 < rows.length; q0++) if (rows[q0].badge === "live") { lv = rows[q0]; break; }
+      bdNowSet(rows[mi].n, bdBadge("video") + ' <span class="bd-ld">' + esc(rows[mi].ld || "") + "</span>", "video", rows[mi].t, lv ? lv.t : me.t, now, lv ? "until Live Message" : "left");
+    } else if (inMsg) {
       var lastMom = null; for (var q = mi + 1; q <= curI; q++) lastMom = rows[q];
-      bdNowSet("Message", lastMom ? "Last: " + esc(lastMom.n) + " \u00b7 " + msClock(lastMom.t).replace(/:\d\d (AM|PM)$/, " $1") : "", "msg", rows[mi].t, me.t, now, "left in the message");
+      var liveRow = null; rows.forEach(function (rr) { if (rr.badge === "live") liveRow = rr; });
+      bdNowSet(liveRow ? "Live Message" : "Message", (liveRow ? bdBadge("live") + ' <span class="bd-ld">' + esc(liveRow.ld || "") + "</span>" + (lastMom && lastMom !== liveRow ? " \u00b7 " : "") : "") + (lastMom && lastMom !== liveRow ? "Last: " + esc(lastMom.n) + " \u00b7 " + msClock(lastMom.t).replace(/:\d\d (AM|PM)$/, " $1") : ""), "msg", liveRow ? liveRow.t : rows[mi].t, me.t, now, "left in the message");
     } else if (cur && nextI >= 0) {
       var meta = [];
       if (cur.ld) meta.push('<span class="bd-ld">' + esc(cur.ld) + "</span>"); if (cur.key) meta.push("Key of " + esc(cur.key));
@@ -6938,13 +6958,19 @@ body.gr-mode .bd-list-wrap { flex: 1; min-height: 0; overflow: hidden; position:
       rib.hidden = false;
     } else rib.hidden = true;
   }
+  function bdBadge(b) {
+    if (b === "video") return '<span class="mbadge vid" data-no-tc>\u25b6 Video \u00b7 ProPresenter</span>';
+    if (b === "live") return '<span class="mbadge live" data-no-tc><i></i>Live</span>';
+    return "";
+  }
   function bdRibLabel(r) {
     var n = r.n || "";
     if (/^Countdown/i.test(n)) return "Countdown";
     if (/^Walk-?In/i.test(n)) return "Walk-In";
     if (r.sec === "Worship") return "Worship";
     if (n === "Stagetime") return "Stagetime";
-    if (r.msg0) return "Message";
+    if (r.msg0) return r.badge === "video" ? "Intro Video" : "Message";
+    if (r.badge === "live") return "Live Message";
     if (/^Keys:|^Live Keys/i.test(n)) return "Keys";
     if (/^Band Walks/i.test(n)) return "Band";
     if (r.g === "worship") return "Reprise";
