@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-12T19:10:23Z",
+  "updated": "2026-12-12T19:11:25Z",
   "weekend": {
     "plan_id": "93135715",
     "title": "Bring Your Gifts *Live Speak",
@@ -88,7 +88,8 @@
         "key": "A",
         "notes": [],
         "lead": {
-          "Saturday": "Boone (SUN / Ana"
+          "Sunday": "Boone",
+          "Saturday": "Ana"
         }
       },
       {
@@ -167,7 +168,7 @@
         "description": "+ Pastor Mike",
         "key": null,
         "notes": [],
-        "lead": null
+        "lead": "Pastor Mike"
       },
       {
         "title": "Close",
@@ -178,7 +179,7 @@
         "description": "+ Krysten / Boone (1:00pm)",
         "key": null,
         "notes": [],
-        "lead": null
+        "lead": "Krysten / Boone (1:00pm)"
       },
       {
         "title": "Whoever Finds God Finds Life",
