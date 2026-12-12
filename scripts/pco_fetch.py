@@ -87,7 +87,7 @@ def plan_detail(type_id, plan):
             "description": a.get("description"), "key": a.get("key_name"),
             "notes": nn,
             # only songs and the walk-in have a leader; other items use "+" for bullet points
-            "lead": find_lead(a.get("description"), nn) if (a.get("item_type") == "song" or re.match(r"\s*(walk-?in|pastoral moment)", a.get("title") or "", re.I)) else None,
+            "lead": find_lead(a.get("description"), nn) if (a.get("item_type") == "song" or re.match(r"\s*(walk-?in|pastoral moment|hands|close\b)", a.get("title") or "", re.I)) else None,
         })
     times, _ = get_all(f"/service_types/{type_id}/plans/{pid}/plan_times")
     return {
@@ -112,7 +112,8 @@ def find_lead(desc, notes):
     if not lines and text.strip():
         lines = [l.strip() for l in text.splitlines() if l.strip()][:1]
     days, undayed = {}, []
-    tag = re.compile(r"\((SAT|SATURDAY|SUN|SUNDAY)\)", re.I)
+    # (SAT)/(SUN), also tolerating a missing ")" like "Boone (SUN / Ana (SAT)"
+    tag = re.compile(r"\(\s*(SAT(?:URDAY)?|SUN(?:DAY)?)\b\s*\)?", re.I)
     for line in lines:
         if tag.search(line):
             pos = 0
