@@ -2387,11 +2387,12 @@ body.gr-mode .bd-list-wrap { flex: 1; min-height: 0; overflow: hidden; position:
   // at 32:56.000 (sample 94848000), played by hand; the clip runs 4:04, so it ends about 31:41 after Message Start.
   // Sunday's reprise clip runs 2:36 (32:56.642 to END 35:32.317), so it ends about 30:13 after Message Start
   // 12/12-13: Message Start = the Message INTRO Video (Pastor Craig, 5:00, at the usual +23:00), then the LIVE Message (Pastor Mike, ~25:00),
-  // Hands Prayer (Pastor Mike, ~3:00), Close (Krysten; Boone at 1:00). Spotify keys at the end of the message, live keys join until Close.
-  var WEEK_RESI = { id: "2026-12-12-resi2", newWeek: true, msgParts: [
+  // Hands Prayer (Pastor Mike, ~3:00), Close (Krysten; Boone at 1:00). Keys cues are spoken lines from Pastor Mike's outline; times are estimates.
+  var WEEK_RESI = { id: "2026-12-12-resi3", newWeek: true, msgParts: [
     { name: "Message Start", at: "0:00" },
     { name: "Live Message", at: "5:00" },
-    { name: "Keys Start", at: "30:00" },
+    { name: "Keys Start", at: "20:00", line: "What we treasure often determines what we\u2019re willing to sacrifice" },
+    { name: "Live Keys Start", at: "25:30", line: "What would happen if we opened ours?" },
     { name: "HANDS", at: "30:00" },
     { name: "Close", at: "33:00" }
   ] };
@@ -2412,7 +2413,7 @@ body.gr-mode .bd-list-wrap { flex: 1; min-height: 0; overflow: hidden; position:
     });
     return k !== null && e !== null && e > k ? e - k : null;
   }
-  var APP_BUILD = "v207";
+  var APP_BUILD = "v208";
   function alignCueHeads() {
     Array.prototype.forEach.call(document.querySelectorAll(".cue-h"), function (h) {
       var card = h.closest(".b-right") || h.closest("section") || h.parentElement, rail = card && card.querySelector(".lcs-rail");
@@ -3771,6 +3772,7 @@ body.gr-mode .bd-list-wrap { flex: 1; min-height: 0; overflow: hidden; position:
         var meta = isPart ? (k.indexOf("mstart") > -1 ? (c.rel - lastCalc.msg > 0 ? "Started " + fmtDur(c.rel - lastCalc.msg) + " late" : c.rel - lastCalc.msg < 0 ? "Started " + fmtDur(c.rel - lastCalc.msg) + " early" : "On time at +23:00") : fmtDur(c.rel - lastCalc.mStartRel) + " into the message" + (/^keys(\s*start)?$/i.test(String(c.label || "").trim()) && keysLasts() !== null ? ", lasts " + fmtDur(keysLasts()) : "")) : isDrop ? "" : lastCalc.program === "switch" ? (k.indexOf("swstart") > -1 ? "Starts when you press play" + (c.pt !== null ? ", ProTools " + fmtDur(Math.floor(c.pt)) : "") : c.pt !== null ? "ProTools " + fmtDur(Math.floor(c.pt)) : (swPress(sr.key, c.seg) || c.seg === 0 ? "" : "About ") + fmtSigned(Math.round((r.t - occ.t) / 1000))) : r.pt !== null && r.pt >= 0 && k.indexOf("hit") < 0 ? "ProTools " + fmtDur(r.pt) + ", " + fmtSigned(c.rel) : fmtSigned(c.rel);
         if (c.extra) meta += ", " + (lastCalc.program === "switch" ? c.extra.replace(/^Lasts/, "lasts") : c.extra.toLowerCase());
         if (isPart && /reprise/i.test(String(c.label || "")) && !/ends/i.test(String(c.label || "")) && WEEK.endPause && WEEK.endPause.fireOn) meta += " \u00b7 Fire ProTools on \u201c" + WEEK.endPause.fireOn + "\u201d";
+        if (isPart && WEEK_RESI && WEEK_RESI.msgParts) WEEK_RESI.msgParts.forEach(function (mp) { if (mp.line && mp.name === String(c.label || "").trim()) meta += " \u00b7 On \u201c" + mp.line + "\u201d"; });
         var tm = msClock(r.t), sp = tm.lastIndexOf(" ");
         var right = isDrop ? '<small class="drop-k">ProTools</small><span class="drop-t">' + monoHtml(fmtDur(r.pt)) + "</span>" : monoHtml(tm.slice(0, sp)) + "<small>" + tm.slice(sp + 1) + "</small>";
         var rightBox = isPart
@@ -6457,7 +6459,8 @@ body.gr-mode .bd-list-wrap { flex: 1; min-height: 0; overflow: hidden; position:
     msgName: "Message Intro Video", msgLead: "Pastor Craig",
     rename: {
       "Live Message": { n: "Live Message", ld: "Pastor Mike", g: "msg", note: "About 25:00" },
-      "Keys Start": { n: "Keys: Spotify Pad", who: "Keys", note: "On Pastor Mike\u2019s cue near the end \u00b7 live keys join after, until Close" },
+      "Keys Start": { n: "Keys: Spotify Pad", who: "Keys", line: "What we treasure often determines what we\u2019re willing to sacrifice", note: "After the Tracie & KC story" },
+      "Live Keys Start": { n: "Live Keys", who: "Keys", line: "What would happen if we opened ours?", note: "Slow closing \u00b7 play until Close" },
       "HANDS": { n: "HANDS Prayer", ld: "Pastor Mike", note: "Live keys under", msgEnd: true },
       "Close": { n: "Close", g: "msg", ldBy: [{ at: "13:00", lead: "Boone" }, { lead: "Krysten" }] }
     } };
