@@ -2386,13 +2386,13 @@ body.gr-mode .bd-list-wrap { flex: 1; min-height: 0; overflow: hidden; position:
   // HANDS 33:59, Keys End 39:49. The reprise is The Love of Jesus (full band) = session marker "4) LOVE OF JESUS ENDING"
   // at 32:56.000 (sample 94848000), played by hand; the clip runs 4:04, so it ends about 31:41 after Message Start.
   // Sunday's reprise clip runs 2:36 (32:56.642 to END 35:32.317), so it ends about 30:13 after Message Start
-  // 12/12-13: live message; no Resi cues yet
-  var WEEK_RESI = { id: "2026-12-12-resi0", newWeek: true, msgParts: [
+  // 12/12-13: live message, so no Resi times; placed from Planning Center's plan (message 36:00, Hands Prayer 3:00, then Close).
+  // Spotify keys at the end of the message, live keys join after until Close.
+  var WEEK_RESI = { id: "2026-12-12-resi1", newWeek: true, msgParts: [
     { name: "Message Start", at: "0:00" },
-    { name: "Keys Start", at: "" },
-    { name: "Prayer Start", at: "" },
-    { name: "HANDS", at: "" },
-    { name: "Keys End", at: "" }
+    { name: "Keys Start", at: "36:00" },
+    { name: "HANDS", at: "36:00" },
+    { name: "Close", at: "39:00" }
   ] };
   if (state.weekResi !== WEEK_RESI.id) {
     state.msgParts = JSON.parse(JSON.stringify(WEEK_RESI.msgParts)); state.weekResi = WEEK_RESI.id;
@@ -2411,7 +2411,7 @@ body.gr-mode .bd-list-wrap { flex: 1; min-height: 0; overflow: hidden; position:
     });
     return k !== null && e !== null && e > k ? e - k : null;
   }
-  var APP_BUILD = "v205";
+  var APP_BUILD = "v206";
   function alignCueHeads() {
     Array.prototype.forEach.call(document.querySelectorAll(".cue-h"), function (h) {
       var card = h.closest(".b-right") || h.closest("section") || h.parentElement, rail = card && card.querySelector(".lcs-rail");
@@ -6450,17 +6450,12 @@ body.gr-mode .bd-list-wrap { flex: 1; min-height: 0; overflow: hidden; position:
   }
   // ---------- BAND VIEW (#band): the band's moments only ----------
   // this weekend's message moments for the band (times count from Message Start; spoken lines from Planning Center)
-  var BAND_WEEK = { week: "2026-12-06a",
-    stageLead: [{ at: "13:00", lead: "Megan" }, { lead: "Mike" }],
-    extra: [
-      { at: "21:30", n: "Live Keys", who: "Keys" },
-      { at: "24:07", n: "Band Walks Out", who: "Band" }
-    ],
+  var BAND_WEEK = { week: "2026-12-12a",
+    extra: [],
     rename: {
-      "Keys Start": { n: "Keys: Spotify Pad", who: "Keys" },
-      "Worship Reprise: The Love of Jesus": { n: "The Love of Jesus (Full Band)", key: "D", ld: "Boone", note: "Swell in with energy", who: "Band", line: "We\u2019re going to lift our voices, lift our hands", msgEnd: true },
-      "HANDS": { n: "HANDS Prayer", note: "Band underscores", msgEnd: true },
-      "Keys End": { n: "Keys End", who: "Keys" }
+      "Keys Start": { n: "Keys: Spotify Pad", who: "Keys", note: "End of the message \u00b7 live keys join after, until Close" },
+      "HANDS": { n: "HANDS Prayer", ld: "Pastor Mike", note: "Live keys under", msgEnd: true },
+      "Close": { n: "Close", g: "msg", ldBy: [{ at: "13:00", lead: "Boone" }, { lead: "Krysten" }] }
     } };
   function bandFocus(now) {
     var occ = occurrences(now), pick = null;
@@ -6479,7 +6474,7 @@ body.gr-mode .bd-list-wrap { flex: 1; min-height: 0; overflow: hidden; position:
     (items || []).forEach(function (i) { if (!hit && clean(i.title) === want) hit = i; });
     if (!hit) return null;
     var notes = String(hit.description || "").split(/\r?\n/).map(function (l) { return l.trim(); })
-      .filter(function (l) { return /^(\*|!!)/.test(l) && !/^\*\*/.test(l); }).map(function (l) { return l.replace(/^(\*+|!!)\s*/, ""); });
+      .filter(function (l) { return /^(\*|!!|-\s)/.test(l) && !/^\*\*/.test(l); }).map(function (l) { return l.replace(/^(\*+|!!|-)\s*/, ""); });
     return { key: hit.key || "", notes: notes };
   }
   function bandRows(focus) {
@@ -6489,7 +6484,8 @@ body.gr-mode .bd-list-wrap { flex: 1; min-height: 0; overflow: hidden; position:
       if (n === "Message" || n === "Message starts") { msgT = r.t; if (out.length && out[out.length - 1].msg0) { out[out.length - 1].t = r.t; return; } out.push({ t: r.t, n: "Message", cls: "msg", g: "msg", sec: "Message", msg0: true }); return; }
       var rn = wk && wk.rename[n];
       if (rn) {
-        out.push({ t: r.t, n: rn.n, cls: rn.key ? "song" : "msg", g: rn.key ? "worship" : n === "HANDS" ? "hands" : "cue", sec: "Message", who: rn.who, line: rn.line, key: rn.key, notes: rn.note ? [rn.note] : [], ld: rn.ld || r.ld, msgEnd: rn.msgEnd });
+        var rld = rn.ld || r.ld; if (rn.ldBy) { rld = null; rn.ldBy.forEach(function (x) { if (rld === null && (!x.at || parseDur(x.at) * 60 === focus.sv.sec)) rld = x.lead; }); }
+        out.push({ t: r.t, n: rn.n, cls: rn.key ? "song" : "msg", g: rn.g || (rn.key ? "worship" : n === "HANDS" ? "hands" : "cue"), sec: "Message", who: rn.who, line: rn.line, key: rn.key, notes: rn.note ? [rn.note] : [], ld: rld, msgEnd: rn.msgEnd });
         return;
       }
       if (/^countdown/i.test(n)) { out.push({ t: r.t, n: "Countdown Starts", cls: "pre", g: "pre", sec: "Before Service" }); return; }
