@@ -1832,6 +1832,17 @@ body.gr-mode .bd-list-wrap { flex: 1; min-height: 0; overflow: hidden; position:
 .mwho { color: #6fe3ee; font-weight: 800; font-size: 0.82em; }
 .bd-now-sub .mbadge { font-size: 0.75em; margin-left: 0; margin-right: 0.3em; }
 @media (prefers-reduced-motion: reduce) { .mbadge.live i { animation: none; } }
+
+/* booth: Next Cue (tap when the next message cue actually happens) */
+.ma-next { flex-basis: 100%; display: flex; gap: 10px; align-items: stretch; }
+.ma-next-btn { flex: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 10px 16px; min-height: 64px; border-radius: 16px; font: inherit; text-align: left;
+  color: #1a1405; background: linear-gradient(180deg, #ffe08a, #ffc23d); border: 0; box-shadow: 0 6px 18px rgba(255,194,61,0.25); }
+.ma-next-btn .mn-k { font-size: 0.72rem; font-weight: 900; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.75; }
+.ma-next-btn .mn-n { font-size: 1.25rem; font-weight: 900; }
+.ma-next-btn .mn-p { font-size: 0.8rem; font-weight: 700; opacity: 0.75; font-variant-numeric: tabular-nums; }
+.ma-next-btn:disabled { color: #a6afcb; background: rgba(255,255,255,0.06); box-shadow: none; }
+#maCueReset, #maCueBack { flex: none; border-radius: 16px; padding: 0 16px; font-weight: 800; }
+#bSheet .lcs-row.cue-flash { box-shadow: inset 0 0 0 2px #ffd166, 0 0 22px rgba(255,209,102,0.45); }
 </style>
 </head>
 <body>
@@ -2141,6 +2152,7 @@ body.gr-mode .bd-list-wrap { flex: 1; min-height: 0; overflow: hidden; position:
     </div>
     <div class="b-parts" id="bParts" hidden></div>
     <div class="b-msgadj" id="bMsgAdj" hidden>
+      <div class="ma-next" id="maNextRow"><button type="button" class="ma-next-btn" id="maNext"><span class="mn-k">Next Cue</span><span class="mn-n" id="maNextN"></span><span class="mn-p" id="maNextP"></span></button><button type="button" class="ghost" id="maCueBack" hidden>◀ Back</button><button type="button" class="ghost" id="maCueReset" hidden>Reset Cues</button></div>
       <span class="ma-l">Message start <b id="maVal">on time</b></span>
       <div class="ma-btns">
         <button type="button" class="ghost" id="maMinus5" aria-label="Message started 5 seconds earlier">−5 s</button>
@@ -2425,7 +2437,7 @@ body.gr-mode .bd-list-wrap { flex: 1; min-height: 0; overflow: hidden; position:
     });
     return k !== null && e !== null && e > k ? e - k : null;
   }
-  var APP_BUILD = "v210";
+  var APP_BUILD = "v212";
   function alignCueHeads() {
     Array.prototype.forEach.call(document.querySelectorAll(".cue-h"), function (h) {
       var card = h.closest(".b-right") || h.closest("section") || h.parentElement, rail = card && card.querySelector(".lcs-rail");
@@ -3259,6 +3271,7 @@ body.gr-mode .bd-list-wrap { flex: 1; min-height: 0; overflow: hidden; position:
     // how late the message started (Message Start); every Resi time counts from it
     var mS = 0;
     state.msgParts.forEach(function (pt) { if (/^message\s*start/i.test(String(pt.name || "").trim())) { var x = parseDur(String(pt.at || "").trim()); if (x !== null) mS = x; } });
+    var cs = state.cueShift && state.live && state.cueShift.key === state.live.key ? (state.cueShift.shifts || {}) : {}, cum = 0, partShift = {};
     state.msgParts.forEach(function (pt, i) {
       var raw = String(pt.at || "").trim(), n = raw ? parseDur(raw) : null;
       var bad = !!raw && (n === null || (n < 0 && !/^message\s*start/i.test(String(pt.name || "").trim())));
@@ -3266,7 +3279,9 @@ body.gr-mode .bd-list-wrap { flex: 1; min-height: 0; overflow: hidden; position:
       if (bad) { partBad = true; return; }
       if (n === null) return;
       var isStartPart = /^message\s*start/i.test(String(pt.name || "").trim());
-      var prel = v.msg + (isStartPart ? n : mS + n);
+      var pnm = (pt.name || "").trim(); if (!isStartPart && cs[pnm] !== undefined) cum = cs[pnm];
+      if (!isStartPart) partShift[pnm] = cum;
+      var prel = v.msg + (isStartPart ? n : mS + n + cum);
       add((pt.name || "").trim() || "Message part", prel, "svc part" + (isStartPart ? " mstart" : ""));
       tail = Math.max(tail, prel);
     });
@@ -3285,12 +3300,13 @@ body.gr-mode .bd-list-wrap { flex: 1; min-height: 0; overflow: hidden; position:
       ms.textContent = "Message runs " + fmtDur(mLen) + ", start to hands" + (odd ? ". That\u2019s outside the usual 30 to 38 minutes, so double-check the times." : ".");
       ms.className = "msg-sum" + (odd ? " odd" : "");
     } else { ms.textContent = ""; ms.className = "msg-sum"; }
-    lastCalcHands = mHands !== null ? v.msg + mS + mHands : null;
+    var handsName = null; state.msgParts.forEach(function (pt) { if (/hand|transition to cp/i.test(String(pt.name || ""))) handsName = String(pt.name).trim(); });
+    lastCalcHands = mHands !== null ? v.msg + mS + mHands + (partShift[handsName] || 0) : null;
     var msgList = [];
     state.msgParts.forEach(function (pt) {
       var n = parseDur(String(pt.at || "").trim()), nm = String(pt.name || "").trim();
       if (n === null || n < 0 || /^message\s*start/i.test(nm)) return;
-      msgList.push({ name: nm || "Message part", rel: v.msg + mS + n, hands: /hand/i.test(nm) });
+      msgList.push({ name: nm || "Message part", rel: v.msg + mS + n + (partShift[nm] || 0), hands: /hand/i.test(nm) });
     });
     msgList.sort(function (a, b) { return a.rel - b.rel; });
     var notEnd = msgList.filter(function (p) { return !/keys\s*end/i.test(p.name); });
@@ -4642,10 +4658,10 @@ body.gr-mode .bd-list-wrap { flex: 1; min-height: 0; overflow: hidden; position:
     undo.snap = snap; $("bUndoT").textContent = label; $("bUndo").hidden = false;
     clearTimeout(undo.timer); undo.timer = setTimeout(function () { $("bUndo").hidden = true; undo.snap = null; }, 10000);
   }
-  ["bGo", "bReset", "bRehEnd", "bTestEnd", "bBackNext", "bTgtEarly", "bTgtLate", "bTgtPlan"].forEach(function (id) {
+  ["bGo", "bReset", "bRehEnd", "bTestEnd", "bBackNext", "bTgtEarly", "bTgtLate", "bTgtPlan", "maNext", "maCueReset", "maCueBack"].forEach(function (id) {
     var el = $(id); if (!el) return;
     el.addEventListener("click", function () {
-      var snap = takeSnap(), before = JSON.stringify(snap), label = el.textContent.trim();
+      var snap = takeSnap(), before = JSON.stringify(snap), label = el.getAttribute("data-undo") || el.textContent.trim();
       setTimeout(function () { if (JSON.stringify(takeSnap()) !== before) offerUndo("Done: " + label, snap); }, 0);
     }, true);   // runs first, before the button does its job
   });
@@ -5396,7 +5412,7 @@ body.gr-mode .bd-list-wrap { flex: 1; min-height: 0; overflow: hidden; position:
   var FB_VERSION = "10.12.2";
   // every device unlocks with one shared password for this sign-in
   var SYNC_LOGIN = window.START_TIMES_LOGIN || "booth@northland-start-times.app";
-  var SHARED = ["weeklyClear", "grMsg", "rehearsal", "testRun", "reports", "msgParts", "msgLateKey", "mode", "len", "target", "walkin", "set", "items", "countdown", "b2f", "walkBackup", "cutoff", "sat", "stage", "msg", "lower", "services", "clockOff", "auto", "cueLead", "live", "skips", "swStart", "swServices", "swItems", "swLive", "dropBy", "ptCues", "walkSong", "stageAt", "weekVer"];
+  var SHARED = ["cueShift", "weeklyClear", "grMsg", "rehearsal", "testRun", "reports", "msgParts", "msgLateKey", "mode", "len", "target", "walkin", "set", "items", "countdown", "b2f", "walkBackup", "cutoff", "sat", "stage", "msg", "lower", "services", "clockOff", "auto", "cueLead", "live", "skips", "swStart", "swServices", "swItems", "swLive", "dropBy", "ptCues", "walkSong", "stageAt", "weekVer"];
   var sync = { ready: false, applying: false, user: null, db: null, timer: null, device: "", role: "", peers: {}, booth: null, lastTele: "", teleAt: 0, err: "", offs: [] };
   try { sync.device = localStorage.getItem("st-device") || ""; } catch (e) {}
   if (!sync.device) { sync.device = "d" + Math.random().toString(36).slice(2, 10); try { localStorage.setItem("st-device", sync.device); } catch (e) {} }
@@ -5801,6 +5817,7 @@ body.gr-mode .bd-list-wrap { flex: 1; min-height: 0; overflow: hidden; position:
     Array.prototype.forEach.call(document.querySelectorAll("#bSheet .lcs-row"), function (r) {
       var g = cueGroup(r); if ((r.getAttribute("data-c") || "") !== g) { if (g) r.setAttribute("data-c", g); else r.removeAttribute("data-c"); }
       var lb = r.querySelector(".lcs-label");
+      if (lb && /\bpart\b/.test(r.className) && lb.firstChild && lb.firstChild.nodeType === 3) { var cn = lb.firstChild.nodeValue.trim(); if (cn && r.getAttribute("data-cue") !== cn) r.setAttribute("data-cue", cn); }
       if (lb && /^keys start$/i.test(lb.textContent.trim()) && !lb.querySelector(".spot")) lb.insertAdjacentHTML("beforeend", " " + SPOT);
       if (lb && g === "video" && !lb.querySelector(".mbadge")) lb.insertAdjacentHTML("beforeend", " " + bdBadge("video") + ' <span class="mwho">Pastor Craig</span>');
       if (lb && /^live message$/i.test(lb.textContent.trim()) && !lb.querySelector(".mbadge")) lb.insertAdjacentHTML("beforeend", " " + bdBadge("live") + ' <span class="mwho">Pastor Mike</span>');
@@ -5821,6 +5838,77 @@ body.gr-mode .bd-list-wrap { flex: 1; min-height: 0; overflow: hidden; position:
     persist(); if (typeof renderReports === "function") renderReports();
   }
   setInterval(weeklyCleanup, 30000); setTimeout(weeklyCleanup, 4000);
+  // NEXT CUE: the booth taps it when the next message cue actually happens (Live Message, Keys, HANDS, Close...)
+  function msgCueList() {
+    var out = [], mS = 0;
+    (state.msgParts || []).forEach(function (pt) { if (/^message\s*start/i.test(String(pt.name || "").trim())) { var x = parseDur(String(pt.at || "").trim()); if (x !== null) mS = x; } });
+    (state.msgParts || []).forEach(function (pt) {
+      var nm = String(pt.name || "").trim(), n = String(pt.at || "").trim() ? parseDur(String(pt.at).trim()) : null;
+      if (n === null || /^message\s*start/i.test(nm)) return;
+      out.push({ name: nm, planRel: lastCalc.msg + mS + n });
+    });
+    return out;
+  }
+  function nextMsgCue() {
+    if (!lastCalc || lastCalc.program === "switch" || !state.live) return null;
+    var list = msgCueList(), sh = state.cueShift && state.cueShift.key === state.live.key ? (state.cueShift.shifts || {}) : {}, last = -1;
+    list.forEach(function (c, i) { if (sh[c.name] !== undefined) last = i; });
+    return list[last + 1] || null;
+  }
+  function liveOcc() { var o = null; if (state.live) occurrences(nowMs() - 6 * 3600000).forEach(function (x) { if (keyOf(x) === state.live.key) o = x; }); return o; }
+  function renderNextCue() {
+    var row = $("maNextRow"); if (!row) return;
+    var nx = nextMsgCue(), occ = liveOcc(), btn = $("maNext");
+    var sh = state.cueShift && state.live && state.cueShift.key === state.live.key ? (state.cueShift.shifts || {}) : {};
+    $("maCueReset").hidden = !Object.keys(sh).length; $("maCueBack").hidden = !Object.keys(sh).length;
+    if (!nx || !occ) { btn.disabled = true; $("maNextN").textContent = state.live ? "All message cues marked" : "Start the service first"; $("maNextP").textContent = ""; return; }
+    btn.disabled = false;
+    var nm = "\u25b6 " + nx.name + " Now"; if ($("maNextN").textContent !== nm) $("maNextN").textContent = nm;
+    btn.setAttribute("data-undo", "Marked " + nx.name);
+    var cum = 0, list = msgCueList(); for (var i = 0; i < list.length && list[i].name !== nx.name; i++) if (sh[list[i].name] !== undefined) cum = sh[list[i].name];
+    var pl = "Planned " + msClock(occ.t + (nx.planRel + cum) * 1000); if ($("maNextP").textContent !== pl) $("maNextP").textContent = pl;
+  }
+  setInterval(renderNextCue, 500);
+  function markCueNow(name) {
+    var occ = liveOcc(); if (!occ) return false;
+    var list = msgCueList(), idx = -1; list.forEach(function (c, i) { if (c.name === name) idx = i; }); if (idx < 0) return false;
+    var cs = state.cueShift && state.cueShift.key === state.live.key ? state.cueShift : { key: state.live.key, shifts: {} };
+    var sh = Object.assign({}, cs.shifts);
+    list.forEach(function (c, i) { if (i > idx) delete sh[c.name]; });   // everything after it re-times from this cue
+    sh[name] = Math.round((nowMs() - occ.t) / 1000 - list[idx].planRel);
+    state.cueShift = { key: state.live.key, shifts: sh };
+    ptLog(name + " marked now (" + (sh[name] >= 0 ? "+" : "\u2212") + fmtDur(Math.abs(sh[name])) + " from plan)");
+    persist(); compute(); renderBooth(); renderNextCue(); return true;
+  }
+  $("maNext").addEventListener("click", function () { var nx = nextMsgCue(); if (nx) markCueNow(nx.name); });
+  $("maCueBack").addEventListener("click", function () {
+    if (!state.cueShift || !state.live || state.cueShift.key !== state.live.key) return;
+    var list = msgCueList(), sh = Object.assign({}, state.cueShift.shifts || {}), last = -1;
+    list.forEach(function (c, i) { if (sh[c.name] !== undefined) last = i; });
+    if (last < 0) return;
+    ptLog(list[last].name + " un-marked (back one cue)"); delete sh[list[last].name];
+    state.cueShift = Object.keys(sh).length ? { key: state.live.key, shifts: sh } : null;
+    persist(); compute(); renderBooth(); renderNextCue();
+  });
+  // hold a message cue on the cue sheet for 1 second to restart it now (rows that cue ProTools keep their own hold)
+  (function () {
+    var sheet = $("bSheet"), t = null, row = null;
+    function cancel() { clearTimeout(t); t = null; row = null; }
+    sheet.addEventListener("pointerdown", function (e) {
+      var r = e.target.closest && e.target.closest(".lcs-row"); if (!r || r.getAttribute("data-pt") || !r.getAttribute("data-cue")) return;
+      row = r; clearTimeout(t);
+      t = setTimeout(function () {
+        var nm = row && row.getAttribute("data-cue"); if (!nm) return;
+        var ok = /^message\s*start$/i.test(nm) ? ($("maNow") && ($("maNow").click(), true)) : markCueNow(nm);
+        if (ok && row) { var rr = row; rr.classList.add("cue-flash"); setTimeout(function () { rr.classList.remove("cue-flash"); }, 900); }
+        cancel();
+      }, 1000);
+    });
+    ["pointerup", "pointerleave", "pointercancel"].forEach(function (ev) { sheet.addEventListener(ev, function (e) { if (!row || ev !== "pointerleave" || e.target === row) cancel(); }, true); });
+  })();
+  $("maCueReset").addEventListener("click", function () { state.cueShift = null; persist(); compute(); renderBooth(); renderNextCue(); });
+  // a new Message Start re-times the whole message, so earlier cue taps are cleared
+  $("maNow").addEventListener("click", function () { if (state.cueShift) { state.cueShift = null; persist(); compute(); renderBooth(); renderNextCue(); } });
   // GREEN ROOM MESSAGE: shows on the Green Room's visualizer for 30 seconds
   var GRM_SECS = 30;
   function grmSend(text) {
