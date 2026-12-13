@@ -2415,7 +2415,7 @@ body.gr-mode .bd-list-wrap { flex: 1; min-height: 0; overflow: hidden; position:
   var WEEK_RESI = { id: "2026-12-12-resi3", newWeek: true, msgParts: [
     { name: "Message Start", at: "0:00" },
     { name: "Live Message", at: "5:00" },
-    { name: "Keys Start", at: "20:00", line: "What we treasure often determines what we\u2019re willing to sacrifice" },
+    { name: "Keys Start", at: "20:00", line: "KC & Tracie photo", see: true },
     { name: "Live Keys Start", at: "25:30", line: "What would happen if we opened ours?" },
     { name: "HANDS", at: "30:00" },
     { name: "Close", at: "33:00" }
@@ -2437,7 +2437,7 @@ body.gr-mode .bd-list-wrap { flex: 1; min-height: 0; overflow: hidden; position:
     });
     return k !== null && e !== null && e > k ? e - k : null;
   }
-  var APP_BUILD = "v212";
+  var APP_BUILD = "v213";
   function alignCueHeads() {
     Array.prototype.forEach.call(document.querySelectorAll(".cue-h"), function (h) {
       var card = h.closest(".b-right") || h.closest("section") || h.parentElement, rail = card && card.querySelector(".lcs-rail");
@@ -3800,7 +3800,7 @@ body.gr-mode .bd-list-wrap { flex: 1; min-height: 0; overflow: hidden; position:
         var meta = isPart ? (k.indexOf("mstart") > -1 ? (c.rel - lastCalc.msg > 0 ? "Started " + fmtDur(c.rel - lastCalc.msg) + " late" : c.rel - lastCalc.msg < 0 ? "Started " + fmtDur(c.rel - lastCalc.msg) + " early" : "On time at +23:00") : fmtDur(c.rel - lastCalc.mStartRel) + " into the message" + (/^keys(\s*start)?$/i.test(String(c.label || "").trim()) && keysLasts() !== null ? ", lasts " + fmtDur(keysLasts()) : "")) : isDrop ? "" : lastCalc.program === "switch" ? (k.indexOf("swstart") > -1 ? "Starts when you press play" + (c.pt !== null ? ", ProTools " + fmtDur(Math.floor(c.pt)) : "") : c.pt !== null ? "ProTools " + fmtDur(Math.floor(c.pt)) : (swPress(sr.key, c.seg) || c.seg === 0 ? "" : "About ") + fmtSigned(Math.round((r.t - occ.t) / 1000))) : r.pt !== null && r.pt >= 0 && k.indexOf("hit") < 0 ? "ProTools " + fmtDur(r.pt) + ", " + fmtSigned(c.rel) : fmtSigned(c.rel);
         if (c.extra) meta += ", " + (lastCalc.program === "switch" ? c.extra.replace(/^Lasts/, "lasts") : c.extra.toLowerCase());
         if (isPart && /reprise/i.test(String(c.label || "")) && !/ends/i.test(String(c.label || "")) && WEEK.endPause && WEEK.endPause.fireOn) meta += " \u00b7 Fire ProTools on \u201c" + WEEK.endPause.fireOn + "\u201d";
-        if (isPart && WEEK_RESI && WEEK_RESI.msgParts) WEEK_RESI.msgParts.forEach(function (mp) { if (mp.line && mp.name === String(c.label || "").trim()) meta += " \u00b7 On \u201c" + mp.line + "\u201d"; });
+        if (isPart && WEEK_RESI && WEEK_RESI.msgParts) WEEK_RESI.msgParts.forEach(function (mp) { if (mp.line && mp.name === String(c.label || "").trim()) meta += mp.see ? " \u00b7 On the " + mp.line : " \u00b7 On \u201c" + mp.line + "\u201d"; });
         var tm = msClock(r.t), sp = tm.lastIndexOf(" ");
         var right = isDrop ? '<small class="drop-k">ProTools</small><span class="drop-t">' + monoHtml(fmtDur(r.pt)) + "</span>" : monoHtml(tm.slice(0, sp)) + "<small>" + tm.slice(sp + 1) + "</small>";
         var rightBox = isPart
@@ -5471,7 +5471,7 @@ body.gr-mode .bd-list-wrap { flex: 1; min-height: 0; overflow: hidden; position:
     renderSync();
   }
   var reloadWanted = false;
-  function viewOnly() { return document.body.classList.contains("view-mode") && !booth.open; }
+  function viewOnly() { return (document.body.classList.contains("view-mode") || document.body.classList.contains("band-mode")) && !booth.open; }
   function safeToReload(now) {
     if (viewOnly()) return true;   // the public and TV views only display; they can reload any time
     if (!lastCalc) return true;
@@ -5493,15 +5493,15 @@ body.gr-mode .bd-list-wrap { flex: 1; min-height: 0; overflow: hidden; position:
       }).catch(function () {});
     } catch (e) {}
   }
-  setTimeout(function loop() { checkBuild(); setTimeout(loop, viewOnly() ? 60000 : 300000); }, 60000);
+  setTimeout(function loop() { checkBuild(); setTimeout(loop, 60000); }, 30000);   // every screen checks every minute
   function scheduleReload() {
     if (reloadWanted) return; reloadWanted = true;
-    if (viewOnly()) { location.replace(location.pathname + "?v=" + Date.now() + viewHash()); return; }
+    function freshUrl(hash) { var q = new URLSearchParams(location.search); q.set("v", Date.now()); q.delete("build"); return location.pathname + "?" + q.toString() + hash; }
+    if (viewOnly()) { location.replace(freshUrl(document.body.classList.contains("band-mode") ? location.hash : viewHash())); return; }
     var tick = setInterval(function () {
       if (!safeToReload(nowMs())) return;
       clearInterval(tick);
-      var u = location.pathname + "?v=" + Date.now() + location.hash;
-      location.replace(u);
+      location.replace(freshUrl(location.hash));
     }, 15000);
   }
   var WEEKLY_KEYS = { mode: 1, len: 1, target: 1, walkin: 1, set: 1, items: 1, countdown: 1, b2f: 1, walkBackup: 1, cutoff: 1, sat: 1, stage: 1, msg: 1, lower: 1,
@@ -6587,7 +6587,7 @@ body.gr-mode .bd-list-wrap { flex: 1; min-height: 0; overflow: hidden; position:
     msgName: "Message Intro Video", msgLead: "Pastor Craig",
     rename: {
       "Live Message": { n: "Live Message", ld: "Pastor Mike", g: "msg", badge: "live", note: "On stage \u00b7 about 25:00" },
-      "Keys Start": { n: "Keys: Spotify Pad", who: "Keys", line: "What we treasure often determines what we\u2019re willing to sacrifice", note: "After the Tracie & KC story" },
+      "Keys Start": { n: "Keys: Spotify Pad", who: "Keys", see: "KC & Tracie photo" },
       "Live Keys Start": { n: "Live Keys", who: "Keys", line: "What would happen if we opened ours?", note: "Slow closing \u00b7 play until Close" },
       "HANDS": { n: "HANDS Prayer", ld: "Pastor Mike", note: "Live keys under", msgEnd: true },
       "Close": { n: "Close", g: "msg", ldBy: [{ at: "13:00", lead: "Boone" }, { lead: "Krysten" }] }
@@ -6620,7 +6620,7 @@ body.gr-mode .bd-list-wrap { flex: 1; min-height: 0; overflow: hidden; position:
       var rn = wk && wk.rename[n];
       if (rn) {
         var rld = rn.ld || r.ld; if (rn.ldBy) { rld = null; rn.ldBy.forEach(function (x) { if (rld === null && (!x.at || parseDur(x.at) * 60 === focus.sv.sec)) rld = x.lead; }); }
-        out.push({ t: r.t, n: rn.n, cls: rn.key ? "song" : "msg", g: rn.g || (rn.key ? "worship" : n === "HANDS" ? "hands" : "cue"), badge: rn.badge || null, sec: "Message", who: rn.who, line: rn.line, key: rn.key, notes: rn.note ? [rn.note] : [], ld: rld, msgEnd: rn.msgEnd });
+        out.push({ t: r.t, n: rn.n, cls: rn.key ? "song" : "msg", g: rn.g || (rn.key ? "worship" : n === "HANDS" ? "hands" : "cue"), badge: rn.badge || null, sec: "Message", who: rn.who, line: rn.line, see: rn.see, key: rn.key, notes: rn.note ? [rn.note] : [], ld: rld, msgEnd: rn.msgEnd });
         return;
       }
       if (/^countdown/i.test(n)) { out.push({ t: r.t, n: "Countdown Starts", cls: "pre", g: "pre", sec: "Before Service" }); return; }
@@ -6953,6 +6953,7 @@ body.gr-mode .bd-list-wrap { flex: 1; min-height: 0; overflow: hidden; position:
         if (r.ld) sub.push('<span class="bd-ld">' + esc(r.ld) + "</span>");
         if (r.who) sub.push('<span class="bd-who">' + esc(r.who) + "</span>");
         if (r.line) sub.push('<span class="bd-cue">\u201c' + esc(r.line) + "\u201d</span>");
+        if (r.see) sub.push('<span class="bd-cue">On the ' + esc(r.see) + "</span>");
         (r.notes || []).forEach(function (nt) { sub.push(esc(nt)); });
         return head + '<li class="bd-row ' + r.cls + '" data-g="' + (r.g || "msg") + '"><span class="bd-t">' + monoHtml(msClock(r.t).replace(/:\d\d (AM|PM)$/, " $1").replace(/ (AM|PM)$/, "")) + '</span><span class="bd-n">' + esc(r.n).replace(/Spotify/, '<span class="spot"><i aria-hidden="true">\u266a</i>Spotify</span>') +
           (r.key ? '<span class="bd-key">' + esc(r.key) + "</span>" : "") + bdBadge(r.badge) + '</span><span class="bd-in"></span><span class="bd-sub">' + sub.join(" \u00b7 ") + "</span></li>";
@@ -6986,8 +6987,8 @@ body.gr-mode .bd-list-wrap { flex: 1; min-height: 0; overflow: hidden; position:
       setHtml($("bdNextK"), '<span class="bd-tag">Next</span><b>' + esc(nx.n) + "</b>" + bdBadge(nx.badge) + (nx.key ? " \u00b7 key of " + esc(nx.key) : "") + " in");
       var cdt = bdCount(nx.t - now), cdEl = $("bdCd"); if (cdEl.textContent !== cdt) cdEl.innerHTML = monoHtml(cdt);
       bdFit(cdEl);
-      var ln = nx.line ? "When you hear \u201c" + nx.line + "\u201d" : ""; if ($("bdLine").textContent !== ln) $("bdLine").textContent = ln;
-      var at = "at " + msClock(nx.t) + (nx.line ? " (about)" : ""); if ($("bdAt").textContent !== at) $("bdAt").textContent = at;
+      var ln = nx.line ? "When you hear \u201c" + nx.line + "\u201d" : nx.see ? "When you see the " + nx.see : ""; if ($("bdLine").textContent !== ln) $("bdLine").textContent = ln;
+      var at = "at " + msClock(nx.t) + (nx.line || nx.see ? " (about)" : ""); if ($("bdAt").textContent !== at) $("bdAt").textContent = at;
       var left = nx.t - now, step = left <= 60000 ? "r" : left <= 120000 ? "o" : left <= 150000 ? "y" : "";
       if (hero.getAttribute("data-t") !== step) hero.setAttribute("data-t", step);
       if (hero.getAttribute("data-g") !== (nx.g || "msg")) hero.setAttribute("data-g", nx.g || "msg");
