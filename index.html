@@ -1861,6 +1861,27 @@ body.gr-mode .bd-slide { display: none; }
 .ma-next-btn.has-slide { display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto auto auto; column-gap: 14px; align-items: center; }
 .ma-next-btn.has-slide .mn-s { grid-column: 2; grid-row: 1 / span 3; }
 .bd-slide:empty { display: none; }
+
+/* booth: the next slide, large, under the countdown cards */
+.b-slidebox { --c: #b48cff; position: relative; margin: 12px 0 4px; border-radius: 18px; overflow: hidden; border: 1px solid rgba(255,255,255,0.14); box-shadow: 0 10px 30px rgba(0,0,0,0.45); background: #000; }
+.b-slidebox[data-c="cue"] { --c: #b48cff; } .b-slidebox[data-c="msg"] { --c: #ffd166; } .b-slidebox[data-c="hands"] { --c: #ff6b62; } .b-slidebox[data-c="worship"] { --c: #5fe39a; }
+.b-slidebox[hidden] { display: none; }
+.slide.big { display: block; width: 100%; border: 0; border-radius: 0; box-shadow: none; }
+.slide.big.slide-t { display: flex; font-size: 1.6rem; }
+.bsb-cap { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: baseline; gap: 10px; padding: 26px 16px 12px; background: linear-gradient(180deg, transparent, rgba(0,0,0,0.85)); }
+.bsb-k { font-size: 0.72rem; font-weight: 900; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(255,255,255,0.75); }
+.bsb-n { flex: 1; font-weight: 900; font-size: 1.2rem; color: var(--c); }
+.bsb-t { font-weight: 800; font-size: 1.6rem; color: #fff; font-family: var(--clockfont); font-feature-settings: "tnum" 1; }
+.bsb-in { font-family: var(--display); font-size: 0.6em; opacity: 0.8; }
+/* TV: countdown on the left, slide on the right */
+body.tv-mode.tv-slide .vx-next { padding-right: 46% !important; }
+.vx-slide:empty { display: none; }
+body.tv-mode .vx-slide { position: absolute; right: 2.5%; top: 50%; transform: translateY(-55%); width: 41%; }
+body.tv-mode .vx-slide .slide.tv { display: block; width: 100%; border-radius: 1.2vh; border: 2px solid rgba(255,255,255,0.3); box-shadow: 0 2vh 6vh rgba(0,0,0,0.6); }
+body.tv-mode .vx-slide .slide.tv.slide-t { display: flex; font-size: 4vh; }
+body.tv-mode .vs-cap { margin-top: 1.6vh; text-align: center; font-weight: 800; font-size: 3vh; letter-spacing: 0.06em; text-transform: uppercase; color: #b9c6ff; }
+body.tv-mode .vx-next { position: relative; }
+body:not(.tv-mode) .vx-slide { display: none; }
 </style>
 </head>
 <body>
@@ -2125,6 +2146,7 @@ body.gr-mode .bd-slide { display: none; }
     <div class="vx-at" id="vNextSub"></div>
     <div class="vx-then" id="vThen"></div>
     <div class="drop-take-box" id="vDropTake" aria-live="assertive"></div>
+    <div class="vx-slide" id="vSlide"></div>
   </section>
   <section class="vx-card vx-ptcard" id="vPtCard" hidden aria-label="ProTools position">
     <div class="vx-ptc" id="vPtc"><span class="vx-ptc-k">ProTools</span><span class="vx-ptc-n" id="vPtcN"></span><span class="vx-ptc-s" id="vPtcS"></span></div>
@@ -2170,6 +2192,7 @@ body.gr-mode .bd-slide { display: none; }
       <div class="b-sub" id="bSub"></div>
     </div>
     <div class="b-parts" id="bParts" hidden></div>
+      <div class="b-slidebox" id="bSlideBox" hidden><div class="bsb-img" id="bSlideImg"></div><div class="bsb-cap"><span class="bsb-k">Watch for this slide</span><span class="bsb-n" id="bSlideN"></span><span class="bsb-t" id="bSlideT"></span></div></div>
     <div class="b-msgadj" id="bMsgAdj" hidden>
       <div class="ma-next" id="maNextRow"><button type="button" class="ma-next-btn" id="maNext"><span class="mn-k">Next Cue</span><span class="mn-n" id="maNextN"></span><span class="mn-p" id="maNextP"></span><span class="mn-s" id="maNextS"></span></button><button type="button" class="ghost" id="maCueBack" hidden>◀ Back</button><button type="button" class="ghost" id="maCueReset" hidden>Reset Cues</button></div>
       <span class="ma-l">Message start <b id="maVal">on time</b></span>
@@ -2457,7 +2480,7 @@ body.gr-mode .bd-slide { display: none; }
     });
     return k !== null && e !== null && e > k ? e - k : null;
   }
-  var APP_BUILD = "v215";
+  var APP_BUILD = "v216";
   function alignCueHeads() {
     Array.prototype.forEach.call(document.querySelectorAll(".cue-h"), function (h) {
       var card = h.closest(".b-right") || h.closest("section") || h.parentElement, rail = card && card.querySelector(".lcs-rail");
@@ -5840,7 +5863,7 @@ body.gr-mode .bd-slide { display: none; }
       if (lb && /\bpart\b/.test(r.className) && lb.firstChild && lb.firstChild.nodeType === 3) { var cn = lb.firstChild.nodeValue.trim(); if (cn && r.getAttribute("data-cue") !== cn) r.setAttribute("data-cue", cn); }
       if (lb && /^keys start$/i.test(lb.textContent.trim()) && !lb.querySelector(".spot")) lb.insertAdjacentHTML("beforeend", " " + SPOT);
       var cueNm = r.getAttribute("data-cue"), mpR = null; if (cueNm) (WEEK_RESI && WEEK_RESI.msgParts || []).forEach(function (x) { if (x.name === cueNm) mpR = x; });
-      if (mpR && (mpR.slide || mpR.slideText) && !r.querySelector(".slide")) { var meta = r.querySelector(".lcs-meta") || lb; meta.insertAdjacentHTML("afterend", slideHtml(mpR, "sheet")); }
+
       if (lb && g === "video" && !lb.querySelector(".mbadge")) lb.insertAdjacentHTML("beforeend", " " + bdBadge("video") + ' <span class="mwho">Pastor Craig</span>');
       if (lb && /^live message$/i.test(lb.textContent.trim()) && !lb.querySelector(".mbadge")) lb.insertAdjacentHTML("beforeend", " " + bdBadge("live") + ' <span class="mwho">Pastor Mike</span>');
     });
@@ -5860,6 +5883,22 @@ body.gr-mode .bd-slide { display: none; }
     persist(); if (typeof renderReports === "function") renderReports();
   }
   setInterval(weeklyCleanup, 30000); setTimeout(weeklyCleanup, 4000);
+  // the next slide cue during the message: shown large under the countdown cards
+  function renderSlideBox() {
+    var box = $("bSlideBox"); if (!box) return;
+    var occ = typeof liveOcc === "function" ? liveOcc() : null, parts = lastCalc && lastCalc.parts || [], now = nowMs(), nx = null;
+    var inMsg = occ && $("bParts") && $("bParts").children.length && !$("bParts").closest("[hidden]");
+    if (inMsg) parts.forEach(function (pt) { if (!nx && occ.t + pt.rel * 1000 > now) nx = pt; });
+    var sl = nx ? slideFor(nx.name) : null;
+    box.hidden = !sl; if (!sl) return;
+    setHtml($("bSlideImg"), slideHtml(sl, "big"));
+    var c = /keys|band/i.test(nx.name) ? "cue" : /hand/i.test(nx.name) ? "hands" : /reprise/i.test(nx.name) ? "worship" : "msg";
+    if (box.getAttribute("data-c") !== c) box.setAttribute("data-c", c);
+    var nm = nx.name + (/^keys start$/i.test(nx.name) ? " \u266a Spotify" : ""); if ($("bSlideN").textContent !== nm) $("bSlideN").textContent = nm;
+    var left = Math.max(0, Math.ceil((occ.t + nx.rel * 1000 - now) / 1000)), tt = "in " + fmtMMSS(left);
+    if ($("bSlideT").textContent !== tt) $("bSlideT").innerHTML = '<span class="bsb-in">in</span> ' + monoHtml(fmtMMSS(left));
+  }
+  setInterval(renderSlideBox, 250);
   // NEXT CUE: the booth taps it when the next message cue actually happens (Live Message, Keys, HANDS, Close...)
   function msgCueList() {
     var out = [], mS = 0;
@@ -6428,7 +6467,7 @@ body.gr-mode .bd-slide { display: none; }
     }
     if (window.innerWidth < 900) { if (el.style.fontSize) el.style.fontSize = ""; el._fitKey = null; return; }
     var thenEl = card.querySelector(".vx-then");
-    var key = el.textContent.length + "|" + card.clientWidth + "x" + card.clientHeight + "|" + (thenEl ? thenEl.textContent.length + ":" + thenEl.className : "");
+    var key = el.textContent.length + "|" + card.clientWidth + "x" + card.clientHeight + "|" + (thenEl ? thenEl.textContent.length + ":" + thenEl.className : "") + "|" + document.body.classList.contains("tv-slide");
     if (el._fitKey === key) return;
     el._fitKey = key;
     el.style.fontSize = "100px";
@@ -6441,11 +6480,12 @@ body.gr-mode .bd-slide { display: none; }
       if (then && then._fitPx) then.style.fontSize = then._fitPx + "px";
     }
     var cs = getComputedStyle(card), pad = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
+    var cW = card.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0);
     var subH = sub && getComputedStyle(sub).display !== "none" ? sub.offsetHeight : 0;
     var room = card.clientHeight - pad - (label ? label.offsetHeight : 0) - subH - (then ? then.offsetHeight : 0) - 24;
     var tvMode = document.body.classList.contains("tv-mode");
     // TV: fill 96% of the width; the line box is trimmed to the digits (line-height 0.8), so height allows room / 0.8
-    var size = tvMode ? Math.min(100 * (card.clientWidth * 0.96) / w, room / 0.8) : Math.min(100 * (card.clientWidth * 0.88) / w, room * 0.8);
+    var size = tvMode ? Math.min(100 * (cW * 0.96) / w, room / 0.8) : Math.min(100 * (card.clientWidth * 0.88) / w, room * 0.8);
     el.style.fontSize = Math.max(40, Math.floor(size)) + "px";
     // TV: when the width limits the countdown, give the spare height to the label and the Then pill (each still fits the width)
     if (tvMode && room / 0.8 > size) {
@@ -6453,10 +6493,10 @@ body.gr-mode .bd-slide { display: none; }
       var f = Math.min(1.6, 1 + (spare * 0.8) / Math.max(1, lh + th));
       if (label && f > 1.02) {
         var lpx = parseFloat(getComputedStyle(label).fontSize), lw = label.scrollWidth || 1;
-        label.style.fontSize = Math.floor(Math.min(lpx * f, lpx * (card.clientWidth * 0.94) / lw)) + "px";
+        label.style.fontSize = Math.floor(Math.min(lpx * f, lpx * (cW * 0.94) / lw)) + "px";
       }
       if (then && then.textContent && then._fitPx && f > 1.02) {
-        then.style.fontSize = Math.floor(Math.min(then._fitPx * f, then._fitPx * (card.clientWidth * 0.9) / Math.max(1, then._fitW))) + "px";
+        then.style.fontSize = Math.floor(Math.min(then._fitPx * f, then._fitPx * (cW * 0.9) / Math.max(1, then._fitW))) + "px";
       }
     }
     centerDigits(el, tvMode);
@@ -6536,6 +6576,9 @@ body.gr-mode .bd-slide { display: none; }
       var r = rows[nextI], left = Math.ceil((r.t - now) / 1000);
       setHtml($("vNextK"), (viewHeld ? '<span class="vx-held">ProTools Stopped</span> ' : "") + (started ? "" : "First up ") + '<span class="vx-chip" data-g="' + r.g + '">' + esc(r.n) + "</span> in");
       setHtml($("vNextCd"), monoHtml(left >= 3600 ? fmtHMS(left) : fmtMMSS(left)));
+      var tvSl = document.body.classList.contains("tv-mode") ? slideFor(r.n) : null;
+      setHtml($("vSlide"), tvSl ? slideHtml(tvSl, "tv") + '<div class="vs-cap">Watch for this slide</div>' : "");
+      if (document.body.classList.contains("tv-slide") !== !!tvSl) { document.body.classList.toggle("tv-slide", !!tvSl); $("vNextCd")._fitKey = null; }
       fitCountdown();
       setHtml($("vNextSub"), "at " + vTime(r.t) + (r.g === "drop" && r.pt != null ? ' <span class="vx-pt">ProTools ' + fmtDur(Math.round(r.pt)) + "</span>" : ""));
       nx.classList.toggle("is-drop", r.g === "drop");
@@ -7098,6 +7141,11 @@ body.gr-mode .bd-slide { display: none; }
       }
       rib.hidden = false;
     } else rib.hidden = true;
+  }
+  function slideFor(name) {
+    var o = null; name = String(name || "").trim();
+    (typeof WEEK_RESI !== "undefined" && WEEK_RESI.msgParts || []).forEach(function (x) { if (x.name === name && (x.slide || x.slideText)) o = x; });
+    return o;
   }
   function slideHtml(o, cls) {
     if (!o) return "";
