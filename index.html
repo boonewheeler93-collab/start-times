@@ -1882,6 +1882,8 @@ body.tv-mode .vx-slide .slide.tv.slide-t { display: flex; font-size: 4vh; }
 body.tv-mode .vs-cap { margin-top: 1.6vh; text-align: center; font-weight: 800; font-size: 3vh; letter-spacing: 0.06em; text-transform: uppercase; color: #b9c6ff; }
 body.tv-mode .vx-next { position: relative; }
 body:not(.tv-mode) .vx-slide { display: none; }
+
+body.tv-mode .vs-who { color: #6fe3ee; text-transform: none; letter-spacing: 0; }
 </style>
 </head>
 <body>
@@ -2459,7 +2461,7 @@ body:not(.tv-mode) .vx-slide { display: none; }
     { name: "Message Start", at: "0:00" },
     { name: "Live Message", at: "5:00" },
     { name: "Keys Start", at: "20:00", line: "KC & Tracie photo", see: true, slide: "slides/kc-traci.jpg" },
-    { name: "Live Keys Start", at: "21:30", line: "\u201cWhat we treasure\u2026\u201d slide", see: true, slide: "slides/treasure-slide.jpg" },
+    { name: "Live Keys Start", at: "21:30", ldBy: [{ at: "11:30", lead: "Boone" }, { lead: "Matt" }], line: "\u201cWhat we treasure\u2026\u201d slide", see: true, slide: "slides/treasure-slide.jpg" },
     { name: "HANDS", at: "30:00" },
     { name: "Close", at: "33:00" }
   ] };
@@ -2480,7 +2482,7 @@ body:not(.tv-mode) .vx-slide { display: none; }
     });
     return k !== null && e !== null && e > k ? e - k : null;
   }
-  var APP_BUILD = "v216";
+  var APP_BUILD = "v217";
   function alignCueHeads() {
     Array.prototype.forEach.call(document.querySelectorAll(".cue-h"), function (h) {
       var card = h.closest(".b-right") || h.closest("section") || h.parentElement, rail = card && card.querySelector(".lcs-rail");
@@ -5866,10 +5868,14 @@ body:not(.tv-mode) .vx-slide { display: none; }
 
       if (lb && g === "video" && !lb.querySelector(".mbadge")) lb.insertAdjacentHTML("beforeend", " " + bdBadge("video") + ' <span class="mwho">Pastor Craig</span>');
       if (lb && /^live message$/i.test(lb.textContent.trim()) && !lb.querySelector(".mbadge")) lb.insertAdjacentHTML("beforeend", " " + bdBadge("live") + ' <span class="mwho">Pastor Mike</span>');
+      var cw = cueNm ? cueLeadFor(cueNm, boothSec()) : null, cwEl = lb && lb.querySelector(".cwho");
+      if (lb && cw && (!cwEl || cwEl.textContent !== cw)) { if (cwEl) cwEl.remove(); lb.insertAdjacentHTML("beforeend", ' <span class="mwho cwho">' + esc(cw) + "</span>"); }
     });
     Array.prototype.forEach.call(document.querySelectorAll("#bParts .bp .bpn"), function (b) {
       if (/^keys start$/i.test(b.textContent.trim()) && !b.querySelector(".spot")) b.insertAdjacentHTML("beforeend", " " + SPOT);
       if (/^live message$/i.test(b.textContent.trim()) && !b.querySelector(".mbadge")) b.insertAdjacentHTML("beforeend", " " + bdBadge("live"));
+      var bn = (b.firstChild && b.firstChild.nodeType === 3 ? b.firstChild.nodeValue : b.textContent).trim(), bw = cueLeadFor(bn, boothSec()), bwEl = b.querySelector(".cwho");
+      if (bw && (!bwEl || bwEl.textContent !== bw)) { if (bwEl) bwEl.remove(); b.insertAdjacentHTML("beforeend", ' <span class="mwho cwho">' + esc(bw) + "</span>"); }
     });
   }, 150);
   // WEEKLY CLEANUP: every Sunday at 5:00 PM the booth's reports and logs are cleared, so next weekend starts fresh
@@ -5894,7 +5900,8 @@ body:not(.tv-mode) .vx-slide { display: none; }
     setHtml($("bSlideImg"), slideHtml(sl, "big"));
     var c = /keys|band/i.test(nx.name) ? "cue" : /hand/i.test(nx.name) ? "hands" : /reprise/i.test(nx.name) ? "worship" : "msg";
     if (box.getAttribute("data-c") !== c) box.setAttribute("data-c", c);
-    var nm = nx.name + (/^keys start$/i.test(nx.name) ? " \u266a Spotify" : ""); if ($("bSlideN").textContent !== nm) $("bSlideN").textContent = nm;
+    var who = cueLeadFor(nx.name, occ.sv.sec);
+    var nm = nx.name + (/^keys start$/i.test(nx.name) ? " \u266a Spotify" : "") + (who ? " \u00b7 " + who : ""); if ($("bSlideN").textContent !== nm) $("bSlideN").textContent = nm;
     var left = Math.max(0, Math.ceil((occ.t + nx.rel * 1000 - now) / 1000)), tt = "in " + fmtMMSS(left);
     if ($("bSlideT").textContent !== tt) $("bSlideT").innerHTML = '<span class="bsb-in">in</span> ' + monoHtml(fmtMMSS(left));
   }
@@ -6577,7 +6584,8 @@ body:not(.tv-mode) .vx-slide { display: none; }
       setHtml($("vNextK"), (viewHeld ? '<span class="vx-held">ProTools Stopped</span> ' : "") + (started ? "" : "First up ") + '<span class="vx-chip" data-g="' + r.g + '">' + esc(r.n) + "</span> in");
       setHtml($("vNextCd"), monoHtml(left >= 3600 ? fmtHMS(left) : fmtMMSS(left)));
       var tvSl = document.body.classList.contains("tv-mode") ? slideFor(r.n) : null;
-      setHtml($("vSlide"), tvSl ? slideHtml(tvSl, "tv") + '<div class="vs-cap">Watch for this slide</div>' : "");
+      var tvWho = tvSl && focus ? cueLeadFor(r.n, focus.sv.sec) : null;
+      setHtml($("vSlide"), tvSl ? slideHtml(tvSl, "tv") + '<div class="vs-cap">Watch for this slide' + (tvWho ? ' <span class="vs-who">\u00b7 ' + esc(tvWho) + " on live keys</span>" : "") + "</div>" : "");
       if (document.body.classList.contains("tv-slide") !== !!tvSl) { document.body.classList.toggle("tv-slide", !!tvSl); $("vNextCd")._fitKey = null; }
       fitCountdown();
       setHtml($("vNextSub"), "at " + vTime(r.t) + (r.g === "drop" && r.pt != null ? ' <span class="vx-pt">ProTools ' + fmtDur(Math.round(r.pt)) + "</span>" : ""));
@@ -6655,9 +6663,9 @@ body:not(.tv-mode) .vx-slide { display: none; }
     rename: {
       "Live Message": { n: "Live Message", ld: "Pastor Mike", g: "msg", badge: "live", note: "On stage \u00b7 about 25:00" },
       "Keys Start": { n: "Keys: Spotify Pad", who: "Keys", see: "KC & Tracie photo", slide: "slides/kc-traci.jpg" },
-      "Live Keys Start": { n: "Live Keys", who: "Keys", see: "\u201cWhat we treasure\u2026\u201d slide", slide: "slides/treasure-slide.jpg", note: "Play until Close" },
+      "Live Keys Start": { n: "Live Keys", who: "Keys", ldBy: [{ at: "11:30", lead: "Boone" }, { lead: "Matt" }], see: "\u201cWhat we treasure\u2026\u201d slide", slide: "slides/treasure-slide.jpg", note: "Play until Close" },
       "HANDS": { n: "HANDS Prayer", ld: "Pastor Mike", note: "Live keys under", msgEnd: true },
-      "Close": { n: "Close", g: "msg", ldBy: [{ at: "13:00", lead: "Boone" }, { lead: "Krysten" }] }
+      "Close": { n: "Close", g: "msg", ldBy: [{ at: "13:00", lead: "Megan" }, { lead: "Krysten" }] }
     } };
   function bandFocus(now) {
     var occ = occurrences(now), pick = null;
@@ -7142,6 +7150,15 @@ body:not(.tv-mode) .vx-slide { display: none; }
       rib.hidden = false;
     } else rib.hidden = true;
   }
+  // who's on a message cue for a given service (e.g. live keys: Boone at 11:30, Matt otherwise)
+  function cueLeadFor(name, sec) {
+    var who = null; name = String(name || "").trim();
+    (typeof WEEK_RESI !== "undefined" && WEEK_RESI.msgParts || []).forEach(function (x) {
+      if (x.name === name && x.ldBy) x.ldBy.forEach(function (y) { if (who === null && (!y.at || parseDur(y.at) * 60 === sec)) who = y.lead; });
+    });
+    return who;
+  }
+  function boothSec() { var o = null, k = booth.key || (state.live && state.live.key); occurrences(nowMs() - 6 * 3600000).forEach(function (x) { if (keyOf(x) === k) o = x; }); if (!o) { var oc = occurrences(nowMs()); o = oc[0]; } return o ? o.sv.sec : null; }
   function slideFor(name) {
     var o = null; name = String(name || "").trim();
     (typeof WEEK_RESI !== "undefined" && WEEK_RESI.msgParts || []).forEach(function (x) { if (x.name === name && (x.slide || x.slideText)) o = x; });
