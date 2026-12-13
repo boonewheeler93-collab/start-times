@@ -2457,13 +2457,14 @@ body.tv-mode .vs-who { color: #6fe3ee; text-transform: none; letter-spacing: 0; 
   // Spotify keys on the KC & Tracie photo; live keys on the "What we treasure often determines what we're willing to sacrifice" slide
   // 12/12-13: Message Start = the Message INTRO Video (Pastor Craig, 5:00, at the usual +23:00), then the LIVE Message (Pastor Mike, ~25:00),
   // Hands Prayer (Pastor Mike, ~3:00), Close (Krysten; Boone at 1:00). Keys cues are spoken lines from Pastor Mike's outline; times are estimates.
+  // Sunday: the Close (2:00) is set to end at the service time + 1:05:00, so Close and HANDS are anchored to the clock goal
   var WEEK_RESI = { id: "2026-12-12-resi3", newWeek: true, msgParts: [
     { name: "Message Start", at: "0:00" },
     { name: "Live Message", at: "5:00" },
     { name: "Keys Start", at: "20:00", line: "KC & Tracie photo", see: true, slide: "slides/kc-traci.jpg" },
     { name: "Live Keys Start", at: "21:30", ldBy: [{ at: "11:30", lead: "Boone" }, { lead: "Matt" }], line: "\u201cWhat we treasure\u2026\u201d slide", see: true, slide: "slides/treasure-slide.jpg" },
-    { name: "HANDS", at: "30:00" },
-    { name: "Close", at: "33:00" }
+    { name: "HANDS", at: "30:00", svcAt: 3600 },
+    { name: "Close", at: "33:00", svcAt: 3780, len: 120, goalEnd: 3900 }
   ] };
   if (state.weekResi !== WEEK_RESI.id) {
     state.msgParts = JSON.parse(JSON.stringify(WEEK_RESI.msgParts)); state.weekResi = WEEK_RESI.id;
@@ -2482,7 +2483,7 @@ body.tv-mode .vs-who { color: #6fe3ee; text-transform: none; letter-spacing: 0; 
     });
     return k !== null && e !== null && e > k ? e - k : null;
   }
-  var APP_BUILD = "v217";
+  var APP_BUILD = "v218";
   function alignCueHeads() {
     Array.prototype.forEach.call(document.querySelectorAll(".cue-h"), function (h) {
       var card = h.closest(".b-right") || h.closest("section") || h.parentElement, rail = card && card.querySelector(".lcs-rail");
@@ -3326,7 +3327,9 @@ body.tv-mode .vs-who { color: #6fe3ee; text-transform: none; letter-spacing: 0; 
       var isStartPart = /^message\s*start/i.test(String(pt.name || "").trim());
       var pnm = (pt.name || "").trim(); if (!isStartPart && cs[pnm] !== undefined) cum = cs[pnm];
       if (!isStartPart) partShift[pnm] = cum;
-      var prel = v.msg + (isStartPart ? n : mS + n + cum);
+      var gp = !isStartPart ? partGoal(pnm) : null;
+      if (gp) { partShift[pnm] = (cs[pnm] !== undefined ? cs[pnm] : 0) + gp.svcAt - (v.msg + mS + n); }
+      var prel = gp ? gp.svcAt + (cs[pnm] !== undefined ? cs[pnm] : 0) : v.msg + (isStartPart ? n : mS + n + cum);
       add((pt.name || "").trim() || "Message part", prel, "svc part" + (isStartPart ? " mstart" : ""));
       tail = Math.max(tail, prel);
     });
@@ -3846,6 +3849,8 @@ body.tv-mode .vs-who { color: #6fe3ee; text-transform: none; letter-spacing: 0; 
         if (c.extra) meta += ", " + (lastCalc.program === "switch" ? c.extra.replace(/^Lasts/, "lasts") : c.extra.toLowerCase());
         if (isPart && /reprise/i.test(String(c.label || "")) && !/ends/i.test(String(c.label || "")) && WEEK.endPause && WEEK.endPause.fireOn) meta += " \u00b7 Fire ProTools on \u201c" + WEEK.endPause.fireOn + "\u201d";
         if (isPart && WEEK_RESI && WEEK_RESI.msgParts) WEEK_RESI.msgParts.forEach(function (mp) { if (mp.line && mp.name === String(c.label || "").trim()) meta += mp.see ? " \u00b7 On the " + mp.line : " \u00b7 On \u201c" + mp.line + "\u201d"; });
+        if (isPart && /^live keys/i.test(String(c.label || "").trim())) { var clP = null; (lastCalc.parts || []).forEach(function (q) { if (/^close$/i.test(q.name)) clP = q; }); if (clP && clP.rel > c.rel) meta += " \u00b7 about " + fmtDur(Math.round(clP.rel - c.rel)) + " until Close"; }
+        if (isPart && /^close$/i.test(String(c.label || "").trim())) { var cg = partGoal("Close"); if (cg && cg.goalEnd) meta += " \u00b7 " + fmtDur(cg.len) + ", goal: end at " + msClock(r.t - cg.svcAt * 1000 + cg.goalEnd * 1000); }
         var tm = msClock(r.t), sp = tm.lastIndexOf(" ");
         var right = isDrop ? '<small class="drop-k">ProTools</small><span class="drop-t">' + monoHtml(fmtDur(r.pt)) + "</span>" : monoHtml(tm.slice(0, sp)) + "<small>" + tm.slice(sp + 1) + "</small>";
         var rightBox = isPart
@@ -5913,7 +5918,7 @@ body.tv-mode .vs-who { color: #6fe3ee; text-transform: none; letter-spacing: 0; 
     (state.msgParts || []).forEach(function (pt) {
       var nm = String(pt.name || "").trim(), n = String(pt.at || "").trim() ? parseDur(String(pt.at).trim()) : null;
       if (n === null || /^message\s*start/i.test(nm)) return;
-      out.push({ name: nm, planRel: lastCalc.msg + mS + n });
+      var gq = partGoal(nm); out.push({ name: nm, planRel: gq ? gq.svcAt : lastCalc.msg + mS + n });
     });
     return out;
   }
@@ -6712,6 +6717,9 @@ body.tv-mode .vs-who { color: #6fe3ee; text-transform: none; letter-spacing: 0; 
     });
     if (wk && msgT !== null) wk.extra.forEach(function (x) { var sec = parseDur(x.at); if (sec !== null) out.push({ t: msgT + sec * 1000, n: x.n, cls: "msg", g: "cue", sec: "Message", who: x.who, line: x.line }); });
     out.sort(function (a, b) { return a.t - b.t; });
+    var lkRow = null, clRow = null; out.forEach(function (x) { if (/^live keys$/i.test(x.n)) lkRow = x; if (/^close$/i.test(x.n)) clRow = x; });
+    if (lkRow && clRow && clRow.t > lkRow.t) lkRow.notes = (lkRow.notes || []).filter(function (t) { return !/until close/i.test(t); }).concat(["About " + fmtDur(Math.round((clRow.t - lkRow.t) / 1000)) + " until Close"]);
+    var cgB = partGoal("Close"); if (clRow && cgB && cgB.goalEnd) clRow.notes = (clRow.notes || []).concat(["Goal: end at " + msClock(clRow.t + (cgB.goalEnd - cgB.svcAt) * 1000)]);
     return out;
   }
   function bdFit(el) {
@@ -7159,6 +7167,7 @@ body.tv-mode .vs-who { color: #6fe3ee; text-transform: none; letter-spacing: 0; 
     return who;
   }
   function boothSec() { var o = null, k = booth.key || (state.live && state.live.key); occurrences(nowMs() - 6 * 3600000).forEach(function (x) { if (keyOf(x) === k) o = x; }); if (!o) { var oc = occurrences(nowMs()); o = oc[0]; } return o ? o.sv.sec : null; }
+  function partGoal(name) { var o = null; (typeof WEEK_RESI !== "undefined" && WEEK_RESI.msgParts || []).forEach(function (x) { if (x.name === String(name || "").trim() && x.svcAt != null) o = x; }); return o; }
   function slideFor(name) {
     var o = null; name = String(name || "").trim();
     (typeof WEEK_RESI !== "undefined" && WEEK_RESI.msgParts || []).forEach(function (x) { if (x.name === name && (x.slide || x.slideText)) o = x; });
