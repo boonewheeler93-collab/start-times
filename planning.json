@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-16T05:17:12Z",
+  "updated": "2026-12-16T20:28:06Z",
   "weekend": {
     "plan_id": "93135716",
     "title": "Pour Out Your Heart",
@@ -271,10 +271,10 @@
         "section": "Opener/Introduction",
         "length": 264,
         "position": "during",
-        "description": "+ Boone",
+        "description": "+ Boone / Kari",
         "key": "G",
         "notes": [],
-        "lead": "Boone"
+        "lead": "Boone / Kari"
       },
       {
         "title": "Pastoral Moment",
@@ -304,10 +304,10 @@
         "section": "Opener/Introduction",
         "length": 503,
         "position": "during",
-        "description": "+ Boone",
+        "description": "+ Boone / Kari / James",
         "key": "D",
         "notes": [],
-        "lead": "Boone"
+        "lead": "Boone / Kari / James"
       },
       {
         "title": "Transition out of Worship / Stage Time",
@@ -326,7 +326,7 @@
         "section": "Message (15-20 Minutes)",
         "length": 600,
         "position": "during",
-        "description": "LIVE",
+        "description": "+ Krysten LIVE (Floor)\n- Boone Keys whole time",
         "key": null,
         "notes": [
           {
