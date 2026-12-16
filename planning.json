@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15T08:59:09Z",
+  "updated": "2026-12-16T05:17:12Z",
   "weekend": {
     "plan_id": "93135716",
     "title": "Pour Out Your Heart",
@@ -31,7 +31,7 @@
         "section": "Life.Church Northland Address",
         "length": 0,
         "position": "during",
-        "description": null,
+        "description": "‼️ SONG AFTER MESSAGE ‼️",
         "key": null,
         "notes": [],
         "lead": null
@@ -62,7 +62,7 @@
         "section": "WALK-IN SONG",
         "length": 240,
         "position": "during",
-        "description": "+ Boone",
+        "description": "+ Boone\n* BGVS",
         "key": null,
         "notes": [],
         "lead": "Boone"
@@ -95,10 +95,13 @@
         "section": "WORSHIP",
         "length": 336,
         "position": "during",
-        "description": "+ Boone",
-        "key": "D",
+        "description": "+ Ady (SAT) / + Ana (SUN)\n\n- 74 bpm (Global version from 12/5-6)",
+        "key": "G",
         "notes": [],
-        "lead": "Boone"
+        "lead": {
+          "Saturday": "Ady",
+          "Sunday": "+ Ana"
+        }
       },
       {
         "title": "COMMUNION (Saturday)",
@@ -106,7 +109,7 @@
         "section": "WORSHIP",
         "length": 180,
         "position": "during",
-        "description": "+ Boone",
+        "description": "+ Boone\n* Same underscore for Sunday, longer pastoral moment.",
         "key": null,
         "notes": [],
         "lead": null
@@ -152,6 +155,20 @@
           }
         ],
         "lead": null
+      },
+      {
+        "title": "When I Say Jesus",
+        "type": "song",
+        "section": "M E S S A G E",
+        "length": 193,
+        "position": "during",
+        "description": "+ Ady (SAT) / Ana (SUN)\n* Build under Pastor Craig with MD cues from Edmond Campus>Chorus 2>Rest of song",
+        "key": "E",
+        "notes": [],
+        "lead": {
+          "Saturday": "Ady",
+          "Sunday": "Ana"
+        }
       },
       {
         "title": "Whoever Finds God Finds Life",
@@ -265,10 +282,10 @@
         "section": "Opener/Introduction",
         "length": 30,
         "position": "during",
-        "description": null,
+        "description": "+ Ana",
         "key": null,
         "notes": [],
-        "lead": null
+        "lead": "Ana"
       },
       {
         "title": "O Come All Ye Faithful (His Name Shall Be)",
@@ -336,10 +353,10 @@
         "section": "WORSHIP",
         "length": 333,
         "position": "during",
-        "description": "+ Boone / \n* Start Acoustic, build band\n* BAND UP BEFORE BRIDGES - SLOWLY BUILD BIG",
+        "description": "+ Boone / Kari\n* Start Acoustic, build band\n* BAND UP BEFORE BRIDGES - SLOWLY BUILD BIG",
         "key": "C",
         "notes": [],
-        "lead": "Boone /"
+        "lead": "Boone / Kari"
       },
       {
         "title": "Momentum/Next Steps",
