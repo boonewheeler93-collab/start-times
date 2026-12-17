@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-16T20:28:06Z",
+  "updated": "2026-12-17T17:22:21Z",
   "weekend": {
     "plan_id": "93135716",
     "title": "Pour Out Your Heart",
@@ -346,6 +346,17 @@
         "key": "D",
         "notes": [],
         "lead": "Ana / Boone"
+      },
+      {
+        "title": "HANDS",
+        "type": "item",
+        "section": "WORSHIP",
+        "length": 0,
+        "position": "during",
+        "description": null,
+        "key": null,
+        "notes": [],
+        "lead": null
       },
       {
         "title": "Gratitude",
