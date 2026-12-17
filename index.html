@@ -2345,21 +2345,23 @@ body.tv-mode .vs-who { color: #6fe3ee; text-transform: none; letter-spacing: 0; 
   // this weekend's message times from Resi, pushed with the app; each device picks them up once
   // this weekend's session (from the ProTools markers), applied once per device
   // ProTools session !NKC.11.21-22 (markers): lengths chosen so each part lands on its rounded marker
-  // !NKC.12.12-13 (30 fps, samples at 48 kHz): Cover 5:02.000, BEGINS NOW 8:48.500, Alleluia 9:15.700, Hark! Hallelujah 13:29.140,
-  // Who Else 17:06.437, The Love of Jesus 21:13.496, STAGE TOSS 26:53.496 (final downbeat), END 27:03.496; live message, no post-message song
-  var WEEK = { id: "2026-12-12a", len: "26:53", target: "17:45", countdown: "5:02", mode: "song",
+  // !NKC.12.19-20 (30 fps, samples at 48 kHz): Cover 4:58.000, BEGINS NOW 9:09.429, The Joy / Joy to the World 9:36.629,
+  // The Love of Jesus 14:20.265, COMMUNION 18:20.265, O Come All Ye Faithful (His Name Shall Be) 21:15.400, STAGE TOSS 27:09.084 (final downbeat),
+  // When I Say Jesus 35:34.347 (after the video message), CLICK 38:30.122, END 41:12.376; an E pad runs on to 57:45.47
+  var WEEK = { id: "2026-12-19a", len: "27:09", target: "17:45", countdown: "4:58", mode: "song",
     items: [
-      { t: "song", label: "Alleluia", len: "4:13" },
-      { t: "song", label: "Hark! Hallelujah", len: "3:37" },
-      { t: "song", label: "Who Else", len: "4:07" },
-      { t: "song", label: "The Love of Jesus", len: "5:40" }
+      { t: "song", label: "The Joy / Joy to the World", len: "4:44" },
+      { t: "song", label: "The Love of Jesus", len: "4:00" },
+      { t: "toss", label: "Communion", len: "2:55" },
+      { t: "song", label: "O Come All Ye Faithful (His Name Shall Be)", len: "5:54" }
     ],
+    // after Stage Toss: play on to 27:20 (silent; O Come All Ye Faithful's tracks end 27:12.2), pause there and cue When I Say Jesus;
+    // after the song the E pad runs on; at its end (57:45.47) stop and return to 0:00
+    endPause: { at: 1640.000, cue: 2134.347, cueName: "Worship Reprise: When I Say Jesus", padEnd: 3465.470, fireOn: "the MD cue from Edmond Campus (builds under Pastor Craig)" },
     msgParts: [
       { name: "Message Start", at: "0:00" },
-      { name: "Keys Start", at: "" },
-      { name: "Prayer Start", at: "" },
-      { name: "HANDS", at: "" },
-      { name: "Keys End", at: "" }
+      { name: "Worship Reprise: When I Say Jesus", at: "35:00" },
+      { name: "Reprise Ends", at: "38:13" }
     ] };
   // Begins Now leads into the first song by 27.2 s this week
   if (state.weekB2f !== "2026-11-28") { state.b2f = "0:27"; state.weekB2f = "2026-11-28"; }
@@ -2456,17 +2458,12 @@ body.tv-mode .vs-who { color: #6fe3ee; text-transform: none; letter-spacing: 0; 
   // HANDS 33:59, Keys End 39:49. The reprise is The Love of Jesus (full band) = session marker "4) LOVE OF JESUS ENDING"
   // at 32:56.000 (sample 94848000), played by hand; the clip runs 4:04, so it ends about 31:41 after Message Start.
   // Sunday's reprise clip runs 2:36 (32:56.642 to END 35:32.317), so it ends about 30:13 after Message Start
-  // Spotify keys on the KC & Tracie photo; live keys on the "What we treasure often determines what we're willing to sacrifice" slide
-  // 12/12-13: Message Start = the Message INTRO Video (Pastor Craig, 5:00, at the usual +23:00), then the LIVE Message (Pastor Mike, ~25:00),
-  // Hands Prayer (Pastor Mike, ~3:00), Close (Krysten; Boone at 1:00). Keys cues are spoken lines from Pastor Mike's outline; times are estimates.
-  // Sunday: the Close (2:00) is set to end at the service time + 1:05:00, so Close and HANDS are anchored to the clock goal
-  var WEEK_RESI = { id: "2026-12-12-resi3", newWeek: true, msgParts: [
+  // 12/19-20: video message (Pastor Craig, 36:00); When I Say Jesus builds under him near the end (MD cues from Edmond Campus).
+  // Estimates from Planning Center until there are Resi times.
+  var WEEK_RESI = { id: "2026-12-19-resi0", newWeek: true, msgParts: [
     { name: "Message Start", at: "0:00" },
-    { name: "Live Message", at: "5:00" },
-    { name: "Keys Start", at: "20:00", line: "KC & Tracie photo", see: true, slide: "slides/kc-traci.jpg" },
-    { name: "Live Keys Start", at: "21:30", ldBy: [{ at: "11:30", lead: "Boone" }, { lead: "Matt" }], line: "\u201cWhat we treasure\u2026\u201d slide", see: true, slide: "slides/treasure-slide.jpg" },
-    { name: "HANDS", at: "30:00", svcAt: 3600 },
-    { name: "Close", at: "33:00", svcAt: 3780, len: 120, goalEnd: 3900 }
+    { name: "Worship Reprise: When I Say Jesus", at: "35:00" },
+    { name: "Reprise Ends", at: "38:13" }
   ] };
   if (state.weekResi !== WEEK_RESI.id) {
     state.msgParts = JSON.parse(JSON.stringify(WEEK_RESI.msgParts)); state.weekResi = WEEK_RESI.id;
@@ -2474,7 +2471,7 @@ body.tv-mode .vs-who { color: #6fe3ee; text-transform: none; letter-spacing: 0; 
     try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) {}
   }
   // the weekly data this version of the app carries; older data in sync never overwrites it
-  var DATA_VER = "2026-12-12a";
+  var DATA_VER = "2026-12-19a";
   // how long Keys lasts (Keys to Keys End), from the message cues, or null
   function keysLasts() {
     var k = null, e = null;
@@ -2485,7 +2482,7 @@ body.tv-mode .vs-who { color: #6fe3ee; text-transform: none; letter-spacing: 0; 
     });
     return k !== null && e !== null && e > k ? e - k : null;
   }
-  var APP_BUILD = "v221";
+  var APP_BUILD = "v222";
   function alignCueHeads() {
     Array.prototype.forEach.call(document.querySelectorAll(".cue-h"), function (h) {
       var card = h.closest(".b-right") || h.closest("section") || h.parentElement, rail = card && card.querySelector(".lcs-rail");
@@ -3849,7 +3846,7 @@ body.tv-mode .vs-who { color: #6fe3ee; text-transform: none; letter-spacing: 0; 
         var isPart = k.indexOf("part") > -1;
         var meta = isPart ? (k.indexOf("mstart") > -1 ? (c.rel - lastCalc.msg > 0 ? "Started " + fmtDur(c.rel - lastCalc.msg) + " late" : c.rel - lastCalc.msg < 0 ? "Started " + fmtDur(c.rel - lastCalc.msg) + " early" : "On time at +23:00") : fmtDur(c.rel - lastCalc.mStartRel) + " into the message" + (/^keys(\s*start)?$/i.test(String(c.label || "").trim()) && keysLasts() !== null ? ", lasts " + fmtDur(keysLasts()) : "")) : isDrop ? "" : lastCalc.program === "switch" ? (k.indexOf("swstart") > -1 ? "Starts when you press play" + (c.pt !== null ? ", ProTools " + fmtDur(Math.floor(c.pt)) : "") : c.pt !== null ? "ProTools " + fmtDur(Math.floor(c.pt)) : (swPress(sr.key, c.seg) || c.seg === 0 ? "" : "About ") + fmtSigned(Math.round((r.t - occ.t) / 1000))) : r.pt !== null && r.pt >= 0 && k.indexOf("hit") < 0 ? "ProTools " + fmtDur(r.pt) + ", " + fmtSigned(c.rel) : fmtSigned(c.rel);
         if (c.extra) meta += ", " + (lastCalc.program === "switch" ? c.extra.replace(/^Lasts/, "lasts") : c.extra.toLowerCase());
-        if (isPart && /reprise/i.test(String(c.label || "")) && !/ends/i.test(String(c.label || "")) && WEEK.endPause && WEEK.endPause.fireOn) meta += " \u00b7 Fire ProTools on \u201c" + WEEK.endPause.fireOn + "\u201d";
+        if (isPart && /reprise/i.test(String(c.label || "")) && !/ends/i.test(String(c.label || "")) && WEEK.endPause && WEEK.endPause.fireOn) meta += " \u00b7 Fire ProTools on " + (/^the /i.test(WEEK.endPause.fireOn) ? WEEK.endPause.fireOn : "\u201c" + WEEK.endPause.fireOn + "\u201d");
         if (isPart && WEEK_RESI && WEEK_RESI.msgParts) WEEK_RESI.msgParts.forEach(function (mp) { if (mp.line && mp.name === String(c.label || "").trim()) meta += mp.see ? " \u00b7 On the " + mp.line : " \u00b7 On \u201c" + mp.line + "\u201d"; });
         if (isPart && /^live keys/i.test(String(c.label || "").trim())) { var clP = null; (lastCalc.parts || []).forEach(function (q) { if (/^close$/i.test(q.name)) clP = q; }); if (clP && clP.rel > c.rel) meta += " \u00b7 about " + fmtDur(Math.round(clP.rel - c.rel)) + " until Close"; }
         if (isPart && /^close$/i.test(String(c.label || "").trim())) { var cg = partGoal("Close"); if (cg && cg.goalEnd) meta += " \u00b7 " + fmtDur(cg.len) + ", goal: end at " + msClock(r.t - cg.svcAt * 1000 + cg.goalEnd * 1000); }
@@ -4022,8 +4019,9 @@ body.tv-mode .vs-who { color: #6fe3ee; text-transform: none; letter-spacing: 0; 
   // Memory Locations from each session's markers (seconds into the session)
   var MARKERS = {
     weekend: [
-      { n: "Start", t: 0 }, { n: "Cover", t: 302.000 }, { n: "Begins Now", t: 528.500 }, { n: "Alleluia", t: 555.700 },
-      { n: "Hark! Hallelujah", t: 809.140 }, { n: "Who Else", t: 1026.437 }, { n: "The Love of Jesus", t: 1273.496 }, { n: "End", t: 1613.496 }
+      { n: "Start", t: 0 }, { n: "Cover", t: 298.000 }, { n: "Begins Now", t: 549.429 }, { n: "The Joy / Joy to the World", t: 576.629 },
+      { n: "The Love of Jesus", t: 860.265 }, { n: "Communion", t: 1100.265 }, { n: "O Come All Ye Faithful (His Name Shall Be)", t: 1275.400 },
+      { n: "End", t: 1629.084 }, { n: "Worship Reprise: When I Say Jesus", t: 2134.347 }
     ],
     "switch": [
       { n: "10-Minute Countdown", t: 0 }, { n: "Goodbye Yesterday", t: 594.000 }, { n: "Amazing!", t: 1011.600 },
@@ -5799,7 +5797,7 @@ body.tv-mode .vs-who { color: #6fe3ee; text-transform: none; letter-spacing: 0; 
     bar.hidden = !show; if (!show) return;
     var hd = bar.parentNode.querySelector(".card-head"); if (hd) { var tp = hd.offsetHeight + "px"; if (bar.style.top !== tp) bar.style.top = tp; }   // pinned just under the Cue Sheet header
     var k = show === "cued" ? "Cued \u00b7 ProTools " + fmtPT(ep.cue) : "Playing \u00b7 " + fmtDur(Math.max(0, Math.floor(pos - ep.cue)));
-    var fire = show === "cued" && ep.fireOn ? "Fire on \u201c" + ep.fireOn + "\u201d" : ""; if ($("bRepFire").textContent !== fire) $("bRepFire").textContent = fire;
+    var fire = show === "cued" && ep.fireOn ? (/^the /i.test(ep.fireOn) ? "Fire on " + ep.fireOn : "Fire on \u201c" + ep.fireOn + "\u201d") : ""; if ($("bRepFire").textContent !== fire) $("bRepFire").textContent = fire;
     if ($("bRepK").textContent !== k) $("bRepK").textContent = k;
     var b = $("bRepPlay"), rh = !inServiceWindow(nowMs());
     b.classList.toggle("is-stop", show === "playing");
@@ -6664,16 +6662,11 @@ body.tv-mode .vs-who { color: #6fe3ee; text-transform: none; letter-spacing: 0; 
   }
   // ---------- BAND VIEW (#band): the band's moments only ----------
   // this weekend's message moments for the band (times count from Message Start; spoken lines from Planning Center)
-  var BAND_WEEK = { week: "2026-12-12a",
-    stageLead: [{ lead: "Krysten" }],
+  var BAND_WEEK = { week: "2026-12-19a",
     extra: [],
-    msgName: "Message Intro Video", msgLead: "Pastor Craig",
+    toss: { "Communion": { ld: "Boone", note: "Underscore \u00b7 Sunday: same underscore, longer pastoral moment" } },
     rename: {
-      "Live Message": { n: "Live Message", ld: "Pastor Mike", g: "msg", badge: "live", note: "On stage \u00b7 about 25:00" },
-      "Keys Start": { n: "Keys: Spotify Pad", who: "Keys", see: "KC & Tracie photo", slide: "slides/kc-traci.jpg" },
-      "Live Keys Start": { n: "Live Keys", who: "Keys", ldBy: [{ at: "11:30", lead: "Boone" }, { lead: "Matt" }], see: "\u201cWhat we treasure\u2026\u201d slide", slide: "slides/treasure-slide.jpg", note: "Play until Close" },
-      "HANDS": { n: "HANDS Prayer", ld: "Pastor Mike", note: "Live keys under", msgEnd: true },
-      "Close": { n: "Close", g: "msg", ldBy: [{ at: "13:00", lead: "Megan" }, { lead: "Krysten" }] }
+      "Worship Reprise: When I Say Jesus": { n: "When I Say Jesus", key: "E", ldBy: [{ at: "17:00", lead: "Ady" }, { lead: "Ana" }], note: "Builds under Pastor Craig \u00b7 MD cues from Edmond Campus" }
     } };
   function bandFocus(now) {
     var occ = occurrences(now), pick = null;
@@ -6710,6 +6703,7 @@ body.tv-mode .vs-who { color: #6fe3ee; text-transform: none; letter-spacing: 0; 
       if (/^walk-in/i.test(n)) { var wi = pcSongInfo(n); out.push({ t: r.t, n: n.replace(/^walk-in:\s*/i, "Walk-In: "), cls: "song", g: "worship", sec: "Before Service", ld: r.ld, key: wi && wi.key, notes: wi ? wi.notes : [] }); return; }
       if (/begins now/i.test(n)) { out.push({ t: r.t, n: "Begins Now", cls: "pre", g: "worship", sec: "Worship" }); return; }
       if (r.song) { var si = pcSongInfo(n); out.push({ t: r.t, n: n, cls: "song", g: "worship", sec: "Worship", ld: r.ld, key: si && si.key, notes: si ? si.notes : [] }); return; }
+      if (r.toss || /^toss:/i.test(n)) { var tn = n.replace(/^toss:\s*/i, ""), tw = wk && wk.toss && wk.toss[tn]; out.push({ t: r.t, n: tn, cls: "msg", g: "worship", sec: "Worship", ld: tw && tw.ld, notes: tw && tw.note ? [tw.note] : [] }); return; }
       if (n === "Final downbeat" || n === "Worship ends") { out.push({ t: r.t, n: "Final Downbeat", cls: "pre", g: "worship", sec: "Worship" }); return; }
       if (n === "Stagetime") {
         var sl = null; if (wk && wk.stageLead) wk.stageLead.forEach(function (x) { if (sl === null && (!x.at || parseDur(x.at) * 60 === focus.sv.sec || parseDur(x.at) === focus.sv.sec / 60)) sl = x.lead; });
