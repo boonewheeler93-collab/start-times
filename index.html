@@ -2413,12 +2413,11 @@ body.tv-mode .vs-who { color: #6fe3ee; text-transform: none; letter-spacing: 0; 
   // countdown 0:00 into Goodbye Yesterday 9:54.000, Amazing! 16:51.600, Pastoral Moment 21:16.428, O Come All Ye Faithful 21:49.304,
   // Holy Forever 28:07.387, (a D pad under Stagetime and the live message), At The Altar 48:07.387, Gratitude 55:19.387, END 60:33.233.
   // The session plays straight through: one hit play, no stop after the countdown. Last audio ends 60:36.5, so the link test plays at 61:40.
-  // after Goodbye Yesterday (its tracks end at 14:51.6) the booth stops ProTools and cues Amazing! for after the Welcome
-  var WEEK_SW = { id: "2026-12-16b", plan: "93362162", start: "-9:54", trim: false, liveMsg: true, testAt: 3700, items: [
+  var WEEK_SW = { id: "2026-12-16a", plan: "93362162", start: "-9:54", trim: false, liveMsg: true, testAt: 3700, items: [
     { sec: "Pre-Experience", name: "10-Minute Countdown", len: "9:54", start: true, pt: 0 },
-    { sec: "Worship", name: "Goodbye Yesterday", len: "4:58", lead: "Boone / Kennedy", pt: 594.000, ptEnd: 891.600 },
+    { sec: "Worship", name: "Goodbye Yesterday", len: "4:58", lead: "Boone / Kennedy", pt: 594.000 },
     { sec: "Opener/Introduction", name: "Welcome", len: "2:00" },
-    { sec: "Worship", name: "Amazing!", len: "4:25", lead: "Boone / Kari", start: true, pt: 1011.600 },
+    { sec: "Worship", name: "Amazing!", len: "4:25", lead: "Boone / Kari", pt: 1011.600 },
     { sec: "Worship", name: "Pastoral Moment", len: "0:33", lead: "Ana", pt: 1276.428 },
     { sec: "Worship", name: "O Come All Ye Faithful", len: "6:18", lead: "Ana", pt: 1309.304 },
     { sec: "Worship", name: "Holy Forever", len: "8:23", lead: "Boone / Kari / James", pt: 1687.387 },
@@ -2486,7 +2485,7 @@ body.tv-mode .vs-who { color: #6fe3ee; text-transform: none; letter-spacing: 0; 
     });
     return k !== null && e !== null && e > k ? e - k : null;
   }
-  var APP_BUILD = "v220";
+  var APP_BUILD = "v221";
   function alignCueHeads() {
     Array.prototype.forEach.call(document.querySelectorAll(".cue-h"), function (h) {
       var card = h.closest(".b-right") || h.closest("section") || h.parentElement, rail = card && card.querySelector(".lcs-rail");
