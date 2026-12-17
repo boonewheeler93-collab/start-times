@@ -118,7 +118,7 @@ def find_lead(desc, notes):
         if tag.search(line):
             pos = 0
             for m in tag.finditer(line):
-                names = line[pos:m.start()].strip().strip("/").strip()
+                names = line[pos:m.start()].strip().strip("/").strip().lstrip("+").strip()   # "+ Ady (SAT) / + Ana (SUN)" -> Ana
                 pos = m.end()
                 if names:
                     day = "Saturday" if m.group(1).upper().startswith("SAT") else "Sunday"
