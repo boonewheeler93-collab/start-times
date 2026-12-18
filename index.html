@@ -2479,13 +2479,16 @@ body.gr-mode .bd-night { display: none; }
       { t: "toss", label: "Communion", len: "2:55" },
       { t: "song", label: "O Come All Ye Faithful (His Name Shall Be)", len: "5:54" }
     ],
-    // after Stage Toss: play on to 27:20 (silent; O Come All Ye Faithful's tracks end 27:12.2), pause there and cue When I Say Jesus;
-    // after the song the E pad runs on; at its end (57:45.47) stop and return to 0:00
-    endPause: { at: 1640.000, cue: 2134.347, cueName: "Worship Reprise: When I Say Jesus", padEnd: 3465.470, fireOn: "the MD cue from Edmond Campus (builds under Pastor Craig)" },
+    // When I Say Jesus is played live by the band on the Edmond MD's cues (its stems in the session are for rehearsal only):
+    // after Stage Toss, stop at 27:20 (silent; O Come All Ye Faithful's tracks end 27:12.2) and go back to 0:00
+    endPause: { at: 1640.000, reset: true },
     msgParts: [
       { name: "Message Start", at: "0:00" },
-      { name: "Worship Reprise: When I Say Jesus", at: "35:00" },
-      { name: "Reprise Ends", at: "38:13" }
+      { name: "Keys Start", at: "23:30", line: "My world may be shaken, but my God is not!" },
+      { name: "Band Walks Out", at: "24:15", line: "In Lamentations 3, God\u2019s people were hurting" },
+      { name: "Worship Reprise: When I Say Jesus", at: "34:00", line: "Edmond MD\u2019s cue (live, builds under Pastor Craig)", see: true },
+      { name: "Chorus 2", at: "36:00", line: "\u2026worthy of all my praise" },
+      { name: "Reprise Ends", at: "39:40" }
     ] };
   // Begins Now leads into the first song by 27.2 s this week
   if (state.weekB2f !== "2026-11-28") { state.b2f = "0:27"; state.weekB2f = "2026-11-28"; }
@@ -2621,10 +2624,14 @@ body.gr-mode .bd-night { display: none; }
   // Sunday's reprise clip runs 2:36 (32:56.642 to END 35:32.317), so it ends about 30:13 after Message Start
   // 12/19-20: video message (Pastor Craig, 36:00); When I Say Jesus builds under him near the end (MD cues from Edmond Campus).
   // Estimates from Planning Center until there are Resi times.
-  var WEEK_RESI = { id: "2026-12-19-resi0", newWeek: true, msgParts: [
+  // 12/19-20: video message (Pastor Craig, 36:00). Estimates from the message notes until the Resi cue sheet comes in.
+  var WEEK_RESI = { id: "2026-12-19-resi1", newWeek: true, msgParts: [
     { name: "Message Start", at: "0:00" },
-    { name: "Worship Reprise: When I Say Jesus", at: "35:00" },
-    { name: "Reprise Ends", at: "38:13" }
+    { name: "Keys Start", at: "23:30", line: "My world may be shaken, but my God is not!" },
+    { name: "Band Walks Out", at: "24:15", line: "In Lamentations 3, God\u2019s people were hurting" },
+    { name: "Worship Reprise: When I Say Jesus", at: "34:00", line: "Edmond MD\u2019s cue (live, builds under Pastor Craig)", see: true },
+    { name: "Chorus 2", at: "36:00", line: "\u2026worthy of all my praise" },
+    { name: "Reprise Ends", at: "39:40" }
   ] };
   if (XMAS_ON) WEEK_RESI = XMAS_RESI;
   if (state.weekResi !== WEEK_RESI.id) {
@@ -2645,7 +2652,7 @@ body.gr-mode .bd-night { display: none; }
     });
     return k !== null && e !== null && e > k ? e - k : null;
   }
-  var APP_BUILD = "v226";
+  var APP_BUILD = "v227";
   function alignCueHeads() {
     Array.prototype.forEach.call(document.querySelectorAll(".cue-h"), function (h) {
       var card = h.closest(".b-right") || h.closest("section") || h.parentElement, rail = card && card.querySelector(".lcs-rail");
@@ -5415,15 +5422,22 @@ body.gr-mode .bd-night { display: none; }
     if (link.startPending || link.jumpCand || !link.tcAt || !link.firstQF || link.tcAt <= link.firstQF + 40) { link.endSeen = 0; return; }
     var end = sessionEndPT(), pos = ptPosNow();
     if (end !== null && pos !== null && pos < end) link.belowEnd = link.firstQF;      // this playback was seen inside the session
-    var ep = lastCalc && lastCalc.program !== "switch" && WEEK.endPause && end !== null && WEEK.endPause.at > end && WEEK.endPause.cue > WEEK.endPause.at ? WEEK.endPause : null;
+    var ep = lastCalc && lastCalc.program !== "switch" && WEEK.endPause && end !== null && WEEK.endPause.at > end && (WEEK.endPause.reset || WEEK.endPause.cue > WEEK.endPause.at) ? WEEK.endPause : null;
     var stopAt = ep ? ep.at : end + 30;
     if (end === null || pos === null || pos < stopAt) { link.endSeen = 0; return; }
-    if (ep && pos >= ep.cue - 2) { link.endSeen = 0; return; }                 // never stop inside the reprise itself
+    if (ep && !ep.reset && pos >= ep.cue - 2) { link.endSeen = 0; return; }   // never stop inside the reprise itself
     if (link.belowEnd !== link.firstQF) return;                                       // it must have played THROUGH the end, not just appear past it
     if (!link.endSeen) { link.endSeen = link.tcAt; return; }          // first block past the line: wait for the next one
     if (link.tcAt === link.endSeen) return;                           // same block: still waiting
     link.endStopped = link.firstQF;
     var here = pos;
+    if (ep && ep.reset) {   // everything after the message is live: stop in the silence and go back to the top for the next service
+      ptLog("Past Stage Toss: ProTools stopped at " + fmtDur(Math.floor(here)) + " (silent) and went back to 0:00 (the song after the message is live)");
+      var lk1 = state.live && state.live.key, le1 = lk1 ? svcLogFor(lk1) : null; if (le1) le1.endPause = here;
+      ptSend(MMC_STOP, "Stop (silent spot after Stage Toss)", null, true);
+      setTimeout(function () { locateTo(0, "top of the session"); }, 700);
+      return;
+    }
     if (ep) {
       ptLog("Past Stage Toss: ProTools paused at " + fmtDur(Math.floor(here)) + " (silent) and cued " + ep.cueName + " at " + fmtDur(Math.floor(ep.cue)));
       var lk0 = state.live && state.live.key, le0 = lk0 ? svcLogFor(lk0) : null; if (le0) le0.endPause = here;
@@ -5958,7 +5972,7 @@ body.gr-mode .bd-night { display: none; }
   holdToFire($("bRepPlay"), function () { repAct($("bRepPlay")); });
   $("bRepPlay").addEventListener("click", function () { var el = this; if (!inServiceWindow(nowMs()) && Date.now() - (el._fired || 0) > 1500) repAct(el); });
   function renderRep() {
-    var ep = lastCalc && lastCalc.program !== "switch" && WEEK.endPause ? WEEK.endPause : null, bar = $("bRep");
+    var ep = lastCalc && lastCalc.program !== "switch" && WEEK.endPause && !WEEK.endPause.reset ? WEEK.endPause : null, bar = $("bRep");
     var pos = ep && link.out && !linkOff() ? ptPosNow() : null, mv = ptMoving(), show = false;
     if (pos !== null) {
       if (!mv && Math.abs(pos - ep.cue) < 1.5) show = "cued";
@@ -6897,7 +6911,10 @@ body.gr-mode .bd-night { display: none; }
     extra: [],
     toss: { "Communion": { ld: "Boone", note: "Underscore \u00b7 Sunday: same underscore, longer pastoral moment" } },
     rename: {
-      "Worship Reprise: When I Say Jesus": { n: "When I Say Jesus", key: "E", ldBy: [{ at: "17:00", lead: "Ady" }, { lead: "Ana" }], note: "Builds under Pastor Craig \u00b7 MD cues from Edmond Campus" }
+      "Keys Start": { n: "Keys: Spotify Pad", who: "Keys", line: "My world may be shaken, but my God is not!" },
+      "Band Walks Out": { n: "Band Walks Out", g: "cue", line: "In Lamentations 3, God\u2019s people were hurting" },
+      "Worship Reprise: When I Say Jesus": { n: "When I Say Jesus", key: "E", ldBy: [{ at: "17:00", lead: "Ady" }, { lead: "Ana" }], note: "Live (no tracks) \u00b7 builds under Pastor Craig on the Edmond MD\u2019s cues" },
+      "Chorus 2": { n: "Chorus 2 \u00b7 Full Band", g: "worship", line: "\u2026worthy of all my praise" }
     } };
   if (XMAS_ON) BAND_WEEK = XMAS_BAND;
   function bandFocus(now) {
