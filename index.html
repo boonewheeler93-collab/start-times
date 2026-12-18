@@ -1884,6 +1884,40 @@ body.tv-mode .vx-next { position: relative; }
 body:not(.tv-mode) .vx-slide { display: none; }
 
 body.tv-mode .vs-who { color: #6fe3ee; text-transform: none; letter-spacing: 0; }
+
+/* TV (#tv2 preview): the Green Room layout without the media player; the countdown card takes the whole left side */
+body.tv2-mode .bd-viz { display: none !important; }
+body.tv2-mode .bd-main { grid-template-columns: 1fr !important; grid-template-rows: 1fr !important; }
+body.tv2-mode .bd-list-wrap, body.tv2-mode .bd-now, body.tv2-mode .bd-at, body.tv2-mode .bd-slide { display: none !important; }
+body.tv2-mode .bd-hero { grid-column: 1 !important; grid-row: 1 !important; zoom: 2 !important; padding: 6px 20px 8px !important; }
+body.tv2-mode .bd-next-k { font-size: 2.1rem !important; }
+body.tv2-mode .bd-rib { zoom: 3 !important; margin: 0 0 2px; }
+body.tv2-mode .bd-rib-labels { height: 1.5em; }
+body.tv2-mode .bd-rib-labels span { font-size: 0.62rem; }
+body.tv2-mode .bd-rib-track { height: 12px; }
+body.tv2-mode .bd-rib-head { width: 3px; height: 19px; bottom: -4px; }
+body.tv2-mode .bd { padding-bottom: 96px !important; }   /* keeps the multiviewer's DESK label clear */
+body.tv2-mode .bd-hero { border-color: rgba(255,255,255,0.08) !important; }
+body.tv2-mode .bd-top { zoom: 1.8 !important; }
+body.tv2-mode .bd { gap: 10px !important; }
+body.tv2-mode .bd-droptake { position: fixed; inset: 0; border-radius: 0; zoom: 1; }
+.bd-then:empty { display: none; }
+.bd-then { display: flex; align-items: center; justify-content: center; gap: 0.5em; margin-top: 6px; font-size: 1.5rem; font-weight: 800; color: #eef1fb; white-space: nowrap; overflow: hidden; }
+.bd-then b[data-g] { color: var(--g); }
+.bd-then .bd-tag { font-size: 0.6em; }
+.bd-then .bd-ld { font-size: 0.85em; }
+.bd-then-t { font-family: var(--clockfont); font-weight: 700; color: #a6afcb; font-size: 0.9em; } .bd-then-t small { font-size: 0.6em; margin-left: 2px; }
+body.tv2-mode .bd-cd { line-height: 0.95; }
+body.tv2-mode .bd-hero { grid-row: 1 / span 2 !important; align-self: stretch !important; justify-content: center !important; position: relative; }
+body.tv2-mode .bd-a2hs, body.tv2-mode .bd-awake { display: none !important; }
+#bandView [data-g="drop"] { --g: #ff4d4d; --gbg: rgba(255,77,77,0.14); --gbd: rgba(255,77,77,0.55); }
+.bd-hero.far .bd-cd { color: #eef1fb; }
+.bd-ap { font-size: 0.32em; margin-left: 0.12em; font-weight: 700; color: #a6afcb; }
+.bd-droptake { position: absolute; inset: 0; z-index: 6; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: inherit;
+  background: radial-gradient(120% 90% at 50% 40%, #ff3b30, #b3140c); color: #fff; text-align: center; }
+.bd-droptake[hidden] { display: none; }
+.bdt-k { font-weight: 900; font-size: 2.2rem; letter-spacing: 0.04em; text-transform: uppercase; }
+.bdt-n { font-family: var(--clockfont); font-weight: 800; font-size: 9rem; line-height: 1; }
 </style>
 </head>
 <body>
@@ -2103,6 +2137,8 @@ body.tv-mode .vs-who { color: #6fe3ee; text-transform: none; letter-spacing: 0; 
       <div class="bd-cd" id="bdCd"></div>
       <div class="bd-line" id="bdLine"></div>
       <div class="bd-slide" id="bdSlide"></div>
+      <div class="bd-then" id="bdThen"></div>
+      <div class="bd-droptake" id="bdDropTake" hidden><div class="bdt-k">Drop Screen in</div><div class="bdt-n" id="bdDropN"></div></div>
       <div class="bd-at" id="bdAt"></div>
     </section>
     <section class="bd-viz" id="bdViz" aria-hidden="true" data-no-tc>
@@ -2482,7 +2518,7 @@ body.tv-mode .vs-who { color: #6fe3ee; text-transform: none; letter-spacing: 0; 
     });
     return k !== null && e !== null && e > k ? e - k : null;
   }
-  var APP_BUILD = "v222";
+  var APP_BUILD = "v223";
   function alignCueHeads() {
     Array.prototype.forEach.call(document.querySelectorAll(".cue-h"), function (h) {
       var card = h.closest(".b-right") || h.closest("section") || h.parentElement, rail = card && card.querySelector(".lcs-rail");
@@ -2499,7 +2535,7 @@ body.tv-mode .vs-who { color: #6fe3ee; text-transform: none; letter-spacing: 0; 
   (function titleCaseLabels() {
     var SEL = "h1, h2, h3, button, .b-lab, .modechip .mt, .ready-h, .ready-pill, .svc-chip, .reh-chip > span, .cued-t small, .b-times-h, .vx-next-k, .pill-s, .live-badge, summary, label.field-l, .field > label" +
       ", .lcs-label, .vt-n, .vx-chip, .vx-upd, .hero-label, label, th, td.dl, .lenlab, .ma-l, .tgt-k, .tgt-v, .sum > span, #bZone, .dl, td:first-child, .test-run > span, li:has(> .sw)" +
-      ", .bd-svc, .bd-n, .bd-next-k, .bd-now-n, .bd-sec, .bd-prog-t, .bd-tag, .vx-then-t, .vx-now-name, .bpn";
+      ", .bd-svc, .bd-n, .bd-next-k b, .bd-now-n, .bd-sec, .bd-prog-t, .bd-tag, .vx-then-t, .vx-now-name, .bpn";
     var MINOR = { a: 1, an: 1, the: 1, and: 1, but: 1, or: 1, nor: 1, for: 1, on: 1, at: 1, to: 1, from: 1, by: 1, of: 1, "in": 1, with: 1, as: 1, vs: 1, per: 1 };
     function fix(el) {
       if (el.closest("[data-no-tc]")) return;
@@ -6704,6 +6740,7 @@ body.tv-mode .vs-who { color: #6fe3ee; text-transform: none; letter-spacing: 0; 
       if (/begins now/i.test(n)) { out.push({ t: r.t, n: "Begins Now", cls: "pre", g: "worship", sec: "Worship" }); return; }
       if (r.song) { var si = pcSongInfo(n); out.push({ t: r.t, n: n, cls: "song", g: "worship", sec: "Worship", ld: r.ld, key: si && si.key, notes: si ? si.notes : [] }); return; }
       if (r.toss || /^toss:/i.test(n)) { var tn = n.replace(/^toss:\s*/i, ""), tw = wk && wk.toss && wk.toss[tn]; out.push({ t: r.t, n: tn, cls: "msg", g: "worship", sec: "Worship", ld: tw && tw.ld, notes: tw && tw.note ? [tw.note] : [] }); return; }
+      if (n === "Drop screen") { if (document.body.classList.contains("tv2-mode")) out.push({ t: r.t, n: "Drop Screen", cls: "stage", g: "drop", sec: "Worship" }); return; }
       if (n === "Final downbeat" || n === "Worship ends") { out.push({ t: r.t, n: "Final Downbeat", cls: "pre", g: "worship", sec: "Worship" }); return; }
       if (n === "Stagetime") {
         var sl = null; if (wk && wk.stageLead) wk.stageLead.forEach(function (x) { if (sl === null && (!x.at || parseDur(x.at) * 60 === focus.sv.sec || parseDur(x.at) === focus.sv.sec / 60)) sl = x.lead; });
@@ -6720,9 +6757,13 @@ body.tv-mode .vs-who { color: #6fe3ee; text-transform: none; letter-spacing: 0; 
     return out;
   }
   function bdFit(el) {
-    var gr = document.body.classList.contains("gr-mode"), box = el.parentNode, key = el.textContent.length + "|" + box.clientWidth + "|" + innerHeight + "|" + gr + "|" + (document.fonts && document.fonts.status);
+    var gr = document.body.classList.contains("gr-mode"), box = el.parentNode, key = el.textContent.length + "|" + box.clientWidth + "x" + box.clientHeight + "|" + innerHeight + "|" + gr + "|" + (($("bdThen") || {}).textContent || "").length + "|" + (document.fonts && document.fonts.status);
     if (el._fit === key) return; el._fit = key;
-    var max = gr ? 100 : 88;
+    var tv2 = document.body.classList.contains("tv2-mode"), max = tv2 ? 600 : gr ? 100 : 88;
+    if (tv2) {   // as large as the card allows: its height minus the NEXT and THEN lines
+      var bcs = getComputedStyle(box), room = box.clientHeight - parseFloat(bcs.paddingTop) - parseFloat(bcs.paddingBottom) - ($("bdNextK").offsetHeight || 0) - ($("bdThen").offsetHeight || 0) - 16;
+      max = Math.max(60, Math.floor(room / 0.95));
+    }
     el.style.fontSize = max + "px";
     var cs = getComputedStyle(box), w = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - (gr ? 24 : 8);
     if (el.scrollWidth > w) el.style.fontSize = Math.floor(max * w / el.scrollWidth) + "px";
@@ -7014,7 +7055,7 @@ body.tv-mode .vs-who { color: #6fe3ee; text-transform: none; letter-spacing: 0; 
     setHtml($("bdClock"), monoHtml(cp.t) + "<small>" + cp.ap + "</small>");
     if (!lastCalc || !lastCalc.svcs.length) { $("bdSvc").textContent = "No services scheduled"; return; }
     var focus = bandFocus(now0), bvf = viewPtFollow(focus, now0), now = bvf.now;   // follows ProTools in the set, rehearsals too
-    var svcT = (lastCalc.program === "switch" ? "SWITCH " : focus.sv.day + " ") + svcClock(focus.sv.sec) + (document.body.classList.contains("gr-mode") ? " \u00b7 Green Room" : " \u00b7 Band");
+    var svcT = (lastCalc.program === "switch" ? "SWITCH " : focus.sv.day + " ") + svcClock(focus.sv.sec) + (document.body.classList.contains("tv2-mode") ? "" : document.body.classList.contains("gr-mode") ? " \u00b7 Green Room" : " \u00b7 Band");
     if (bvf.reh) svcT = "Rehearsal \u00b7 " + svcT;
     if (DEMO_HP) svcT = "Test \u00b7 " + svcT;
     if ($("bdSvc").textContent !== svcT) $("bdSvc").textContent = svcT;
@@ -7064,18 +7105,33 @@ body.tv-mode .vs-who { color: #6fe3ee; text-transform: none; letter-spacing: 0; 
     var hero = $("bdHero"), nx = nextI >= 0 ? rows[nextI] : null;
     if (!nx) { $("bdNextK").textContent = "That\u2019s a wrap"; $("bdCd").textContent = ""; $("bdLine").textContent = ""; $("bdAt").textContent = ""; }
     else {
-      setHtml($("bdNextK"), '<span class="bd-tag">Next</span><b>' + esc(nx.n) + "</b>" + bdBadge(nx.badge) + (nx.key ? " \u00b7 key of " + esc(nx.key) : "") + " in");
-      var cdt = bdCount(nx.t - now), cdEl = $("bdCd"); if (cdEl.textContent !== cdt) cdEl.innerHTML = monoHtml(cdt);
+      var farK = nx.t - now > 3 * 3600000;
+      setHtml($("bdNextK"), '<span class="bd-tag">Next</span><b>' + esc(nx.n) + "</b>" + bdBadge(nx.badge) + (nx.key ? " \u00b7 Key of " + esc(nx.key) : "") + (farK ? " \u00b7 " + esc(new Date(nx.t).toLocaleDateString("en-US", { weekday: "long", timeZone: "America/Chicago" })) + " at" : " in"));
+      var far = nx.t - now > 3 * 3600000, cp0 = centralParts(nx.t);
+      var cdt = far ? cp0.t.replace(/:\d\d$/, "") + cp0.ap : bdCount(nx.t - now), cdEl = $("bdCd");
+      if (cdEl.textContent !== cdt) cdEl.innerHTML = far ? monoHtml(cp0.t.replace(/:\d\d$/, "")) + '<small class="bd-ap">' + cp0.ap + "</small>" : monoHtml(cdt);
+      hero.classList.toggle("far", far);
       bdFit(cdEl);
       var grm = document.body.classList.contains("gr-mode");
       var ln = nx.slide && !grm ? "When you see this slide" : nx.see ? "When you see the " + nx.see : nx.line ? "When you hear \u201c" + nx.line + "\u201d" : nx.see ? "When you see the " + nx.see : ""; if ($("bdLine").textContent !== ln) $("bdLine").textContent = ln;
       setHtml($("bdSlide"), slideHtml(nx, "hero"));
-      var at = "at " + msClock(nx.t) + (nx.line || nx.see ? " (about)" : ""); if ($("bdAt").textContent !== at) $("bdAt").textContent = at;
+      var farA = nx.t - now > 3 * 3600000, hrs = Math.round((nx.t - now) / 3600000);
+      var at = farA ? "in about " + (hrs >= 48 ? Math.round(hrs / 24) + " days" : hrs + " hours") : "at " + msClock(nx.t) + (nx.line || nx.see ? " (about)" : ""); if ($("bdAt").textContent !== at) $("bdAt").textContent = at;
       var left = nx.t - now, step = left <= 60000 ? "r" : left <= 120000 ? "o" : left <= 150000 ? "y" : "";
       if (hero.getAttribute("data-t") !== step) hero.setAttribute("data-t", step);
       if (hero.getAttribute("data-g") !== (nx.g || "msg")) hero.setAttribute("data-g", nx.g || "msg");
       var imp = /^(Countdown Starts|Stagetime|Band Walks Out|Live Keys|Keys: Spotify Pad|HANDS|HANDS Prayer)$/.test(nx.n) || (nx.g === "worship" && nx.sec === "Message");
       if (imp) hero.setAttribute("data-imp", ""); else hero.removeAttribute("data-imp");
+    }
+    // TV: one line for the cue after the next one
+    var thR = nextI >= 0 ? rows[nextI + 1] : null, thEl = $("bdThen");
+    if (thEl) setHtml(thEl, document.body.classList.contains("tv2-mode") && thR ? '<span class="bd-tag" data-g="' + (thR.g || "msg") + '">Then</span> <b data-g="' + (thR.g || "msg") + '">' + esc(thR.n) + "</b>" + (thR.ld ? ' <span class="bd-ld">' + esc(thR.ld) + "</span>" : "") + ' <span class="bd-then-t">' + monoHtml(msClock(thR.t).replace(/ (AM|PM)$/, "")) + "<small>" + (/PM$/.test(msClock(thR.t)) ? "PM" : "AM") + "</small></span>" : "");
+    // TV: the drop screen takes over the whole countdown card for its last 10 seconds
+    var dt = $("bdDropTake");
+    if (dt) {
+      var dropR = null; rows.forEach(function (r) { if (r.g === "drop") dropR = r; });
+      var dl = dropR ? (dropR.t - now) / 1000 : 99, takeOn = document.body.classList.contains("tv2-mode") && dl <= 10 && dl > -2;
+      dt.hidden = !takeOn; if (takeOn) { var dn = String(Math.max(0, Math.ceil(dl))); if ($("bdDropN").textContent !== dn) $("bdDropN").textContent = dn; }
     }
     // how long left in the message, and the Now card
     var mi = -1; rows.forEach(function (r, j) { if (r.msg0) mi = j; });
@@ -7210,12 +7266,14 @@ body.tv-mode .vs-who { color: #6fe3ee; text-transform: none; letter-spacing: 0; 
   setInterval(renderBand, 250);
   function viewHash() { return /^#tv$/i.test(location.hash) ? "#tv" : /^#watch$/i.test(location.hash) ? "#watch" : "#view"; }
   function applyViewMode() {
-    var tv = /^#tv$/i.test(location.hash), watch = /^#watch$/i.test(location.hash), gr = /^#greenroom$/i.test(location.hash), band = gr || /^#band$/i.test(location.hash);
+    var tv2 = /^#tv2$/i.test(location.hash);
+    var tv = /^#tv$/i.test(location.hash), watch = /^#watch$/i.test(location.hash), gr = tv2 || /^#greenroom$/i.test(location.hash), band = gr || /^#band$/i.test(location.hash);
     document.body.classList.toggle("band-mode", band);
     document.body.classList.toggle("gr-mode", gr);
+    document.body.classList.toggle("tv2-mode", tv2);
     if (band) $("bdCd")._fit = null;
     $("bandView").hidden = !band;
-    if (band) { if (booth.open) closeBooth(); $("viewer").hidden = true; document.title = (gr ? "Green Room" : "Band") + " \u00b7 Start Times"; bdHomeScreen(gr); bdWake(); grScale(); if (DEMO_HP) compute(); renderBand(); return; }
+    if (band) { if (booth.open) closeBooth(); $("viewer").hidden = true; document.title = (tv2 ? "TV" : gr ? "Green Room" : "Band") + " \u00b7 Start Times"; bdHomeScreen(gr); bdWake(); grScale(); if (DEMO_HP) compute(); renderBand(); return; }
     var on = !!window.START_TIMES_VIEW || /^#view$/i.test(location.hash) || tv || watch;
     document.body.classList.toggle("view-mode", on);
     document.body.classList.toggle("tv-mode", tv);
