@@ -14,6 +14,8 @@ AUTH = "Basic " + base64.b64encode(f"{APP_ID}:{SECRET}".encode()).decode()
 WANT = {
     "weekend": {"names": ["northland | weekend", "northland weekend"], "id": None},
     "switch": {"names": ["switch"], "id": "1069572"},
+    # special services (Christmas, Easter...) live in Northland | Events; the app uses this plan during those dates
+    "christmas": {"names": ["northland | events"], "id": "913226"},
 }
 
 
