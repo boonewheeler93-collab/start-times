@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-17T22:33:17Z",
+  "updated": "2026-12-18T09:26:06Z",
   "weekend": {
     "plan_id": "93135716",
     "title": "Pour Out Your Heart",
@@ -199,13 +199,13 @@
     }
   },
   "switch": {
-    "plan_id": "93362162",
-    "title": "SWITCH WORSHIP NIGHT",
-    "series": "Worship Night",
-    "dates": "December 16, 2026",
-    "sort_date": "2026-12-16T19:00:00Z",
+    "plan_id": "93362166",
+    "title": null,
+    "series": null,
+    "dates": "January 6, 2027",
+    "sort_date": "2027-01-06T19:00:00Z",
     "times": [
-      "2026-12-17T01:00:00Z"
+      "2027-01-07T01:00:00Z"
     ],
     "items": [
       {
@@ -229,17 +229,6 @@
         "key": null,
         "notes": [],
         "lead": null
-      },
-      {
-        "title": "Goodbye Yesterday",
-        "type": "song",
-        "section": "Worship",
-        "length": 297,
-        "position": "during",
-        "description": "+ Boone / Kennedy",
-        "key": "G",
-        "notes": [],
-        "lead": "Boone / Kennedy"
       },
       {
         "title": "Welcome",
@@ -266,51 +255,18 @@
         "lead": null
       },
       {
-        "title": "AMAZING!",
-        "type": "song",
-        "section": "Opener/Introduction",
-        "length": 264,
-        "position": "during",
-        "description": "+ Boone / Kari",
-        "key": "G",
-        "notes": [],
-        "lead": "Boone / Kari"
-      },
-      {
-        "title": "Pastoral Moment",
+        "title": "BEGINS NOW",
         "type": "item",
-        "section": "Opener/Introduction",
-        "length": 30,
+        "section": "Worship",
+        "length": 60,
         "position": "during",
-        "description": "+ Ana",
+        "description": "ProTools",
         "key": null,
         "notes": [],
-        "lead": "Ana"
+        "lead": null
       },
       {
-        "title": "O Come All Ye Faithful (His Name Shall Be)",
-        "type": "song",
-        "section": "Opener/Introduction",
-        "length": 372,
-        "position": "during",
-        "description": "+ Ana",
-        "key": "D",
-        "notes": [],
-        "lead": "Ana"
-      },
-      {
-        "title": "Holy Forever",
-        "type": "song",
-        "section": "Opener/Introduction",
-        "length": 503,
-        "position": "during",
-        "description": "+ Boone / Kari / James",
-        "key": "D",
-        "notes": [],
-        "lead": "Boone / Kari / James"
-      },
-      {
-        "title": "Transition out of Worship / Stage Time",
+        "title": "Transition out of Worship",
         "type": "item",
         "section": "STAGETIME",
         "length": 90,
@@ -321,12 +277,39 @@
         "lead": null
       },
       {
-        "title": "LIVE MESSAGE",
+        "title": "Switch 300",
+        "type": "item",
+        "section": "STAGETIME",
+        "length": 180,
+        "position": "during",
+        "description": "Purpose:\r\n+ Cast vision for why Switch exists\r\n+ Acknowledge challenge from last week\r\n+ Cast vision for challenge this week\r\n+ Set up the message",
+        "key": null,
+        "notes": [],
+        "lead": null
+      },
+      {
+        "title": "Offering + Videos",
+        "type": "item",
+        "section": "STAGETIME",
+        "length": 120,
+        "position": "during",
+        "description": "Purpose:\r\n+ Answer the question, “Why do we give?”\r\n+ Build the culture of irrational generosity\r\n+ Teach the tithe and offering",
+        "key": null,
+        "notes": [
+          {
+            "category": "Video",
+            "content": "ProPresenter "
+          }
+        ],
+        "lead": null
+      },
+      {
+        "title": "MESSAGE VIDEO",
         "type": "item",
         "section": "Message (15-20 Minutes)",
-        "length": 600,
+        "length": 1200,
         "position": "during",
-        "description": "+ Krysten LIVE (Floor)\n- Boone Keys whole time",
+        "description": "The video will lead through the challenge and the call. Be on stage ready to receive hands. ",
         "key": null,
         "notes": [
           {
@@ -335,39 +318,6 @@
           }
         ],
         "lead": null
-      },
-      {
-        "title": "At The Altar (Keys Only)",
-        "type": "song",
-        "section": "WORSHIP",
-        "length": 437,
-        "position": "during",
-        "description": "+ Ana / Boone\n* Acoustic / Keys from floor",
-        "key": "D",
-        "notes": [],
-        "lead": "Ana / Boone"
-      },
-      {
-        "title": "HANDS",
-        "type": "item",
-        "section": "WORSHIP",
-        "length": 0,
-        "position": "during",
-        "description": null,
-        "key": null,
-        "notes": [],
-        "lead": null
-      },
-      {
-        "title": "Gratitude",
-        "type": "song",
-        "section": "WORSHIP",
-        "length": 333,
-        "position": "during",
-        "description": "+ Boone / Kari\n* Start Acoustic, build band\n* BAND UP BEFORE BRIDGES - SLOWLY BUILD BIG",
-        "key": "C",
-        "notes": [],
-        "lead": "Boone / Kari"
       },
       {
         "title": "Momentum/Next Steps",
@@ -417,6 +367,211 @@
     "service_type": {
       "id": "1069572",
       "name": "Northland | Switch"
+    }
+  },
+  "christmas": {
+    "plan_id": "93362243",
+    "title": "Christmas 2026",
+    "series": "Christmas 2026",
+    "dates": "December 22, 23 & 24, 2026",
+    "sort_date": "2026-12-22T18:00:00Z",
+    "times": [
+      "2026-12-23T00:00:00Z",
+      "2026-12-23T23:30:00Z",
+      "2026-12-24T01:00:00Z",
+      "2026-12-24T19:00:00Z",
+      "2026-12-24T20:30:00Z",
+      "2026-12-24T22:00:00Z",
+      "2026-12-24T23:30:00Z"
+    ],
+    "items": [
+      {
+        "title": "NOTES",
+        "type": "item",
+        "section": "P R E - E X P E R I E N C E",
+        "length": 0,
+        "position": "during",
+        "description": "VOCALS: \nTara - 23 & 24\n",
+        "key": null,
+        "notes": [],
+        "lead": null
+      },
+      {
+        "title": "COUNTDOWN",
+        "type": "item",
+        "section": "P R E - E X P E R I E N C E",
+        "length": 600,
+        "position": "pre",
+        "description": "** START TIME // ",
+        "key": null,
+        "notes": [
+          {
+            "category": "LeadLight",
+            "content": "---"
+          },
+          {
+            "category": "Who",
+            "content": "---"
+          }
+        ],
+        "lead": null
+      },
+      {
+        "title": "Walk In: \"Santa, Can't You Hear Me\" - Kelly Clarkson & Ariana Grande",
+        "type": "item",
+        "section": "WALK-IN",
+        "length": 243,
+        "position": "during",
+        "description": "+ Ana / Jill\n* BGVS",
+        "key": null,
+        "notes": [],
+        "lead": null
+      },
+      {
+        "title": "LC Begins Now",
+        "type": "item",
+        "section": "WORSHIP",
+        "length": 40,
+        "position": "during",
+        "description": null,
+        "key": null,
+        "notes": [],
+        "lead": null
+      },
+      {
+        "title": "Hark! The Herald/ Thank God I'm Free",
+        "type": "song",
+        "section": "WORSHIP",
+        "length": 301,
+        "position": "during",
+        "description": "+ Ana / Tara / \n\n- 128 bpm (Number Chart in Plan Files)",
+        "key": "E",
+        "notes": [],
+        "lead": "Ana / Tara /"
+      },
+      {
+        "title": "The Joy / Joy To The World",
+        "type": "song",
+        "section": "WORSHIP",
+        "length": 341,
+        "position": "during",
+        "description": "+ Kari / Boone",
+        "key": "E",
+        "notes": [],
+        "lead": "Kari / Boone"
+      },
+      {
+        "title": "Pastoral Moment",
+        "type": "item",
+        "section": "WORSHIP",
+        "length": 30,
+        "position": "during",
+        "description": null,
+        "key": null,
+        "notes": [],
+        "lead": null
+      },
+      {
+        "title": "O Come O Come Emmanuel (The Lord Is With Me)",
+        "type": "song",
+        "section": "WORSHIP",
+        "length": 357,
+        "position": "during",
+        "description": "+ Boone",
+        "key": "G#m",
+        "notes": [],
+        "lead": "Boone"
+      },
+      {
+        "title": "O Come All Ye Faithful (His Name Shall Be)",
+        "type": "song",
+        "section": "WORSHIP",
+        "length": 372,
+        "position": "during",
+        "description": "+ Jill\n",
+        "key": "E",
+        "notes": [],
+        "lead": "Jill"
+      },
+      {
+        "title": "Offering + Stage Time",
+        "type": "item",
+        "section": "S T A G E  T I M E",
+        "length": 300,
+        "position": "during",
+        "description": "** Promo Videos following Offering Prayer\r\n** Bands remain under Campus Pastor up until Offering Videos begin",
+        "key": null,
+        "notes": [],
+        "lead": null
+      },
+      {
+        "title": "Message •",
+        "type": "item",
+        "section": "M E S S A G E",
+        "length": 2160,
+        "position": "during",
+        "description": "* Pastor Craig",
+        "key": null,
+        "notes": [
+          {
+            "category": "LeadLight",
+            "content": "---"
+          },
+          {
+            "category": "Who",
+            "content": "Craig"
+          }
+        ],
+        "lead": null
+      },
+      {
+        "title": "O Holy Night (Full Band)",
+        "type": "song",
+        "section": "M E S S A G E",
+        "length": 512,
+        "position": "during",
+        "description": "+ \n",
+        "key": "G",
+        "notes": [],
+        "lead": null
+      },
+      {
+        "title": "SILENT NIGHT (G)",
+        "type": "item",
+        "section": "C L O S E",
+        "length": 300,
+        "position": "during",
+        "description": "+ Boone / Ana\n* Staff",
+        "key": null,
+        "notes": [],
+        "lead": null
+      },
+      {
+        "title": "Whoever Finds God Finds Life",
+        "type": "item",
+        "section": "C L O S E",
+        "length": 30,
+        "position": "during",
+        "description": "CP's",
+        "key": null,
+        "notes": [],
+        "lead": null
+      },
+      {
+        "title": "Lobby Playlist",
+        "type": "item",
+        "section": "C L O S E",
+        "length": 30,
+        "position": "during",
+        "description": "** Spotify ",
+        "key": null,
+        "notes": [],
+        "lead": null
+      }
+    ],
+    "service_type": {
+      "id": "913226",
+      "name": "Northland | Events"
     }
   }
 }
