@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-18T09:26:06Z",
+  "updated": "2026-12-18T09:31:00Z",
   "weekend": {
     "plan_id": "93135716",
     "title": "Pour Out Your Heart",
@@ -425,7 +425,7 @@
         "description": "+ Ana / Jill\n* BGVS",
         "key": null,
         "notes": [],
-        "lead": null
+        "lead": "Ana / Jill"
       },
       {
         "title": "LC Begins Now",
@@ -544,7 +544,7 @@
         "description": "+ Boone / Ana\n* Staff",
         "key": null,
         "notes": [],
-        "lead": null
+        "lead": "Boone / Ana"
       },
       {
         "title": "Whoever Finds God Finds Life",
