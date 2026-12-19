@@ -2484,11 +2484,11 @@ body.gr-mode .bd-night { display: none; }
     endPause: { at: 1640.000, reset: true },
     msgParts: [
       { name: "Message Start", at: "0:00" },
-      { name: "Keys Start", at: "23:30", line: "My world may be shaken, but my God is not!" },
-      { name: "Band Walks Out", at: "24:15", line: "In Lamentations 3, God\u2019s people were hurting" },
-      { name: "Worship Reprise: When I Say Jesus", at: "34:00", line: "Edmond MD\u2019s cue (live, builds under Pastor Craig)", see: true },
-      { name: "Chorus 2", at: "36:00", line: "\u2026worthy of all my praise" },
-      { name: "Reprise Ends", at: "39:40" }
+      { name: "Keys Start", at: "19:35", line: "My world may be shaken, but my God is not!" },
+      { name: "Band Walks Out", at: "20:13", line: "In Lamentations 3, God\u2019s people were hurting" },
+      { name: "Worship Reprise: When I Say Jesus", at: "26:44", line: "Edmond MD\u2019s cue (live, builds under Pastor Craig)", see: true },
+      { name: "Chorus 2", at: "29:57", line: "\u2026worthy of all my praise" },
+      { name: "Reprise Ends", at: "36:23" }
     ] };
   // Begins Now leads into the first song by 27.2 s this week
   if (state.weekB2f !== "2026-11-28") { state.b2f = "0:27"; state.weekB2f = "2026-11-28"; }
@@ -2624,14 +2624,15 @@ body.gr-mode .bd-night { display: none; }
   // Sunday's reprise clip runs 2:36 (32:56.642 to END 35:32.317), so it ends about 30:13 after Message Start
   // 12/19-20: video message (Pastor Craig, 36:00); When I Say Jesus builds under him near the end (MD cues from Edmond Campus).
   // Estimates from Planning Center until there are Resi times.
-  // 12/19-20: video message (Pastor Craig, 36:00). Estimates from the message notes until the Resi cue sheet comes in.
-  var WEEK_RESI = { id: "2026-12-19-resi1", newWeek: true, msgParts: [
+  // 12/19-20: video message (Pastor Craig). Resi (Saturday): MSG START 0:00, REPRISE 26:44, MSG END 29:57, KEYS END 36:23.
+  // Spotify keys and the band walk-out aren't on the Resi sheet: estimated from the message notes, scaled to the 29:57 message.
+  var WEEK_RESI = { id: "2026-12-19-resi2", newWeek: true, msgParts: [
     { name: "Message Start", at: "0:00" },
-    { name: "Keys Start", at: "23:30", line: "My world may be shaken, but my God is not!" },
-    { name: "Band Walks Out", at: "24:15", line: "In Lamentations 3, God\u2019s people were hurting" },
-    { name: "Worship Reprise: When I Say Jesus", at: "34:00", line: "Edmond MD\u2019s cue (live, builds under Pastor Craig)", see: true },
-    { name: "Chorus 2", at: "36:00", line: "\u2026worthy of all my praise" },
-    { name: "Reprise Ends", at: "39:40" }
+    { name: "Keys Start", at: "19:35", line: "My world may be shaken, but my God is not!" },
+    { name: "Band Walks Out", at: "20:13", line: "In Lamentations 3, God\u2019s people were hurting" },
+    { name: "Worship Reprise: When I Say Jesus", at: "26:44", line: "Edmond MD\u2019s cue (live, builds under Pastor Craig)", see: true },
+    { name: "Chorus 2", at: "29:57", line: "\u2026worthy of all my praise" },
+    { name: "Reprise Ends", at: "36:23" }
   ] };
   if (XMAS_ON) WEEK_RESI = XMAS_RESI;
   if (state.weekResi !== WEEK_RESI.id) {
@@ -2652,7 +2653,7 @@ body.gr-mode .bd-night { display: none; }
     });
     return k !== null && e !== null && e > k ? e - k : null;
   }
-  var APP_BUILD = "v227";
+  var APP_BUILD = "v228";
   function alignCueHeads() {
     Array.prototype.forEach.call(document.querySelectorAll(".cue-h"), function (h) {
       var card = h.closest(".b-right") || h.closest("section") || h.parentElement, rail = card && card.querySelector(".lcs-rail");
