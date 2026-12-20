@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-19T20:25:52Z",
+  "updated": "2026-12-20T12:37:00Z",
   "weekend": {
     "plan_id": "93135716",
     "title": "Pour Out Your Heart",
@@ -62,10 +62,10 @@
         "section": "WALK-IN SONG",
         "length": 251,
         "position": "during",
-        "description": "+ Ady / Boone\n* BGVS",
+        "description": "+ Boone / Kari / Ana \n* BGVS",
         "key": null,
         "notes": [],
-        "lead": "Ady / Boone"
+        "lead": "Boone / Kari / Ana"
       },
       {
         "title": "BEGINS NOW",
@@ -140,9 +140,9 @@
         "title": "Video Message • ",
         "type": "item",
         "section": "M E S S A G E",
-        "length": 2160,
+        "length": 1797,
         "position": "during",
-        "description": "* Pastor Craig\n* Spotify keys: \"Tell yourself... My world may be shaken, but my God is not!\" (~23:30)\n* Band walks out: \"In Lamentations 3, God's people were hurting, they'd lost so much\" (~24:15)\n* When I Say Jesus builds under Pastor Craig on the Edmond MD's cues (~34:00), Chorus 2 as he finishes \"...worthy of all my praise\" (~36:00)\n* Times are estimates until the Resi cue sheet",
+        "description": "* Pastor Craig\n* Spotify keys: \"Tell yourself... My world may be shaken, but my God is not!\" (~19:35, estimate)\n* Band walks out: \"In Lamentations 3, God's people were hurting, they'd lost so much\" (~20:13, estimate)\n* When I Say Jesus builds under Pastor Craig on the Edmond MD's cues at 26:44 (Resi REPRISE), Chorus 2 as he finishes \"...worthy of all my praise\" at 29:57 (Resi MSG END)\n* Song and keys end at 36:23 (Resi KEYS END)",
         "key": null,
         "notes": [
           {
@@ -160,7 +160,7 @@
         "title": "When I Say Jesus",
         "type": "song",
         "section": "M E S S A G E",
-        "length": 338,
+        "length": 386,
         "position": "during",
         "description": "+ Ady (SAT) / Ana (SUN)\n* Build under Pastor Craig with MD cues from Edmond Campus>Chorus 2>Rest of song\n* Live band, no tracks (the stems in the ProTools session are for rehearsal only)",
         "key": "E",
