@@ -2006,6 +2006,12 @@ body.theme-bridge .mono-c { margin: 0 0.02em; }
 .bd-night { font: inherit; font-size: 0.95em; line-height: 1; width: 1.9em; height: 1.9em; border-radius: 50%; border: 1px solid rgba(255,255,255,0.22); background: transparent; color: inherit; opacity: 0.75; }
 .bd-night.on { opacity: 1; background: rgba(255,255,255,0.14); }
 body.gr-mode .bd-night { display: none; }
+
+/* ===== lite mode (Fire TV and other low-power screens): no blur, glow, snow or decorative animation ===== */
+html.lite *, html.lite *::before, html.lite *::after { animation: none !important; transition: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+html.lite .comet, html.lite canvas.snow { display: none !important; }
+html.lite .bd-hero, html.lite .bd-row, html.lite .bd-now, html.lite .xp, html.lite .xp *, html.lite .bd-viz { box-shadow: none !important; filter: none !important; }
+html.lite .bd-cd, html.lite #vNextCd { filter: none !important; }
 </style>
 </head>
 <body>
@@ -2654,7 +2660,7 @@ body.gr-mode .bd-night { display: none; }
     });
     return k !== null && e !== null && e > k ? e - k : null;
   }
-  var APP_BUILD = "v229";
+  var APP_BUILD = "v230";
   function alignCueHeads() {
     Array.prototype.forEach.call(document.querySelectorAll(".cue-h"), function (h) {
       var card = h.closest(".b-right") || h.closest("section") || h.parentElement, rail = card && card.querySelector(".lcs-rail");
@@ -6221,7 +6227,7 @@ body.gr-mode .bd-night { display: none; }
     var last = 0;
     (function frame(ts) {
       requestAnimationFrame(frame);
-      if (!document.body.classList.contains("theme-bridge") || ts - last < 40) return; last = ts;
+      if (LITE || !document.body.classList.contains("theme-bridge") || ts - last < 40) return; last = ts;
       flakes.forEach(function (f) { f.y += f.v; f.w += 0.015; if (f.y > 1.02) { f.y = -0.02; f.x = Math.random(); } });
       document.querySelectorAll("canvas.snow").forEach(function (c) {
         var root = c.parentNode; if (!root || root.hidden) return;
@@ -6232,12 +6238,23 @@ body.gr-mode .bd-night { display: none; }
       });
     })(0);
   })();
+  // LITE MODE: low-power screens (Fire TV, or ?lite=1) get the same layout with far less animation
+  var LITE = (function () {
+    try {
+      var q = new URLSearchParams(location.search).get("lite");
+      if (q === "1" || q === "0") localStorage.setItem("st-lite", q);
+      var v = localStorage.getItem("st-lite");
+      if (v === "1") return true; if (v === "0") return false;
+    } catch (e) {}
+    return /\bAFT[A-Z0-9]|Silk\/|AmazonWebAppPlatform|\bKFTV|Fire TV/i.test(navigator.userAgent || "");
+  })();
+  if (LITE) document.documentElement.classList.add("lite");
   // CLEAN ADDRESS: after a load or an automatic refresh, show the plain link (tv.html, band.html...) without cache-busting numbers.
   // The real page is index.html; each short link forwards here, so reloading the short link still opens the newest version.
   (function tidyAddress() {
     try {
       nightPref();   // a ?night= setting is saved before it's tidied away
-      var q = new URLSearchParams(location.search); ["v", "live", "build", "night"].forEach(function (k) { q.delete(k); });
+      var q = new URLSearchParams(location.search); ["v", "live", "build", "night", "lite"].forEach(function (k) { q.delete(k); });
       var dir = location.pathname.replace(/[^/]*$/, ""), h = location.hash.toLowerCase();
       var nice = { "#tv": "tv.html", "#tv2": "tv.html", "#greenroom": "greenroom.html", "#band": "band.html", "#booth": "booth.html", "#watch": "watch.html" }[h];
       var url = q.toString() ? dir + "?" + q.toString() + location.hash : nice ? dir + nice + location.hash : dir + location.hash;
@@ -7236,10 +7253,11 @@ body.gr-mode .bd-night { display: none; }
     var NAMES = { tunnel: "Tunnel", bars: "Bars & Waves", ripples: "Ripples", starfield: "Starfield", plasma: "Plasma", aurora: "Aurora", ribbons: "Ribbons" };
     function frame(ts) {
       requestAnimationFrame(frame);
-      if (!document.body.classList.contains("gr-mode") || ts - last < 33) return;   // about 30 frames a second, Green Room only
+      if (!document.body.classList.contains("gr-mode") || ts - last < (LITE ? 83 : 33)) return;   // about 30 frames a second (12 in lite mode), Green Room only
       last = ts;
       var w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return;
-      if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; off.width = Math.max(1, Math.round(w / 2)); off.height = Math.max(1, Math.round(h / 2)); }
+      if (LITE) { w = Math.round(w / 2); h = Math.round(h / 2); }
+      if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; var dv = LITE ? 2 : 2; off.width = Math.max(1, Math.round(w / dv)); off.height = Math.max(1, Math.round(h / dv)); if (LITE && !oc._noGlow) { try { Object.defineProperty(oc, "shadowBlur", { get: function () { return 0; }, set: function () {} }); oc._noGlow = true; } catch (e) {} } }
       var st = bdVizState || {}, want = VIZC[st.g] || VIZC.pre;
       for (var c = 0; c < 3; c++) col[c] += (want[c] - col[c]) * 0.05;          // ease into the new section's color
       if (st.mode && st.mode !== mode && DRAW[st.mode]) { mode = st.mode; stars = []; rings = []; }   // the old picture fades out under the new one
