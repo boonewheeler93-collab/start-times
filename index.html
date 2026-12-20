@@ -2551,6 +2551,7 @@ html.lite .bd-cd, html.lite #vNextCd { filter: none !important; }
   var XMAS_BAND = { week: "2026-12-22a", extra: [],
     toss: {},
     rename: {
+      "Hark! The Herald / Thank God I'm Free": { n: "Hark! The Herald / Thank God I\u2019m Free", key: "E", ldBy: [{ at: "18:00", lead: "Ana" }, { lead: "Ana / Tara" }] },
       "Worship Reprise: O Holy Night / Holy Forever": { n: "O Holy Night / Holy Forever", key: "G", note: "Full band after the message" },
       "Close": { n: "Close: Silent Night", g: "msg", ldBy: [{ lead: "Boone / Ana" }], note: "Key of G \u00b7 Staff" }
     } };
@@ -2660,7 +2661,7 @@ html.lite .bd-cd, html.lite #vNextCd { filter: none !important; }
     });
     return k !== null && e !== null && e > k ? e - k : null;
   }
-  var APP_BUILD = "v230";
+  var APP_BUILD = "v231";
   function alignCueHeads() {
     Array.prototype.forEach.call(document.querySelectorAll(".cue-h"), function (h) {
       var card = h.closest(".b-right") || h.closest("section") || h.parentElement, rail = card && card.querySelector(".lcs-rail");
@@ -2758,7 +2759,11 @@ html.lite .bd-cd, html.lite #vNextCd { filter: none !important; }
   // which set of services the app is running: SWITCH Monday to Wednesday, the weekend Thursday to Sunday (tabs override)
   var progManual = null;
   // CHRISTMAS SERVICES (Dec 21-24): the weekend program runs with the Christmas session, services and plan
-  function xmasWindow() { var ct = new Date(new Date(Date.now() + (+state.clockOff || 0)).toLocaleString("en-US", { timeZone: "America/Chicago" })); return ct.getFullYear() === 2026 && ct.getMonth() === 11 && ct.getDate() >= 21 && ct.getDate() <= 24; }
+  function xmasWindow() {   // from 2:30 PM Sunday Dec 20 (after the last weekend service) through Thursday Dec 24
+    var ct = new Date(new Date(Date.now() + (+state.clockOff || 0)).toLocaleString("en-US", { timeZone: "America/Chicago" })), d = ct.getDate();
+    if (ct.getFullYear() !== 2026 || ct.getMonth() !== 11) return false;
+    return (d === 20 && ct.getHours() * 60 + ct.getMinutes() >= 870) || (d >= 21 && d <= 24);
+  }
   var XMAS_SVCS = [{ day: "Tuesday", time: "18:00" }, { day: "Wednesday", time: "17:30" }, { day: "Wednesday", time: "19:00" },
     { day: "Thursday", time: "13:00" }, { day: "Thursday", time: "14:30" }, { day: "Thursday", time: "16:00" }, { day: "Thursday", time: "17:30" }];
   function autoProg() { if (XMAS_ON) return "weekend"; var d = new Date(Date.now() + (+state.clockOff || 0)).getDay(); return d >= 1 && d <= 3 ? "switch" : "weekend"; }
