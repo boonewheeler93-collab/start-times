@@ -1962,6 +1962,7 @@ body.theme-bridge[data-sec="pre"] .kn.c { background-image: url("data:image/svg+
 /* room inside the border */
 body.theme-bridge .booth { padding: calc(env(safe-area-inset-top, 0px) + 32px) 34px calc(env(safe-area-inset-bottom, 0px) + 34px); }
 body.theme-bridge.gr-mode .bd { padding: 52px 56px 50px !important; }
+body.theme-bridge.tv2-mode .bd { padding-bottom: 104px !important; }
 body.theme-bridge:not(.gr-mode) .bd { padding-left: 18px; padding-right: 18px; padding-top: 18px; }
 body.theme-bridge.tv-mode #viewer { padding: 34px; box-sizing: border-box; }
 /* cards: solid, a step deeper than the background, with a cream hairline */
@@ -2653,7 +2654,7 @@ body.gr-mode .bd-night { display: none; }
     });
     return k !== null && e !== null && e > k ? e - k : null;
   }
-  var APP_BUILD = "v228";
+  var APP_BUILD = "v229";
   function alignCueHeads() {
     Array.prototype.forEach.call(document.querySelectorAll(".cue-h"), function (h) {
       var card = h.closest(".b-right") || h.closest("section") || h.parentElement, rail = card && card.querySelector(".lcs-rail");
@@ -6231,6 +6232,18 @@ body.gr-mode .bd-night { display: none; }
       });
     })(0);
   })();
+  // CLEAN ADDRESS: after a load or an automatic refresh, show the plain link (tv.html, band.html...) without cache-busting numbers.
+  // The real page is index.html; each short link forwards here, so reloading the short link still opens the newest version.
+  (function tidyAddress() {
+    try {
+      nightPref();   // a ?night= setting is saved before it's tidied away
+      var q = new URLSearchParams(location.search); ["v", "live", "build", "night"].forEach(function (k) { q.delete(k); });
+      var dir = location.pathname.replace(/[^/]*$/, ""), h = location.hash.toLowerCase();
+      var nice = { "#tv": "tv.html", "#tv2": "tv.html", "#greenroom": "greenroom.html", "#band": "band.html", "#booth": "booth.html", "#watch": "watch.html" }[h];
+      var url = q.toString() ? dir + "?" + q.toString() + location.hash : nice ? dir + nice + location.hash : dir + location.hash;
+      if (url !== location.pathname + location.search + location.hash) history.replaceState(history.state, "", url);
+    } catch (e) {}
+  })();
   // GREEN ROOM MESSAGE: shows on the Green Room's visualizer for 30 seconds
   var GRM_SECS = 30;
   function grmSend(text) {
@@ -7486,8 +7499,8 @@ body.gr-mode .bd-night { display: none; }
   setInterval(renderBand, 250);
   function viewHash() { return /^#tv$/i.test(location.hash) ? "#tv" : /^#watch$/i.test(location.hash) ? "#watch" : "#view"; }
   function applyViewMode() {
-    var tv2 = /^#tv2$/i.test(location.hash);
-    var tv = /^#tv$/i.test(location.hash), watch = /^#watch$/i.test(location.hash), gr = tv2 || /^#greenroom$/i.test(location.hash), band = gr || /^#band$/i.test(location.hash);
+    var tv2 = /^#tv2?$/i.test(location.hash);
+    var tv = /^#tvclassic$/i.test(location.hash), watch = /^#watch$/i.test(location.hash), gr = tv2 || /^#greenroom$/i.test(location.hash), band = gr || /^#band$/i.test(location.hash);
     document.body.classList.toggle("band-mode", band);
     document.body.classList.toggle("gr-mode", gr);
     document.body.classList.toggle("tv2-mode", tv2);
