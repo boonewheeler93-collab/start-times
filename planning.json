@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-20T16:23:33Z",
+  "updated": "2026-12-21T20:29:22Z",
   "weekend": {
     "plan_id": "93135716",
     "title": "Pour Out Your Heart",
@@ -528,12 +528,12 @@
         "title": "O Holy Night (Full Band)",
         "type": "song",
         "section": "M E S S A G E",
-        "length": 308,
+        "length": 180,
         "position": "during",
-        "description": "+ \n",
+        "description": "+ Ana\n",
         "key": "G",
         "notes": [],
-        "lead": null
+        "lead": "Ana"
       },
       {
         "title": "SILENT NIGHT (G)",
@@ -567,6 +567,17 @@
         "key": null,
         "notes": [],
         "lead": null
+      },
+      {
+        "title": "HANDS",
+        "type": "item",
+        "section": "C L O S E",
+        "length": 60,
+        "position": "during",
+        "description": "+ Mike",
+        "key": null,
+        "notes": [],
+        "lead": "Mike"
       }
     ],
     "service_type": {
