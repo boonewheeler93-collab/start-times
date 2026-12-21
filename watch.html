@@ -8,7 +8,7 @@
 <style>html,body{margin:0;background:#060914;color:#a6afcb;font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}p{text-align:center;margin-top:40vh}</style>
 <script>
   // always open the newest version of the watch view
-  location.replace("./?live=" + Date.now() + "#watch");
+  location.replace("./?live=" + Date.now() + (location.search ? "&" + location.search.slice(1) : "") + "#watch");   // keeps settings like ?lite=1, ?night=1, ?diag=1
 </script>
 </head>
 <body><p>Loading…</p></body>
