@@ -2012,6 +2012,15 @@ html.lite *, html.lite *::before, html.lite *::after { animation: none !importan
 html.lite .comet, html.lite canvas.snow { display: none !important; }
 html.lite .bd-hero, html.lite .bd-row, html.lite .bd-now, html.lite .xp, html.lite .xp *, html.lite .bd-viz { box-shadow: none !important; filter: none !important; }
 html.lite .bd-cd, html.lite #vNextCd { filter: none !important; }
+
+#fsHint { position: fixed; left: 50%; bottom: 6%; transform: translateX(-50%); z-index: 9999; padding: 14px 26px; border-radius: 999px; background: rgba(0,0,0,0.78); color: #fff; font: 700 22px/1.2 var(--body, sans-serif); border: 1px solid rgba(255,255,255,0.3); }
+#fsHint[hidden] { display: none !important; }
+#fsHint:not([hidden]), #diagPanel, body.band-mode > #fsHint:not([hidden]), body.band-mode > #diagPanel.on, body.tv-mode > #fsHint:not([hidden]), body.band-mode > div#tzWarn:not([hidden]), body > div#tzWarn:not([hidden]) { display: block !important; }
+#tzWarn { position: fixed; left: 50%; top: 6%; transform: translateX(-50%); z-index: 10001; max-width: 80%; padding: 16px 26px; border-radius: 14px; background: #b3140c; color: #fff; font: 800 22px/1.3 var(--body, sans-serif); text-align: center; box-shadow: 0 8px 30px rgba(0,0,0,0.5); }
+#diagPanel { position: fixed; left: 8px; right: 8px; bottom: 8px; z-index: 10000; padding: 10px 14px; border-radius: 10px; background: rgba(0,0,0,0.85); color: #ffe08a; font: 600 16px/1.35 ui-monospace, Menlo, monospace; word-break: break-all; }
+/* extra light: no gradients behind cards, no text shadows on the big numbers */
+html.lite2 .bd-cd, html.lite2 #vNextCd { text-shadow: none !important; }
+html.lite2 body, html.lite2 #bandView { background-image: none !important; }
 </style>
 </head>
 <body>
@@ -2556,9 +2565,9 @@ html.lite .bd-cd, html.lite #vNextCd { filter: none !important; }
     { n: "The Joy / Joy to the World", t: 871.519 }, { n: "Pastoral Moment", t: 1160.609 }, { n: "O Come O Come Emmanuel (The Lord Is With Me)", t: 1167.882 },
     { n: "O Come All Ye Faithful (His Name Shall Be)", t: 1441.300 }, { n: "End", t: 1640.247 }, { n: "Worship Reprise: O Holy Night (Reprise)", t: 1801.200 } ];
   var XMAS_BAND = { week: "2026-12-22b", extra: [],
+    songLd: { "Hark! The Herald / Thank God I'm Free": [{ at: "18:00", lead: "Ana" }, { lead: "Ana / Tara" }] },   // Tara sings the 23rd and 24th
     toss: { "Pastoral Moment": { ld: "Boone", note: "Underscore (G#m), short" } },
     rename: {
-      "Hark! The Herald / Thank God I'm Free": { n: "Hark! The Herald / Thank God I\u2019m Free", key: "E", ldBy: [{ at: "18:00", lead: "Ana" }, { lead: "Ana / Tara" }] },
       "Worship Reprise: O Holy Night (Reprise)": { n: "O Holy Night (Reprise)", key: "G", ldBy: [{ lead: "Ana" }], note: "Central\u2019s reprise \u00b7 74 in 6/8 \u00b7 one-bar count-in" },
       "Close": { n: "Close: Silent Night", g: "msg", ldBy: [{ lead: "Boone / Ana" }], note: "Key of G \u00b7 Staff" },
       "Whoever Finds God Finds Life": { n: "Whoever Finds God Finds Life", g: "msg", ldBy: [{ lead: "CPs" }] },
@@ -2672,7 +2681,7 @@ html.lite .bd-cd, html.lite #vNextCd { filter: none !important; }
     });
     return k !== null && e !== null && e > k ? e - k : null;
   }
-  var APP_BUILD = "v232";
+  var APP_BUILD = "v234";
   function alignCueHeads() {
     Array.prototype.forEach.call(document.querySelectorAll(".cue-h"), function (h) {
       var card = h.closest(".b-right") || h.closest("section") || h.parentElement, rail = card && card.querySelector(".lcs-rail");
@@ -6258,19 +6267,59 @@ html.lite .bd-cd, html.lite #vNextCd { filter: none !important; }
   var LITE = (function () {
     try {
       var q = new URLSearchParams(location.search).get("lite");
-      if (q === "1" || q === "0") localStorage.setItem("st-lite", q);
+      if (q === "1" || q === "0" || q === "2") localStorage.setItem("st-lite", q);
       var v = localStorage.getItem("st-lite");
+      if (v === "2") { document.documentElement.classList.add("lite2"); return true; }
       if (v === "1") return true; if (v === "0") return false;
     } catch (e) {}
-    return /\bAFT[A-Z0-9]|Silk\/|AmazonWebAppPlatform|\bKFTV|Fire TV/i.test(navigator.userAgent || "");
+    return /\bAFT[A-Z0-9]|Silk\/|AmazonWebAppPlatform|\bKFTV|Fire ?TV|Vega|Kepler|\bTV\b.*Linux|SMART-?TV|SmartTV/i.test(navigator.userAgent || "");
   })();
+  var LITE2 = document.documentElement.classList.contains("lite2");
   if (LITE) document.documentElement.classList.add("lite");
+  // TIME ZONE CHECK: every time in the app uses this device's clock and time zone, which must be Central
+  (function tzCheck() {
+    function check() {   // Central's wall-clock time, read as this device's local time, lands on the same moment only if the device is on Central time
+      var d = new Date(), bad = false; try { bad = Math.abs(d - new Date(d.toLocaleString("en-US", { timeZone: "America/Chicago" }))) > 90000; } catch (e) {}
+      var w = $("tzWarn");
+      if (bad && !w) { w = document.createElement("div"); w.id = "tzWarn"; w.textContent = "This screen\u2019s time zone isn\u2019t Central, so its times are off. Set the device to Central time (America/Chicago) in its settings."; document.body.appendChild(w); }
+      if (!bad && w) w.remove();
+    }
+    check(); setInterval(check, 60000);
+  })();
+  // FULL SCREEN from a TV remote: press OK (or click) on the TV and Green Room views
+  (function () {
+    function isView() { return document.body.classList.contains("gr-mode") || document.body.classList.contains("tv2-mode") || document.body.classList.contains("tv-mode"); }
+    function full() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+    function goFull() {
+      if (!isView() || full()) return;
+      var el = document.documentElement, f = el.requestFullscreen || el.webkitRequestFullscreen;
+      if (f) try { var pr = f.call(el); if (pr && pr.catch) pr.catch(function () {}); } catch (e) {}
+    }
+    document.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.keyCode === 13 || e.keyCode === 23) goFull(); });
+    document.addEventListener("click", function () { if (LITE) goFull(); });
+    var hint = document.createElement("div"); hint.id = "fsHint"; hint.textContent = "Press OK on the remote for full screen"; hint.hidden = true; document.body.appendChild(hint);
+    setTimeout(function () { if (isView() && LITE && !full()) { hint.hidden = false; setTimeout(function () { hint.hidden = true; }, 9000); } }, 2500);
+    document.addEventListener("fullscreenchange", function () { hint.hidden = true; setTimeout(grScale, 300); });
+    addEventListener("resize", function () { setTimeout(grScale, 100); });
+  })();
+  (function diagPanel() {
+    var on = false; try { on = new URLSearchParams(location.search).get("diag") === "1"; } catch (e) {}
+    if (!on) return;
+    var d = document.createElement("div"); d.id = "diagPanel"; d.className = "on"; document.body.appendChild(d);
+    var frames = 0, t0 = performance.now(), fps = 0;
+    (function tick(t) { frames++; if (t - t0 >= 2000) { fps = Math.round(frames * 1000 / (t - t0)); frames = 0; t0 = t; } requestAnimationFrame(tick); })(performance.now());
+    setInterval(function () {
+      d.textContent = "Window " + innerWidth + " x " + innerHeight + "  |  screen " + screen.width + " x " + screen.height + "  |  pixel ratio " + (devicePixelRatio || 1) +
+        "  |  frame rate " + fps + "/s  |  lite " + (LITE2 ? "2" : LITE ? "on" : "off") + "  |  full screen " + (!!(document.fullscreenElement || document.webkitFullscreenElement)) +
+        "  |  " + (navigator.userAgent || "").slice(0, 160);
+    }, 1000);
+  })();
   // CLEAN ADDRESS: after a load or an automatic refresh, show the plain link (tv.html, band.html...) without cache-busting numbers.
   // The real page is index.html; each short link forwards here, so reloading the short link still opens the newest version.
   (function tidyAddress() {
     try {
       nightPref();   // a ?night= setting is saved before it's tidied away
-      var q = new URLSearchParams(location.search); ["v", "live", "build", "night", "lite"].forEach(function (k) { q.delete(k); });
+      var q = new URLSearchParams(location.search); ["v", "live", "build", "night", "lite", "fit"].forEach(function (k) { q.delete(k); });
       var dir = location.pathname.replace(/[^/]*$/, ""), h = location.hash.toLowerCase();
       var nice = { "#tv": "tv.html", "#tv2": "tv.html", "#greenroom": "greenroom.html", "#band": "band.html", "#booth": "booth.html", "#watch": "watch.html" }[h];
       var url = q.toString() ? dir + "?" + q.toString() + location.hash : nice ? dir + nice + location.hash : dir + location.hash;
@@ -6998,7 +7047,9 @@ html.lite .bd-cd, html.lite #vNextCd { filter: none !important; }
       if (/^countdown/i.test(n)) { out.push({ t: r.t, n: "Countdown Starts", cls: "pre", g: "pre", sec: "Before Service" }); return; }
       if (/^walk-in/i.test(n)) { var wi = pcSongInfo(n); out.push({ t: r.t, n: n.replace(/^walk-in:\s*/i, "Walk-In: "), cls: "song", g: "worship", sec: "Before Service", ld: r.ld, key: wi && wi.key, notes: wi ? wi.notes : [] }); return; }
       if (/begins now/i.test(n)) { out.push({ t: r.t, n: "Begins Now", cls: "pre", g: "worship", sec: "Worship" }); return; }
-      if (r.song) { var si = pcSongInfo(n); out.push({ t: r.t, n: n, cls: "song", g: "worship", sec: "Worship", ld: r.ld, key: si && si.key, notes: si ? si.notes : [] }); return; }
+      if (r.song) { var si = pcSongInfo(n), sld = r.ld;
+        if (wk && wk.songLd && wk.songLd[n]) { sld = null; wk.songLd[n].forEach(function (x) { if (sld === null && (!x.at || parseDur(x.at) * 60 === focus.sv.sec)) sld = x.lead; }); }
+        out.push({ t: r.t, n: n, cls: "song", g: "worship", sec: "Worship", ld: sld, key: si && si.key, notes: si ? si.notes : [] }); return; }
       if (r.toss || /^toss:/i.test(n)) { var tn = n.replace(/^toss:\s*/i, ""), tw = wk && wk.toss && wk.toss[tn]; out.push({ t: r.t, n: tn, cls: "msg", g: "worship", sec: "Worship", ld: tw && tw.ld, notes: tw && tw.note ? [tw.note] : [] }); return; }
       if (n === "Drop screen") { if (document.body.classList.contains("tv2-mode")) out.push({ t: r.t, n: "Drop Screen", cls: "stage", g: "drop", sec: "Worship" }); return; }
       if (n === "Final downbeat" || n === "Worship ends") { out.push({ t: r.t, n: "Final Downbeat", cls: "pre", g: "worship", sec: "Worship" }); return; }
@@ -7032,7 +7083,11 @@ html.lite .bd-cd, html.lite #vNextCd { filter: none !important; }
   function grScale() {
     var v = $("bandView"); if (!v) return;
     if (!document.body.classList.contains("gr-mode")) { v.style.transform = ""; v.style.left = v.style.top = ""; return; }
-    var sc = Math.min(innerWidth / 1920, innerHeight / 1080);
+    var sx = innerWidth / 1920, sy = innerHeight / 1080, sc = Math.min(sx, sy);
+    var fit = (function () { try { var f = new URLSearchParams(location.search).get("fit"); if (f) localStorage.setItem("st-fit", f); return localStorage.getItem("st-fit") || "auto"; } catch (e) { return "auto"; } })();
+    if (fit === "fill" || (fit === "auto" && Math.max(sx, sy) / Math.min(sx, sy) <= 1.12)) {   // close to 16:9 (a toolbar): fill it
+      v.style.transform = "scale(" + sx + "," + sy + ")"; v.style.left = v.style.top = "0px"; return;
+    }
     v.style.transform = "scale(" + sc + ")";
     v.style.left = Math.max(0, (innerWidth - 1920 * sc) / 2) + "px"; v.style.top = Math.max(0, (innerHeight - 1080 * sc) / 2) + "px";
   }
@@ -7269,7 +7324,7 @@ html.lite .bd-cd, html.lite #vNextCd { filter: none !important; }
     var NAMES = { tunnel: "Tunnel", bars: "Bars & Waves", ripples: "Ripples", starfield: "Starfield", plasma: "Plasma", aurora: "Aurora", ribbons: "Ribbons" };
     function frame(ts) {
       requestAnimationFrame(frame);
-      if (!document.body.classList.contains("gr-mode") || ts - last < (LITE ? 83 : 33)) return;   // about 30 frames a second (12 in lite mode), Green Room only
+      if (!document.body.classList.contains("gr-mode") || ts - last < (LITE2 ? 400 : LITE ? 83 : 33)) return;   // about 30 frames a second (12 in lite mode), Green Room only
       last = ts;
       var w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return;
       if (LITE) { w = Math.round(w / 2); h = Math.round(h / 2); }
