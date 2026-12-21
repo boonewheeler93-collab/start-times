@@ -2568,7 +2568,7 @@ html.lite2 body, html.lite2 #bandView { background-image: none !important; }
     songLd: { "Hark! The Herald / Thank God I'm Free": [{ at: "18:00", lead: "Ana" }, { lead: "Ana / Tara" }] },   // Tara sings the 23rd and 24th
     toss: { "Pastoral Moment": { ld: "Boone", note: "Underscore (G#m), short" } },
     rename: {
-      "Worship Reprise: O Holy Night (Reprise)": { n: "O Holy Night (Reprise)", key: "G", ldBy: [{ lead: "Ana" }], note: "Central\u2019s reprise \u00b7 74 in 6/8 \u00b7 one-bar count-in" },
+      "Worship Reprise: O Holy Night (Reprise)": { n: "O Holy Night (Reprise)", key: "G", ldBy: [{ lead: "Ana" }], note: "Starts at \u201cFall on your knees\u201d \u00b7 Central\u2019s reprise \u00b7 74 in 6/8 \u00b7 one-bar count-in" },
       "Close": { n: "Close: Silent Night", g: "msg", ldBy: [{ lead: "Boone / Ana" }], note: "Key of G \u00b7 Staff" },
       "Whoever Finds God Finds Life": { n: "Whoever Finds God Finds Life", g: "msg", ldBy: [{ lead: "CPs" }] },
       "Lobby Playlist": { n: "Lobby Playlist", g: "pre", note: "Spotify" },
@@ -2681,7 +2681,7 @@ html.lite2 body, html.lite2 #bandView { background-image: none !important; }
     });
     return k !== null && e !== null && e > k ? e - k : null;
   }
-  var APP_BUILD = "v234";
+  var APP_BUILD = "v235";
   function alignCueHeads() {
     Array.prototype.forEach.call(document.querySelectorAll(".cue-h"), function (h) {
       var card = h.closest(".b-right") || h.closest("section") || h.parentElement, rail = card && card.querySelector(".lcs-rail");
