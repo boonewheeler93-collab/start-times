@@ -2543,18 +2543,20 @@ html.lite2 body, html.lite2 #bandView { background-image: none !important; }
     ],
     // after Stage Toss: play on to 27:40 (silent; O Come All Ye Faithful's tracks end 27:29.7), pause and cue the reprise at 30:01.2 (its count-in starts 30:01.27);
     // after the reprise (tracks end 32:23.17) stop and return to 0:00
-    endPause: { at: 1660.000, cue: 1801.200, cueName: "Worship Reprise: O Holy Night (Reprise)", padEnd: 1944.000 },
+    endPause: { at: 1660.000, cue: 1801.200, cueName: "Worship Reprise: O Holy Night (Reprise)", padEnd: 1944.000, fireOn: "Jesus, You\u2019re worthy of my worship, worthy of my trust, worthy of my life." },
     msgParts: [
       { name: "Message Start", at: "0:00" },
-      { name: "Worship Reprise: O Holy Night (Reprise)", at: "36:00" },
+      { name: "Band Walks Out", at: "33:00", line: "every knee should bow\u2026 every tongue acknowledge that Jesus Christ is Lord (Philippians 2:9\u201311)" },
+      { name: "Worship Reprise: O Holy Night (Reprise)", at: "36:00", line: "Jesus, You\u2019re worthy of my worship, worthy of my trust, worthy of my life." },
       { name: "Close", at: "38:14" },
       { name: "Whoever Finds God Finds Life", at: "43:14" },
       { name: "Lobby Playlist", at: "43:44" },
       { name: "HANDS", at: "44:14" }
     ] };
-  var XMAS_RESI = { id: "2026-12-22-resi1", newWeek: true, msgParts: [
+  var XMAS_RESI = { id: "2026-12-22-resi2", newWeek: true, msgParts: [
     { name: "Message Start", at: "0:00" },
-    { name: "Worship Reprise: O Holy Night (Reprise)", at: "36:00" },
+    { name: "Band Walks Out", at: "33:00", line: "every knee should bow\u2026 every tongue acknowledge that Jesus Christ is Lord (Philippians 2:9\u201311)" },
+    { name: "Worship Reprise: O Holy Night (Reprise)", at: "36:00", line: "Jesus, You\u2019re worthy of my worship, worthy of my trust, worthy of my life." },
     { name: "Close", at: "38:14" },
     { name: "Whoever Finds God Finds Life", at: "43:14" },
     { name: "Lobby Playlist", at: "43:44" },
@@ -2568,8 +2570,9 @@ html.lite2 body, html.lite2 #bandView { background-image: none !important; }
     songLd: { "Hark! The Herald / Thank God I'm Free": [{ at: "18:00", lead: "Ana" }, { lead: "Ana / Tara" }] },   // Tara sings the 23rd and 24th
     toss: { "Pastoral Moment": { ld: "Boone", note: "Underscore (G#m), short" } },
     rename: {
-      "Worship Reprise: O Holy Night (Reprise)": { n: "O Holy Night (Reprise)", key: "G", ldBy: [{ lead: "Ana" }], note: "Starts at \u201cFall on your knees\u201d \u00b7 Central\u2019s reprise \u00b7 74 in 6/8 \u00b7 one-bar count-in" },
+      "Worship Reprise: O Holy Night (Reprise)": { n: "O Holy Night (Reprise)", key: "G", ldBy: [{ lead: "Ana" }], line: "Jesus, You\u2019re worthy of my worship, worthy of my trust, worthy of my life.", note: "Local, no click/MD from broadcast \u00b7 \u201cFall on your knees\u201d (low, reverent) \u203a \u201cFall on your knees\u201d (building) \u203a \u201cChrist is the Lord\u201d (big) \u203a \u201cHis power and glory\u201d tag \u00d71 \u00b7 74 in 6/8, one-bar count-in" },
       "Close": { n: "Close: Silent Night", g: "msg", ldBy: [{ lead: "Boone / Ana" }], note: "Key of G \u00b7 Staff" },
+      "Band Walks Out": { n: "Band Walks Out \u00b7 Central Keys Underscore", g: "cue", line: "every knee should bow\u2026 every tongue acknowledge that Jesus Christ is Lord (Philippians 2:9\u201311)", note: "Central\u2019s keys come down the Resi Keys channel and underscore Craig to the end" },
       "Whoever Finds God Finds Life": { n: "Whoever Finds God Finds Life", g: "msg", ldBy: [{ lead: "CPs" }] },
       "Lobby Playlist": { n: "Lobby Playlist", g: "pre", note: "Spotify" },
       "HANDS": { n: "HANDS", g: "hands", ldBy: [{ lead: "Mike" }] }
@@ -2681,7 +2684,7 @@ html.lite2 body, html.lite2 #bandView { background-image: none !important; }
     });
     return k !== null && e !== null && e > k ? e - k : null;
   }
-  var APP_BUILD = "v235";
+  var APP_BUILD = "v236";
   function alignCueHeads() {
     Array.prototype.forEach.call(document.querySelectorAll(".cue-h"), function (h) {
       var card = h.closest(".b-right") || h.closest("section") || h.parentElement, rail = card && card.querySelector(".lcs-rail");
@@ -4053,7 +4056,7 @@ html.lite2 body, html.lite2 #bandView { background-image: none !important; }
         // the screen drop is only ever shown as the ProTools time to press the button
         var isDrop = k.indexOf("drop") > -1;
         var isPart = k.indexOf("part") > -1;
-        var meta = isPart ? (k.indexOf("mstart") > -1 ? (c.rel - lastCalc.msg > 0 ? "Started " + fmtDur(c.rel - lastCalc.msg) + " late" : c.rel - lastCalc.msg < 0 ? "Started " + fmtDur(c.rel - lastCalc.msg) + " early" : "On time at +23:00") : fmtDur(c.rel - lastCalc.mStartRel) + " into the message" + (/^keys(\s*start)?$/i.test(String(c.label || "").trim()) && keysLasts() !== null ? ", lasts " + fmtDur(keysLasts()) : "")) : isDrop ? "" : lastCalc.program === "switch" ? (k.indexOf("swstart") > -1 ? "Starts when you press play" + (c.pt !== null ? ", ProTools " + fmtDur(Math.floor(c.pt)) : "") : c.pt !== null ? "ProTools " + fmtDur(Math.floor(c.pt)) : (swPress(sr.key, c.seg) || c.seg === 0 ? "" : "About ") + fmtSigned(Math.round((r.t - occ.t) / 1000))) : r.pt !== null && r.pt >= 0 && k.indexOf("hit") < 0 ? "ProTools " + fmtDur(r.pt) + ", " + fmtSigned(c.rel) : fmtSigned(c.rel);
+        var meta = isPart ? (k.indexOf("mstart") > -1 ? (c.rel - lastCalc.msg > 0 ? "Started " + fmtDur(c.rel - lastCalc.msg) + " late" : c.rel - lastCalc.msg < 0 ? "Started " + fmtDur(c.rel - lastCalc.msg) + " early" : "On time at +" + fmtDur(lastCalc.msg)) : fmtDur(c.rel - lastCalc.mStartRel) + " into the message" + (/^keys(\s*start)?$/i.test(String(c.label || "").trim()) && keysLasts() !== null ? ", lasts " + fmtDur(keysLasts()) : "")) : isDrop ? "" : lastCalc.program === "switch" ? (k.indexOf("swstart") > -1 ? "Starts when you press play" + (c.pt !== null ? ", ProTools " + fmtDur(Math.floor(c.pt)) : "") : c.pt !== null ? "ProTools " + fmtDur(Math.floor(c.pt)) : (swPress(sr.key, c.seg) || c.seg === 0 ? "" : "About ") + fmtSigned(Math.round((r.t - occ.t) / 1000))) : r.pt !== null && r.pt >= 0 && k.indexOf("hit") < 0 ? "ProTools " + fmtDur(r.pt) + ", " + fmtSigned(c.rel) : fmtSigned(c.rel);
         if (c.extra) meta += ", " + (lastCalc.program === "switch" ? c.extra.replace(/^Lasts/, "lasts") : c.extra.toLowerCase());
         if (isPart && /reprise/i.test(String(c.label || "")) && !/ends/i.test(String(c.label || "")) && WEEK.endPause && WEEK.endPause.fireOn) meta += " \u00b7 Fire ProTools on " + (/^the /i.test(WEEK.endPause.fireOn) ? WEEK.endPause.fireOn : "\u201c" + WEEK.endPause.fireOn + "\u201d");
         if (isPart && WEEK_RESI && WEEK_RESI.msgParts) WEEK_RESI.msgParts.forEach(function (mp) { if (mp.line && mp.name === String(c.label || "").trim()) meta += mp.see ? " \u00b7 On the " + mp.line : " \u00b7 On \u201c" + mp.line + "\u201d"; });
