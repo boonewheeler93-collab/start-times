@@ -2479,7 +2479,7 @@ html.lite .bd-cd, html.lite #vNextCd { filter: none !important; }
   // !NKC.12.19-20 (30 fps, samples at 48 kHz): Cover 4:58.000, BEGINS NOW 9:09.429, The Joy / Joy to the World 9:36.629,
   // The Love of Jesus 14:20.265, COMMUNION 18:20.265, O Come All Ye Faithful (His Name Shall Be) 21:15.400, STAGE TOSS 27:09.084 (final downbeat),
   // When I Say Jesus 35:34.347 (after the video message), CLICK 38:30.122, END 41:12.376; an E pad runs on to 57:45.47
-  var WEEK = { id: "2026-12-19a", len: "27:09", target: "17:45", countdown: "4:58", mode: "song",
+  var WEEK = { id: "2026-12-19a", len: "27:09", target: "17:45", countdown: "4:58", mode: "song", msgAt: "23:00", stageLen: "5:00",
     items: [
       { t: "song", label: "The Joy / Joy to the World", len: "4:44" },
       { t: "song", label: "The Love of Jesus", len: "4:00" },
@@ -2519,11 +2519,12 @@ html.lite .bd-cd, html.lite #vNextCd { filter: none !important; }
     state.weekLead = WEEK_LEAD.id;
     try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) {}
   }
-  // !NKC.12.22-24 (30 fps, samples at 48 kHz): WALK-IN Santa, Can't You Hear Me 4:58.000, BEGINS NOW 8:53.068,
-  // Hark! The Herald / Thank God I'm Free 9:20.269, The Joy / Joy to the World 14:31.519, PASTORAL MOMENT 19:20.609,
-  // O Come O Come Emmanuel 19:27.882, O Come All Ye Faithful 24:01.300, STAGE TOSS 27:20.247 (final downbeat),
-  // O Holy Night / Holy Forever 30:01.300 (after the message; its tracks start 30:01.27), END 35:08.992, audio to 35:13.33
-  var WEEK_XMAS = { id: "2026-12-22a", len: "27:20", target: "17:45", countdown: "4:58", mode: "song",
+  // !NKC.12.22-24, Dec 21 export (30 fps, samples at 48 kHz): WALK-IN 4:58.000, BEGINS NOW 8:53.068, Hark! The Herald / Thank God I'm Free 9:20.269,
+  // The Joy / Joy to the World 14:31.519, PASTORAL MOMENT 19:20.609, O Come O Come Emmanuel 19:27.882, O Come All Ye Faithful 24:01.300,
+  // STAGE TOSS 27:20.247 (final downbeat), 5) O HOLY NIGHT (REPRISE) 30:01.300 (Central's reprise, G, 74 in 6/8, one-bar count-in; tracks 30:01.27-32:23.17),
+  // END 32:15.084. Planning Center: Offering + Stage Time 5:00 and Message 36:00 (live), then the reprise, Silent Night 5:00, Whoever Finds God 0:30,
+  // Lobby Playlist 0:30, HANDS 1:00 (Mike).
+  var WEEK_XMAS = { id: "2026-12-22b", len: "27:20", target: "17:45", countdown: "4:58", mode: "song", msgAt: "22:45", stageLen: "5:00",
     items: [
       { t: "song", label: "Hark! The Herald / Thank God I'm Free", len: "5:11" },
       { t: "song", label: "The Joy / Joy to the World", len: "4:49" },
@@ -2531,32 +2532,42 @@ html.lite .bd-cd, html.lite #vNextCd { filter: none !important; }
       { t: "song", label: "O Come O Come Emmanuel (The Lord Is With Me)", len: "4:33" },
       { t: "song", label: "O Come All Ye Faithful (His Name Shall Be)", len: "3:19" }
     ],
-    // after Stage Toss: play on to 27:40 (silent; O Come All Ye Faithful's tracks end 27:29.7), pause there and cue O Holy Night;
-    // after the song the loop runs on; at its end (35:13.4) stop and return to 0:00
-    endPause: { at: 1660.000, cue: 1801.200, cueName: "Worship Reprise: O Holy Night / Holy Forever", padEnd: 2113.400 },
+    // after Stage Toss: play on to 27:40 (silent; O Come All Ye Faithful's tracks end 27:29.7), pause and cue the reprise at 30:01.2 (its count-in starts 30:01.27);
+    // after the reprise (tracks end 32:23.17) stop and return to 0:00
+    endPause: { at: 1660.000, cue: 1801.200, cueName: "Worship Reprise: O Holy Night (Reprise)", padEnd: 1944.000 },
     msgParts: [
       { name: "Message Start", at: "0:00" },
-      { name: "Worship Reprise: O Holy Night / Holy Forever", at: "36:00" },
-      { name: "Close", at: "41:08" }
+      { name: "Worship Reprise: O Holy Night (Reprise)", at: "36:00" },
+      { name: "Close", at: "38:14" },
+      { name: "Whoever Finds God Finds Life", at: "43:14" },
+      { name: "Lobby Playlist", at: "43:44" },
+      { name: "HANDS", at: "44:14" }
     ] };
-  var XMAS_RESI = { id: "2026-12-22-resi0", newWeek: true, msgParts: [
+  var XMAS_RESI = { id: "2026-12-22-resi1", newWeek: true, msgParts: [
     { name: "Message Start", at: "0:00" },
-    { name: "Worship Reprise: O Holy Night / Holy Forever", at: "36:00" },
-    { name: "Close", at: "41:08" }
+    { name: "Worship Reprise: O Holy Night (Reprise)", at: "36:00" },
+    { name: "Close", at: "38:14" },
+    { name: "Whoever Finds God Finds Life", at: "43:14" },
+    { name: "Lobby Playlist", at: "43:44" },
+    { name: "HANDS", at: "44:14" }
   ] };
   var XMAS_MARKERS = [
     { n: "Start", t: 0 }, { n: "Cover", t: 298.000 }, { n: "Begins Now", t: 533.068 }, { n: "Hark! The Herald / Thank God I'm Free", t: 560.269 },
     { n: "The Joy / Joy to the World", t: 871.519 }, { n: "Pastoral Moment", t: 1160.609 }, { n: "O Come O Come Emmanuel (The Lord Is With Me)", t: 1167.882 },
-    { n: "O Come All Ye Faithful (His Name Shall Be)", t: 1441.300 }, { n: "End", t: 1640.247 }, { n: "Worship Reprise: O Holy Night / Holy Forever", t: 1801.200 } ];
-  var XMAS_BAND = { week: "2026-12-22a", extra: [],
-    toss: {},
+    { n: "O Come All Ye Faithful (His Name Shall Be)", t: 1441.300 }, { n: "End", t: 1640.247 }, { n: "Worship Reprise: O Holy Night (Reprise)", t: 1801.200 } ];
+  var XMAS_BAND = { week: "2026-12-22b", extra: [],
+    toss: { "Pastoral Moment": { ld: "Boone", note: "Underscore (G#m), short" } },
     rename: {
       "Hark! The Herald / Thank God I'm Free": { n: "Hark! The Herald / Thank God I\u2019m Free", key: "E", ldBy: [{ at: "18:00", lead: "Ana" }, { lead: "Ana / Tara" }] },
-      "Worship Reprise: O Holy Night / Holy Forever": { n: "O Holy Night / Holy Forever", key: "G", note: "Full band after the message" },
-      "Close": { n: "Close: Silent Night", g: "msg", ldBy: [{ lead: "Boone / Ana" }], note: "Key of G \u00b7 Staff" }
+      "Worship Reprise: O Holy Night (Reprise)": { n: "O Holy Night (Reprise)", key: "G", ldBy: [{ lead: "Ana" }], note: "Central\u2019s reprise \u00b7 74 in 6/8 \u00b7 one-bar count-in" },
+      "Close": { n: "Close: Silent Night", g: "msg", ldBy: [{ lead: "Boone / Ana" }], note: "Key of G \u00b7 Staff" },
+      "Whoever Finds God Finds Life": { n: "Whoever Finds God Finds Life", g: "msg", ldBy: [{ lead: "CPs" }] },
+      "Lobby Playlist": { n: "Lobby Playlist", g: "pre", note: "Spotify" },
+      "HANDS": { n: "HANDS", g: "hands", ldBy: [{ lead: "Mike" }] }
     } };
   var XMAS_ON = xmasWindow();
   if (XMAS_ON) WEEK = WEEK_XMAS;
+  if (WEEK.msgAt && state.weekMsg !== WEEK.id + "|" + WEEK.msgAt) { state.msg = WEEK.msgAt; state.stage = WEEK.stageLen || state.stage; state.weekMsg = WEEK.id + "|" + WEEK.msgAt; }
   if (WEEK.items && state.weekItems !== WEEK.id) {
     state.mode = WEEK.mode; state.items = JSON.parse(JSON.stringify(WEEK.items));
     if (WEEK.countdown) state.countdown = WEEK.countdown;
@@ -2650,7 +2661,7 @@ html.lite .bd-cd, html.lite #vNextCd { filter: none !important; }
   }
   // the weekly data this version of the app carries; older data in sync never overwrites it
   var DATA_VER = "2026-12-19a";
-  if (XMAS_ON) DATA_VER = "2026-12-22a";
+  if (XMAS_ON) DATA_VER = "2026-12-22b";
   // how long Keys lasts (Keys to Keys End), from the message cues, or null
   function keysLasts() {
     var k = null, e = null;
@@ -2661,7 +2672,7 @@ html.lite .bd-cd, html.lite #vNextCd { filter: none !important; }
     });
     return k !== null && e !== null && e > k ? e - k : null;
   }
-  var APP_BUILD = "v231";
+  var APP_BUILD = "v232";
   function alignCueHeads() {
     Array.prototype.forEach.call(document.querySelectorAll(".cue-h"), function (h) {
       var card = h.closest(".b-right") || h.closest("section") || h.parentElement, rail = card && card.querySelector(".lcs-rail");
