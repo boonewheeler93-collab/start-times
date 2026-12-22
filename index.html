@@ -2068,6 +2068,9 @@ html.lite #bdLiteViz .lv-b { animation: lvSlideB 4.8s linear infinite !important
 body > video#keepAwake:not([hidden]), body.band-mode > video#keepAwake:not([hidden]), body.tv-mode > video#keepAwake:not([hidden]) { display: block !important; position: fixed; right: 0; bottom: 0; width: 4px; height: 4px; opacity: 0.01; pointer-events: none; z-index: 1; }
 
 .link-test.reh-btn[aria-pressed="true"] { background: #7c5cff; border-color: #a891ff; color: #fff; box-shadow: 0 0 0 3px rgba(124,92,255,0.28); }
+
+#bCountBox.cnt-stopped .b-big { opacity: 0.85; }
+#bCountBox.cnt-stopped::after { content: "ProTools stopped"; display: block; text-align: center; font: 800 0.8rem/1 var(--body); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3, #9aa3bd); margin-top: 6px; }
 </style>
 </head>
 <body>
@@ -2734,7 +2737,7 @@ body > video#keepAwake:not([hidden]), body.band-mode > video#keepAwake:not([hidd
     });
     return k !== null && e !== null && e > k ? e - k : null;
   }
-  var APP_BUILD = "v244";
+  var APP_BUILD = "v245";
   function alignCueHeads() {
     Array.prototype.forEach.call(document.querySelectorAll(".cue-h"), function (h) {
       var card = h.closest(".b-right") || h.closest("section") || h.parentElement, rail = card && card.querySelector(".lcs-rail");
@@ -4869,12 +4872,15 @@ body > video#keepAwake:not([hidden]), body.band-mode > video#keepAwake:not([hidd
   function counterFrame() {
     var cb = $("bCountBox");
     if (!booth.open || !booth.cOn) { cb.classList.remove("cnt-yellow", "cnt-red"); return; }
-    var el = (nowMs() - booth.cStart) / 1000;
-    if (link.inp && ptMoving()) { var lp = ptPosNow(); if (lp !== null) el = lp; }
+    var el = (nowMs() - booth.cStart) / 1000, stopped = false;
+    // ProTools leads: while it plays, and once it has been heard from this run, also when it stops (paused, cued for the reprise, reset)
+    if (link.inp && ptMoving()) { var lp = ptPosNow(); if (lp !== null) { el = lp; booth.cHeard = booth.cStart; } }
+    else if (link.inp && booth.cHeard === booth.cStart) { var sp = ptPosNow(); if (sp !== null) { el = sp; stopped = true; } }
     var big = $("bBig"), html = monoHtml(fmtCounter(el));
     if (big._h !== html) { big.innerHTML = html; big._h = html; }
-    // green while running, yellow 30 seconds before the screen drop, red from the drop on
-    var toDrop = booth.cDrop - el, red = toDrop <= 0, yellow = !red && toDrop <= 30;
+    if (cb.classList.contains("cnt-stopped") !== stopped) cb.classList.toggle("cnt-stopped", stopped);
+    // green while running, yellow 30 seconds before the screen drop, red from the drop on (no warning colors while ProTools is stopped)
+    var toDrop = booth.cDrop - el, red = !stopped && toDrop <= 0, yellow = !stopped && !red && toDrop <= 30;
     if (cb.classList.contains("cnt-red") !== red) cb.classList.toggle("cnt-red", red);
     if (cb.classList.contains("cnt-yellow") !== yellow) cb.classList.toggle("cnt-yellow", yellow);
     requestAnimationFrame(counterFrame);
