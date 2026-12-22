@@ -542,6 +542,8 @@ details.pt-set > .body { border-radius: 4px 4px 14px 14px; -webkit-backdrop-filt
 /* booth: wall clock is the main display */
 .b-clock { font-family: var(--display); font-weight: 500; font-size: clamp(4.2rem, 22vw, 11rem); line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
 .b-clock small { font-size: 0.26em; color: var(--ink-3); margin-left: 8px; letter-spacing: 0; }
+body.theme-bridge .b-clock { white-space: nowrap; overflow: hidden; }
+body.theme-bridge .b-clock small { font-family: var(--body); font-weight: 700; }
 .b-clocksub { display: flex; justify-content: center; align-items: baseline; flex-wrap: wrap; gap: 4px 14px; margin-top: 8px; color: var(--ink-2); font-weight: 600; }
 .b-adj { margin: 14px auto 0; max-width: 520px; padding: 14px; border-radius: 18px; background: rgba(255,255,255,0.05); border: 1px solid var(--glass-line); }
 .b-adjrow { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
@@ -2713,7 +2715,7 @@ html.lite2 body, html.lite2 #bandView { background-image: none !important; }
     });
     return k !== null && e !== null && e > k ? e - k : null;
   }
-  var APP_BUILD = "v238";
+  var APP_BUILD = "v239";
   function alignCueHeads() {
     Array.prototype.forEach.call(document.querySelectorAll(".cue-h"), function (h) {
       var card = h.closest(".b-right") || h.closest("section") || h.parentElement, rail = card && card.querySelector(".lcs-rail");
@@ -6312,6 +6314,19 @@ html.lite2 body, html.lite2 #bandView { background-image: none !important; }
   })();
   var LITE2 = document.documentElement.classList.contains("lite2");
   if (LITE) document.documentElement.classList.add("lite");
+  // FIT: in the seasonal looks the wide numerals can outgrow their space; shrink the booth's big clock and countdowns to fit
+  (function fitBig() {
+    function fit(el) {
+      if (!el || !el.offsetParent) return;
+      el.style.fontSize = ""; el.style.whiteSpace = "nowrap"; el.style.maxWidth = "100%";
+      if (!document.body.classList.contains("theme-bridge")) return;
+      var box = el.parentNode, bs = getComputedStyle(box), cs = getComputedStyle(el);
+      var avail = Math.min(el.clientWidth, box.clientWidth - (parseFloat(bs.paddingLeft) || 0) - (parseFloat(bs.paddingRight) || 0)) - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0);
+      var r = document.createRange(); r.selectNodeContents(el); var need = r.getBoundingClientRect().width;
+      if (avail > 0 && need > avail) el.style.fontSize = (parseFloat(getComputedStyle(el).fontSize) * avail / need * 0.97) + "px";
+    }
+    setInterval(function () { if (!document.body.classList.contains("booth-open") && !$("booth")) return; document.querySelectorAll("#bClock, #booth .b-count .b-big, #booth .b-big").forEach(fit); }, 500);
+  })();
   // TIME ZONE CHECK: every time in the app uses this device's clock and time zone, which must be Central
   (function tzCheck() {
     function check() {   // Central's wall-clock time, read as this device's local time, lands on the same moment only if the device is on Central time
