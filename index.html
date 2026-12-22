@@ -2063,6 +2063,9 @@ html.lite #bdLiteViz .lv-b { animation: lvSlideB 4.8s linear infinite !important
 #bdLiteViz .lv-msg { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; padding: 0 6%; font: 800 44px/1.15 var(--body, sans-serif); color: #fff; text-shadow: 0 2px 10px rgba(0,0,0,0.7); }
 #bdLiteViz .lv-msg:empty { display: none; }
 #bdLiteViz.has-msg i { opacity: 0.35; }
+
+/* the keep-awake video: on screen (some TVs pause videos that aren't), but invisible */
+body > video#keepAwake:not([hidden]), body.band-mode > video#keepAwake:not([hidden]), body.tv-mode > video#keepAwake:not([hidden]) { display: block !important; position: fixed; right: 0; bottom: 0; width: 4px; height: 4px; opacity: 0.01; pointer-events: none; z-index: 1; }
 </style>
 </head>
 <body>
@@ -2728,7 +2731,7 @@ html.lite #bdLiteViz .lv-b { animation: lvSlideB 4.8s linear infinite !important
     });
     return k !== null && e !== null && e > k ? e - k : null;
   }
-  var APP_BUILD = "v240";
+  var APP_BUILD = "v241";
   function alignCueHeads() {
     Array.prototype.forEach.call(document.querySelectorAll(".cue-h"), function (h) {
       var card = h.closest(".b-right") || h.closest("section") || h.parentElement, rail = card && card.querySelector(".lcs-rail");
@@ -6339,6 +6342,26 @@ html.lite #bdLiteViz .lv-b { animation: lvSlideB 4.8s linear infinite !important
       if (avail > 0 && need > avail) el.style.fontSize = (parseFloat(getComputedStyle(el).fontSize) * avail / need * 0.97) + "px";
     }
     setInterval(function () { if (!document.body.classList.contains("booth-open") && !$("booth")) return; document.querySelectorAll("#bClock, #booth .b-count .b-big, #booth .b-big").forEach(fit); }, 500);
+  })();
+  // KEEP AWAKE on TVs: devices that keep the screen on while a video plays (Fire TV, smart TVs) get a tiny, silent, looping video
+  // on the TV and Green Room views, plus on any screen whose browser has no wake lock
+  (function keepAwake() {
+    var v = null;
+    function want() { var b = document.body.classList; return (b.contains("gr-mode") || b.contains("tv2-mode") || b.contains("tv-mode")) && (LITE || !("wakeLock" in navigator)); }
+    function tick() {
+      if (!want()) { if (v) { v.pause(); v.remove(); v = null; } return; }
+      if (!v) {
+        v = document.createElement("video"); v.id = "keepAwake";
+        v.muted = true; v.defaultMuted = true; v.loop = true; v.autoplay = true; v.playsInline = true;
+        v.setAttribute("muted", ""); v.setAttribute("playsinline", ""); v.setAttribute("aria-hidden", "true");
+        v.src = "data:video/mp4;base64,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";
+        document.body.appendChild(v);
+      }
+      if (v.paused) { var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); }
+    }
+    setTimeout(tick, 800); setTimeout(tick, 2500); setInterval(tick, 5000);
+    document.addEventListener("visibilitychange", function () { if (!document.hidden) tick(); });
+    document.addEventListener("keydown", tick); document.addEventListener("click", tick);
   })();
   // TIME ZONE CHECK: every time in the app uses this device's clock and time zone, which must be Central
   (function tzCheck() {
