@@ -2577,7 +2577,7 @@ body > video#keepAwake:not([hidden]), body.band-mode > video#keepAwake:not([hidd
   // The Joy / Joy to the World 14:31.519, PASTORAL MOMENT 19:20.609, O Come O Come Emmanuel 19:27.882, O Come All Ye Faithful 24:01.300,
   // STAGE TOSS 27:20.247 (final downbeat), 5) O HOLY NIGHT (REPRISE) 30:01.300 (Central's reprise, G, 74 in 6/8, one-bar count-in; tracks 30:01.27-32:23.17),
   // END 32:15.084. Planning Center: Offering + Stage Time 5:00 and Message 36:00 (live), then the reprise, Silent Night 5:00, Whoever Finds God 0:30,
-  // Lobby Playlist 0:30, HANDS 1:00 (Mike).
+  // Lobby Playlist 0:30. Dec 22: HANDS (1:00, Mike) moved to right after the reprise, before Silent Night.
   var WEEK_XMAS = { id: "2026-12-22b", len: "27:20", target: "17:45", countdown: "4:58", mode: "song", msgAt: "22:45", stageLen: "5:00",
     items: [
       { t: "song", label: "Hark! The Herald / Thank God I'm Free", len: "5:11" },
@@ -2593,19 +2593,19 @@ body > video#keepAwake:not([hidden]), body.band-mode > video#keepAwake:not([hidd
       { name: "Message Start", at: "0:00" },
       { name: "Band Walks Out", at: "33:00", line: "every knee should bow\u2026 every tongue acknowledge that Jesus Christ is Lord (Philippians 2:9\u201311)" },
       { name: "Worship Reprise: O Holy Night (Reprise)", at: "36:00" },
-      { name: "Close: Silent Night", at: "38:14" },
-      { name: "Whoever Finds God Finds Life", at: "43:14" },
-      { name: "Lobby Playlist", at: "43:44" },
-      { name: "HANDS Prayer", at: "44:14" }
+      { name: "HANDS Prayer", at: "38:14" },
+      { name: "Close: Silent Night", at: "39:14" },
+      { name: "Whoever Finds God Finds Life", at: "44:14" },
+      { name: "Lobby Playlist", at: "44:44" }
     ] };
-  var XMAS_RESI = { id: "2026-12-22-resi4", newWeek: true, msgParts: [
+  var XMAS_RESI = { id: "2026-12-22-resi5", newWeek: true, msgParts: [
     { name: "Message Start", at: "0:00" },
     { name: "Band Walks Out", at: "33:00", line: "every knee should bow\u2026 every tongue acknowledge that Jesus Christ is Lord (Philippians 2:9\u201311)" },
     { name: "Worship Reprise: O Holy Night (Reprise)", at: "36:00" },
-    { name: "Close: Silent Night", at: "38:14" },
-    { name: "Whoever Finds God Finds Life", at: "43:14" },
-    { name: "Lobby Playlist", at: "43:44" },
-    { name: "HANDS Prayer", at: "44:14" }
+    { name: "HANDS Prayer", at: "38:14" },
+    { name: "Close: Silent Night", at: "39:14" },
+    { name: "Whoever Finds God Finds Life", at: "44:14" },
+    { name: "Lobby Playlist", at: "44:44" }
   ] };
   var XMAS_MARKERS = [
     { n: "Start", t: 0 }, { n: "Cover", t: 298.000 }, { n: "Begins Now", t: 533.068 }, { n: "Hark! The Herald / Thank God I'm Free", t: 560.269 },
@@ -2731,7 +2731,7 @@ body > video#keepAwake:not([hidden]), body.band-mode > video#keepAwake:not([hidd
     });
     return k !== null && e !== null && e > k ? e - k : null;
   }
-  var APP_BUILD = "v241";
+  var APP_BUILD = "v242";
   function alignCueHeads() {
     Array.prototype.forEach.call(document.querySelectorAll(".cue-h"), function (h) {
       var card = h.closest(".b-right") || h.closest("section") || h.parentElement, rail = card && card.querySelector(".lcs-rail");
