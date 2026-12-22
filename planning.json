@@ -1,17 +1,16 @@
 {
-  "updated": "2026-12-21T23:28:23Z",
+  "updated": "2026-12-22T18:23:39Z",
   "weekend": {
-    "plan_id": "93135716",
-    "title": "Pour Out Your Heart",
-    "series": "Come to Worship",
-    "dates": "December 19 & 20, 2026",
-    "sort_date": "2026-12-19T17:00:00Z",
+    "plan_id": "93135717",
+    "title": "NO SATURDAY SERVICE",
+    "series": "Remain in the Vine",
+    "dates": "December 27, 2026",
+    "sort_date": "2026-12-27T08:30:00Z",
     "times": [
-      "2026-12-19T23:00:00Z",
-      "2026-12-20T14:30:00Z",
-      "2026-12-20T16:00:00Z",
-      "2026-12-20T17:30:00Z",
-      "2026-12-20T19:00:00Z"
+      "2026-12-27T14:30:00Z",
+      "2026-12-27T16:00:00Z",
+      "2026-12-27T17:30:00Z",
+      "2026-12-27T19:00:00Z"
     ],
     "items": [
       {
@@ -31,7 +30,7 @@
         "section": "Life.Church Northland Address",
         "length": 0,
         "position": "during",
-        "description": "‼️ SONG AFTER MESSAGE ‼️",
+        "description": null,
         "key": null,
         "notes": [],
         "lead": null
@@ -40,9 +39,9 @@
         "title": "COUNTDOWN",
         "type": "item",
         "section": "P R E - E X P E R I E N C E",
-        "length": 298,
+        "length": 309,
         "position": "pre",
-        "description": "** START TIME // 4:11 (walk-in starts with 4:11 left on the countdown, 4:58 after hit play)",
+        "description": "** START TIME // ",
         "key": null,
         "notes": [
           {
@@ -57,21 +56,10 @@
         "lead": null
       },
       {
-        "title": "Walk-in: Merry Christmas, Happy Holidays - *NSYNC",
+        "title": "Walk-in:  Don't Stop Believing - Journey",
         "type": "item",
         "section": "WALK-IN SONG",
-        "length": 251,
-        "position": "during",
-        "description": "+ Boone / Kari / Ana \n* BGVS",
-        "key": null,
-        "notes": [],
-        "lead": "Boone / Kari / Ana"
-      },
-      {
-        "title": "BEGINS NOW",
-        "type": "item",
-        "section": "WORSHIP",
-        "length": 27,
+        "length": 257,
         "position": "during",
         "description": null,
         "key": null,
@@ -79,51 +67,59 @@
         "lead": null
       },
       {
-        "title": "The Joy / Joy To The World",
-        "type": "song",
-        "section": "WORSHIP",
-        "length": 284,
-        "position": "during",
-        "description": "+ Boone / Kari",
-        "key": "D",
-        "notes": [],
-        "lead": "Boone / Kari"
-      },
-      {
-        "title": "The Love of Jesus",
-        "type": "song",
-        "section": "WORSHIP",
-        "length": 240,
-        "position": "during",
-        "description": "+ Ady (SAT) / + Ana (SUN)\n\n- 74 bpm (Global version from 12/5-6)",
-        "key": "G",
-        "notes": [],
-        "lead": {
-          "Saturday": "Ady",
-          "Sunday": "Ana"
-        }
-      },
-      {
-        "title": "COMMUNION (Saturday)",
+        "title": "BEGINS NOW",
         "type": "item",
         "section": "WORSHIP",
-        "length": 175,
+        "length": 40,
         "position": "during",
-        "description": "+ Boone\n* Same underscore for Sunday, longer pastoral moment.",
+        "description": null,
         "key": null,
         "notes": [],
         "lead": null
       },
       {
-        "title": "O Come All Ye Faithful (His Name Shall Be)",
+        "title": "Grace Upon Grace",
+        "type": "item",
+        "section": "WORSHIP",
+        "length": 303,
+        "position": "during",
+        "description": "* Key of C",
+        "key": null,
+        "notes": [],
+        "lead": null
+      },
+      {
+        "title": "I Know A Name",
         "type": "song",
         "section": "WORSHIP",
-        "length": 354,
+        "length": 421,
         "position": "during",
-        "description": "+ Ana",
+        "description": null,
         "key": "E",
         "notes": [],
-        "lead": "Ana"
+        "lead": null
+      },
+      {
+        "title": "Pastoral Moment",
+        "type": "item",
+        "section": "WORSHIP",
+        "length": 30,
+        "position": "during",
+        "description": null,
+        "key": null,
+        "notes": [],
+        "lead": null
+      },
+      {
+        "title": "All Hail King Jesus",
+        "type": "song",
+        "section": "WORSHIP",
+        "length": 329,
+        "position": "during",
+        "description": null,
+        "key": "B",
+        "notes": [],
+        "lead": null
       },
       {
         "title": "Offering + Stage Time",
@@ -137,12 +133,12 @@
         "lead": null
       },
       {
-        "title": "Video Message • ",
+        "title": "Message • ",
         "type": "item",
         "section": "M E S S A G E",
-        "length": 1797,
+        "length": 2160,
         "position": "during",
-        "description": "* Pastor Craig\n* Spotify keys: \"Tell yourself... My world may be shaken, but my God is not!\" (~19:35, estimate)\n* Band walks out: \"In Lamentations 3, God's people were hurting, they'd lost so much\" (~20:13, estimate)\n* When I Say Jesus builds under Pastor Craig on the Edmond MD's cues at 26:44 (Resi REPRISE), Chorus 2 as he finishes \"...worthy of all my praise\" at 29:57 (Resi MSG END)\n* Song and keys end at 36:23 (Resi KEYS END)",
+        "description": "* Pastor Craig",
         "key": null,
         "notes": [
           {
@@ -155,20 +151,6 @@
           }
         ],
         "lead": null
-      },
-      {
-        "title": "When I Say Jesus",
-        "type": "song",
-        "section": "M E S S A G E",
-        "length": 386,
-        "position": "during",
-        "description": "+ Ady (SAT) / Ana (SUN)\n* Build under Pastor Craig with MD cues from Edmond Campus>Chorus 2>Rest of song\n* Live band, no tracks (the stems in the ProTools session are for rehearsal only)",
-        "key": "E",
-        "notes": [],
-        "lead": {
-          "Saturday": "Ady",
-          "Sunday": "Ana"
-        }
       },
       {
         "title": "Whoever Finds God Finds Life",
@@ -510,7 +492,7 @@
         "section": "M E S S A G E",
         "length": 2160,
         "position": "during",
-        "description": "* Pastor Craig",
+        "description": "* Pastor Craig\n* Band walks out + Central keys (Resi Keys channel) underscore Craig: \"(Keys/band)\" after Philippians 2:9-11, \"...every knee should bow... every tongue acknowledge that Jesus Christ is Lord\" (~33:00)\n* Fire O Holy Night (ProTools) on Craig's last line: \"Jesus, You're worthy of my worship, worthy of my trust, worthy of my life.\" (~36:00)\n* Times are estimates until the Resi cue sheet",
         "key": null,
         "notes": [
           {
@@ -530,10 +512,21 @@
         "section": "M E S S A G E",
         "length": 134,
         "position": "during",
-        "description": "+ Ana\n- Fall on your knees>",
+        "description": "+ Ana\n- Fall on your knees>\n* Executed locally: no click/MD from broadcast. Fire ProTools on Craig's last line (\"...worthy of my life.\")\n* Road map: \"Fall on your knees\" (low, reverent) > \"Fall on your knees\" (building) > \"Christ is the Lord\" (big/full) > \"His power and glory ever more proclaim\" tag x1",
         "key": "G",
         "notes": [],
         "lead": "Ana"
+      },
+      {
+        "title": "HANDS",
+        "type": "item",
+        "section": "M E S S A G E",
+        "length": 60,
+        "position": "during",
+        "description": "+ Mike",
+        "key": null,
+        "notes": [],
+        "lead": "Mike"
       },
       {
         "title": "SILENT NIGHT (G)",
@@ -567,17 +560,6 @@
         "key": null,
         "notes": [],
         "lead": null
-      },
-      {
-        "title": "HANDS",
-        "type": "item",
-        "section": "C L O S E",
-        "length": 60,
-        "position": "during",
-        "description": "+ Mike",
-        "key": null,
-        "notes": [],
-        "lead": "Mike"
       }
     ],
     "service_type": {
