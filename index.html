@@ -2071,6 +2071,32 @@ body > video#keepAwake:not([hidden]), body.band-mode > video#keepAwake:not([hidd
 
 #bCountBox.cnt-stopped .b-big { opacity: 0.85; }
 #bCountBox.cnt-stopped::after { content: "ProTools stopped"; display: block; text-align: center; font: 800 0.8rem/1 var(--body); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3, #9aa3bd); margin-top: 6px; }
+
+/* ===== Christmas visualizer: string lights, snow, a star (opacity and transform only, so it stays smooth on weak devices) ===== */
+#bdXmasViz { position: absolute; inset: 0; overflow: hidden; --beat: 1.2s; }
+#bdXmasViz[hidden] { display: none; }
+#bdXmasViz .xv-sky { position: absolute; inset: 0; background: radial-gradient(90% 120% at 80% 0%, #1b2f55 0%, #0b1530 45%, #050914 100%); }
+#bdXmasViz .xv-dot { position: absolute; width: 2px; height: 2px; border-radius: 50%; background: #dfe8ff; opacity: 0.55; }
+#bdXmasViz .xv-wire { position: absolute; left: 0; top: 0; width: 100%; height: 60%; }
+#bdXmasViz .xv-bulb { position: absolute; width: 26px; height: 36px; margin-left: -13px; margin-top: 8px; border-radius: 50% 50% 46% 46% / 58% 58% 42% 42%; background: radial-gradient(circle at 40% 35%, #fff 0 12%, var(--c) 45%, color-mix(in srgb, var(--c) 55%, #000) 100%); box-shadow: 0 0 18px 6px var(--c), 0 0 46px 14px color-mix(in srgb, var(--c) 55%, transparent); will-change: opacity; }
+#bdXmasViz .xv-bulb::before { content: ""; position: absolute; left: 8px; top: -9px; width: 10px; height: 10px; border-radius: 2px; background: #3a4d3e; }
+#bdXmasViz .xv-bulb { animation: xvTwinkle calc(var(--beat) * 2) ease-in-out infinite !important; animation-delay: calc(var(--i) * var(--beat) * -0.5) !important; }
+@keyframes xvTwinkle { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+#bdXmasViz .xv-snow { position: absolute; top: -8px; width: var(--s); height: var(--s); border-radius: 50%; background: #fff; opacity: 0.85; will-change: transform; animation: xvFall var(--d) linear infinite !important; animation-delay: var(--o) !important; }
+@keyframes xvFall { from { transform: translate3d(0, 0, 0); } 50% { transform: translate3d(10px, 120px, 0); } to { transform: translate3d(-6px, 250px, 0); } }
+#bdXmasViz .xv-star { position: absolute; right: 4.5%; top: 18%; width: 64px; height: 64px; }
+#bdXmasViz .xv-star b { position: absolute; inset: 0; background: #ffd87a; clip-path: polygon(50% 0, 61% 36%, 100% 38%, 69% 60%, 80% 100%, 50% 76%, 20% 100%, 31% 60%, 0 38%, 39% 36%); }
+#bdXmasViz .xv-star::before { content: ""; position: absolute; left: -60%; top: -60%; width: 220%; height: 220%; border-radius: 50%; background: radial-gradient(circle, rgba(255,216,122,0.55), rgba(255,216,122,0) 65%); will-change: transform, opacity; animation: xvGlow 3.6s ease-in-out infinite !important; }
+@keyframes xvGlow { 0%, 100% { transform: scale(0.85); opacity: 0.6; } 50% { transform: scale(1.12); opacity: 1; } }
+/* sections: before the service a slow warm twinkle; worship to the beat (set by the song's BPM); the message: warm gold, calm, a brighter star */
+#bdXmasViz[data-g="pre"] .xv-bulb { animation-duration: 3.2s !important; }
+#bdXmasViz[data-g="msg"] .xv-bulb, #bdXmasViz[data-g="night"] .xv-bulb { --c: #ffcf6b !important; animation-duration: 4.8s !important; }
+#bdXmasViz[data-g="night"] .xv-bulb { opacity: 0.7; }
+#bdXmasViz[data-g="night"] .xv-star, #bdXmasViz[data-g="msg"] .xv-star { transform: scale(1.25); }
+#bdXmasViz[data-g="stage"] .xv-bulb, #bdXmasViz[data-g="hands"] .xv-bulb { animation-duration: 3.6s !important; }
+#bdXmasViz .xv-msg { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; padding: 0 6%; font: 800 44px/1.15 var(--body, sans-serif); color: #fff; text-shadow: 0 2px 12px rgba(0,0,0,0.8); }
+#bdXmasViz .xv-msg:empty { display: none; }
+#bdXmasViz.has-msg .xv-bulb, #bdXmasViz.has-msg .xv-snow { opacity: 0.35; }
 </style>
 </head>
 <body>
@@ -2737,7 +2763,7 @@ body > video#keepAwake:not([hidden]), body.band-mode > video#keepAwake:not([hidd
     });
     return k !== null && e !== null && e > k ? e - k : null;
   }
-  var APP_BUILD = "v246";
+  var APP_BUILD = "v248";
   function alignCueHeads() {
     Array.prototype.forEach.call(document.querySelectorAll(".cue-h"), function (h) {
       var card = h.closest(".b-right") || h.closest("section") || h.parentElement, rail = card && card.querySelector(".lcs-rail");
@@ -7273,6 +7299,38 @@ body > video#keepAwake:not([hidden]), body.band-mode > video#keepAwake:not([hidd
   }
   $("bdA2hsX").addEventListener("click", function () { $("bdA2hs").hidden = true; try { localStorage.setItem("bd-a2hs-x", "1"); } catch (e) {} });
   var bdVizState = null;
+  // CHRISTMAS VISUALIZER: a string of lights twinkling to the song's tempo, falling snow and a glowing star, all moved by the graphics chip
+  var xvLast = 0, xvGmId = null, xvGmAt = 0, xvBpm = -1, xvG = "";
+  function xmasVizBuild(host) {
+    var el = document.createElement("div"); el.id = "bdXmasViz";
+    var cols = ["#ff4b4b", "#ffd166", "#3ddc84", "#5aa9ff", "#fff3d6"], h = '<div class="xv-sky"></div>';
+    for (var i = 0; i < 18; i++) h += '<i class="xv-dot" style="left:' + (Math.round((i * 53.7) % 100)) + '%;top:' + (8 + Math.round((i * 37.3) % 70)) + '%"></i>';
+    h += '<div class="xv-star"><b></b></div>';
+    h += '<svg class="xv-wire" viewBox="0 0 1000 200" preserveAspectRatio="none"><path d="M-10,18 Q215,170 430,18 Q645,170 860,18" fill="none" stroke="#5d7a5f" stroke-width="6" stroke-linecap="round"/></svg>';
+    for (var b = 0; b < 13; b++) {
+      var u = (b + 0.5) / 13, x = u * 0.86, t = (u * 2) % 1, y = 6 + 32 * (4 * t * (1 - t)) * 0.5 * 2;   // along the two swags of the strand
+      h += '<i class="xv-bulb" style="left:' + (x * 100).toFixed(2) + '%;top:' + y.toFixed(1) + '%;--c:' + cols[b % 5] + ';--i:' + b + '"></i>';
+    }
+    for (var f = 0; f < 26; f++) h += '<i class="xv-snow" style="left:' + ((f * 41.3) % 100).toFixed(1) + '%;--d:' + (6 + (f * 7) % 7) + 's;--o:-' + ((f * 1.37) % 9).toFixed(2) + 's;--s:' + (2 + f % 4) + 'px"></i>';
+    h += '<b class="xv-msg"></b>';
+    el.innerHTML = h; host.appendChild(el); return el;
+  }
+  function xmasViz() {
+    var now = Date.now(); if (now - xvLast < 500) return; xvLast = now;
+    var cv = $("bdVizC"); if (!cv) return;
+    var el = $("bdXmasViz") || xmasVizBuild(cv.parentNode);
+    el.hidden = false; cv.style.visibility = "hidden"; var lv = $("bdLiteViz"); if (lv) lv.hidden = true;
+    var st = bdVizState || {}, g = document.body.classList.contains("xmas-night") ? "night" : (st.g || "pre"), bpm = +st.bpm || 0;
+    if (g !== xvG) { el.setAttribute("data-g", g); xvG = g; }
+    if (bpm !== xvBpm) { el.style.setProperty("--beat", (bpm > 40 ? 60 / bpm : 1.2).toFixed(3) + "s"); xvBpm = bpm; }
+    var gm = state.grMsg;
+    if (gm && gm.id !== xvGmId) { xvGmId = gm.id; xvGmAt = gm.text && nowMs() - (gm.at || 0) < 30000 ? now - Math.max(0, nowMs() - gm.at) : 0; }
+    var on = !!(gm && gm.text && xvGmAt && now - xvGmAt < 30000), m = el.querySelector(".xv-msg");
+    if (m.textContent !== (on ? gm.text : "")) m.textContent = on ? gm.text : "";
+    el.classList.toggle("has-msg", on); $("bdViz").classList.toggle("has-msg", on);
+    var tl = "Media Player \u00b7 Christmas Lights"; if ($("xpTitle") && $("xpTitle").textContent !== tl) $("xpTitle").textContent = tl;
+  }
+  function xmasVizOff() { var el = $("bdXmasViz"); if (el && !el.hidden) { el.hidden = true; var cv = $("bdVizC"); if (cv && !LITE) cv.style.visibility = ""; var lv = $("bdLiteViz"); if (lv) lv.hidden = false; } }
   // LITE VISUALIZER: one wide striped layer slid by the graphics chip (no per-frame drawing), in the section's color; booth messages show as text
   var liteVizLast = 0, liteGmId = null, liteGmAt = 0;
   function liteViz() {
@@ -7483,6 +7541,8 @@ body > video#keepAwake:not([hidden]), body.band-mode > video#keepAwake:not([hidd
     function frame(ts) {
       requestAnimationFrame(frame);
       if (!document.body.classList.contains("gr-mode")) return;
+      if (document.body.classList.contains("theme-bridge")) { xmasViz(); return; }   // Christmas looks: string lights, snow and a star (smooth on every device)
+      xmasVizOff();
       if (LITE) { liteViz(); return; }   // low-power screens: a smooth light sweep the graphics chip slides, instead of redrawing every frame
       if (ts - last < 33) return;   // about 30 frames a second, Green Room only
       last = ts;
