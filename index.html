@@ -2066,6 +2066,8 @@ html.lite #bdLiteViz .lv-b { animation: lvSlideB 4.8s linear infinite !important
 
 /* the keep-awake video: on screen (some TVs pause videos that aren't), but invisible */
 body > video#keepAwake:not([hidden]), body.band-mode > video#keepAwake:not([hidden]), body.tv-mode > video#keepAwake:not([hidden]) { display: block !important; position: fixed; right: 0; bottom: 0; width: 4px; height: 4px; opacity: 0.01; pointer-events: none; z-index: 1; }
+
+.link-test.reh-btn[aria-pressed="true"] { background: #7c5cff; border-color: #a891ff; color: #fff; box-shadow: 0 0 0 3px rgba(124,92,255,0.28); }
 </style>
 </head>
 <body>
@@ -2370,7 +2372,7 @@ body > video#keepAwake:not([hidden]), body.band-mode > video#keepAwake:not([hidd
         </div>
       </div>
     </div>
-    <div class="b-mode"><div class="modechip" id="bMode" role="status"></div><button type="button" class="link-test" id="bLinkTest" title="Play 1 second in silence past the end of the session, then put ProTools back">Test</button><div class="linkchip" id="bLinkChip" role="status"></div><div class="svc-chip" id="bSvcView">Service view · hold Unlock for rehearsal tools</div><div class="reh-chip" id="bReh" hidden><span>● Rehearsal run</span><button type="button" id="bRehEnd" hidden>End rehearsal</button></div><div class="reh-chip test-chip" id="bTest" hidden><span id="bTestT">● Test run</span><button type="button" id="bTestEnd" hidden>End test</button></div><button type="button" class="back-next" id="bBackNext" hidden>↩ Back to Next Service</button><button type="button" class="unlock-btn" id="bUnlock" hidden>Hold to unlock</button></div>
+    <div class="b-mode"><div class="modechip" id="bMode" role="status"></div><button type="button" class="link-test" id="bLinkTest" title="Play 1 second in silence past the end of the session, then put ProTools back">Test</button><button type="button" class="link-test reh-btn" id="bRehBtn" aria-pressed="false" title="Rehearsal Mode: every screen follows ProTools as if the next service were running">Rehearsal Mode</button><div class="linkchip" id="bLinkChip" role="status"></div><div class="svc-chip" id="bSvcView">Service view · hold Unlock for rehearsal tools</div><div class="reh-chip" id="bReh" hidden><span>● Rehearsal run</span><button type="button" id="bRehEnd" hidden>End rehearsal</button></div><div class="reh-chip test-chip" id="bTest" hidden><span id="bTestT">● Test run</span><button type="button" id="bTestEnd" hidden>End test</button></div><button type="button" class="back-next" id="bBackNext" hidden>↩ Back to Next Service</button><button type="button" class="unlock-btn" id="bUnlock" hidden>Hold to unlock</button></div>
     <div class="ready" id="bReady" hidden></div>
     <div class="undo-bar" id="bUndo" hidden><span id="bUndoT"></span><button type="button" id="bUndoBtn">Undo</button></div>
     <div class="b-count" id="bCountBox">
@@ -2732,7 +2734,7 @@ body > video#keepAwake:not([hidden]), body.band-mode > video#keepAwake:not([hidd
     });
     return k !== null && e !== null && e > k ? e - k : null;
   }
-  var APP_BUILD = "v243";
+  var APP_BUILD = "v244";
   function alignCueHeads() {
     Array.prototype.forEach.call(document.querySelectorAll(".cue-h"), function (h) {
       var card = h.closest(".b-right") || h.closest("section") || h.parentElement, rail = card && card.querySelector(".lcs-rail");
@@ -4056,6 +4058,53 @@ body > video#keepAwake:not([hidden]), body.band-mode > video#keepAwake:not([hidd
     ptLog("Rehearsal run ended" + (why ? " (" + why + ")" : ""));
     persist(); if (booth.open) renderBooth();
   }
+  // REHEARSAL MODE: a button to turn it on or off, and automatic when ProTools plays outside a service window;
+  // while it's on, the app's clock follows ProTools wherever it plays (cue sheet, Play from Here, +/-10 s, or ProTools itself)
+  function realSoon(mins) {   // a real hit play within this many minutes (real time, ignoring a rehearsal's clock shift)
+    if (!lastCalc) return false;
+    var off = state.rehearsal ? (+state.rehearsal.base || 0) : (+state.clockOff || 0), real = Date.now() + off, soon = false;
+    occurrences(real - 3 * 3600000).forEach(function (o) { var hp = o.t + lastCalc.startRel * 1000; if (hp > real && hp - real < mins * 60000) soon = true; });
+    return soon;
+  }
+  function rehFollow() {
+    if (!lastCalc || lastCalc.program === "switch" || !booth.open) return;
+    var moving = ptMoving(), pos = link.tc ? ptPosNow() : null;
+    if (!state.rehearsal) {
+      if (!moving || pos === null || pos < 0 || state.live || link.checking || (state.testRun && nowMs() < state.testRun.until)) return;
+      if (booth.rehOffAt && Date.now() - booth.rehOffAt < 10 * 60000) return;
+      if (inServiceWindow(nowMs()) || realSoon(15)) return;
+      if (startRehearsal(pos)) { ptLog("Rehearsal Mode on: ProTools is playing outside a service, so every screen follows it"); renderBooth(); }
+      return;
+    }
+    if (pos === null || pos < 0) return;
+    var o = null; occurrences(nowMs() - 6 * 3600000).forEach(function (x) { if (!o && keyOf(x) === state.rehearsal.key) o = x; });
+    if (!o) return;
+    var want = o.t + lastCalc.startRel * 1000 + pos * 1000, drift = want - nowMs();
+    if (moving && Math.abs(drift) > 1500 || !moving && link.rehLastPos != null && Math.abs(pos - link.rehLastPos) > 1.5 && Math.abs(drift) > 1500) {
+      state.clockOff = (+state.clockOff || 0) + drift;
+      if (state.live && state.live.key === state.rehearsal.key) state.live.at = o.t + lastCalc.startRel * 1000;
+      persist();
+    }
+    link.rehLastPos = pos;
+  }
+  setInterval(rehFollow, 400);
+  function renderRehBtn() {
+    var b = $("bRehBtn"); if (!b) return;
+    var on = !!state.rehearsal; if (b.getAttribute("aria-pressed") !== String(on)) b.setAttribute("aria-pressed", String(on));
+    var t = on ? "Rehearsal Mode: On" : "Rehearsal Mode"; if (b.textContent !== t) b.textContent = t;
+  }
+  setInterval(renderRehBtn, 500);
+  document.addEventListener("click", function (ev) {
+    var b = ev.target && ev.target.closest && ev.target.closest("#bRehBtn"); if (!b) return;
+    if (state.rehearsal) { endRehearsal("Rehearsal Mode turned off"); booth.rehOffAt = Date.now(); }
+    else {
+      if (inServiceWindow(nowMs())) { ptLog("Rehearsal Mode stays off during a service"); return; }
+      booth.rehOffAt = 0;
+      var pos = link.tc ? ptPosNow() : null;
+      if (startRehearsal(pos !== null && pos >= 0 ? pos : 0)) ptLog("Rehearsal Mode on: every screen follows ProTools as if the next service were running");
+    }
+    renderRehBtn(); renderBooth();
+  });
   // a rehearsal run ends itself 15 minutes before any real hit play, or after 2 hours
   setInterval(function () {
     if (!state.rehearsal || !lastCalc) return;
