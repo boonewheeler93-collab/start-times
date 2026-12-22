@@ -2050,6 +2050,19 @@ html.lite .bd-cd, html.lite #vNextCd { filter: none !important; }
 /* extra light: no gradients behind cards, no text shadows on the big numbers */
 html.lite2 .bd-cd, html.lite2 #vNextCd { text-shadow: none !important; }
 html.lite2 body, html.lite2 #bandView { background-image: none !important; }
+
+/* lite visualizer: two striped layers slid sideways by the graphics chip (transform only), seamless loops */
+#bdLiteViz { position: absolute; inset: 0; overflow: hidden; background: radial-gradient(120% 90% at 50% 50%, rgba(var(--lv),0.16), #02060a 70%); }
+#bdLiteViz i { position: absolute; top: -20%; bottom: -20%; left: 0; width: calc(100% + 360px); will-change: transform; }
+#bdLiteViz .lv-a { background: linear-gradient(96deg, transparent 28%, rgba(var(--lv),0.5) 50%, transparent 72%) 0 0 / 180px 100% repeat-x; }
+#bdLiteViz .lv-b { background: linear-gradient(84deg, transparent 32%, rgba(255,255,255,0.13) 50%, transparent 68%) 0 0 / 120px 100% repeat-x; }
+html.lite #bdLiteViz .lv-a { animation: lvSlideA 7.2s linear infinite !important; }
+html.lite #bdLiteViz .lv-b { animation: lvSlideB 4.8s linear infinite !important; }
+@keyframes lvSlideA { from { transform: translateX(0); } to { transform: translateX(-360px); } }
+@keyframes lvSlideB { from { transform: translateX(-360px); } to { transform: translateX(0); } }
+#bdLiteViz .lv-msg { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; padding: 0 6%; font: 800 44px/1.15 var(--body, sans-serif); color: #fff; text-shadow: 0 2px 10px rgba(0,0,0,0.7); }
+#bdLiteViz .lv-msg:empty { display: none; }
+#bdLiteViz.has-msg i { opacity: 0.35; }
 </style>
 </head>
 <body>
@@ -2715,7 +2728,7 @@ html.lite2 body, html.lite2 #bandView { background-image: none !important; }
     });
     return k !== null && e !== null && e > k ? e - k : null;
   }
-  var APP_BUILD = "v239";
+  var APP_BUILD = "v240";
   function alignCueHeads() {
     Array.prototype.forEach.call(document.querySelectorAll(".cue-h"), function (h) {
       var card = h.closest(".b-right") || h.closest("section") || h.parentElement, rail = card && card.querySelector(".lcs-rail");
@@ -7181,6 +7194,21 @@ html.lite2 body, html.lite2 #bandView { background-image: none !important; }
   }
   $("bdA2hsX").addEventListener("click", function () { $("bdA2hs").hidden = true; try { localStorage.setItem("bd-a2hs-x", "1"); } catch (e) {} });
   var bdVizState = null;
+  // LITE VISUALIZER: one wide striped layer slid by the graphics chip (no per-frame drawing), in the section's color; booth messages show as text
+  var liteVizLast = 0, liteGmId = null, liteGmAt = 0;
+  function liteViz() {
+    var now = Date.now(); if (now - liteVizLast < 500) return; liteVizLast = now;
+    var cv = $("bdVizC"); if (!cv) return;
+    var el = $("bdLiteViz");
+    if (!el) { el = document.createElement("div"); el.id = "bdLiteViz"; el.innerHTML = '<i class="lv-a"></i><i class="lv-b"></i><b class="lv-msg"></b>'; cv.parentNode.insertBefore(el, cv.nextSibling); cv.style.visibility = "hidden"; }
+    var VC = { pre: [111,227,238], worship: [95,227,154], stage: [255,107,98], hands: [255,107,98], msg: [255,209,102], cue: [180,140,255] };
+    var c = VC[(bdVizState || {}).g] || VC.pre; el.style.setProperty("--lv", c.join(","));
+    var gm = state.grMsg;
+    if (gm && gm.id !== liteGmId) { liteGmId = gm.id; liteGmAt = gm.text && nowMs() - (gm.at || 0) < 30000 ? now - Math.max(0, nowMs() - gm.at) : 0; }
+    var on = !!(gm && gm.text && liteGmAt && now - liteGmAt < 30000), m = el.querySelector(".lv-msg");
+    if (m.textContent !== (on ? gm.text : "")) m.textContent = on ? gm.text : "";
+    el.classList.toggle("has-msg", on); $("bdViz").classList.toggle("has-msg", on);
+  }
   var DEMO_HP = (function () {
     var q = null; try { q = new URLSearchParams(location.search).get("demo"); } catch (e) {}
     if (!q) return 0;
@@ -7375,7 +7403,9 @@ html.lite2 body, html.lite2 #bandView { background-image: none !important; }
     var NAMES = { tunnel: "Tunnel", bars: "Bars & Waves", ripples: "Ripples", starfield: "Starfield", plasma: "Plasma", aurora: "Aurora", ribbons: "Ribbons" };
     function frame(ts) {
       requestAnimationFrame(frame);
-      if (!document.body.classList.contains("gr-mode") || ts - last < (LITE2 ? 400 : LITE ? 83 : 33)) return;   // about 30 frames a second (12 in lite mode), Green Room only
+      if (!document.body.classList.contains("gr-mode")) return;
+      if (LITE) { liteViz(); return; }   // low-power screens: a smooth light sweep the graphics chip slides, instead of redrawing every frame
+      if (ts - last < 33) return;   // about 30 frames a second, Green Room only
       last = ts;
       var w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return;
       if (LITE) { w = Math.round(w / 2); h = Math.round(h / 2); }
