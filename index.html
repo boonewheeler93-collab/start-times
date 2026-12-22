@@ -2737,7 +2737,7 @@ body > video#keepAwake:not([hidden]), body.band-mode > video#keepAwake:not([hidd
     });
     return k !== null && e !== null && e > k ? e - k : null;
   }
-  var APP_BUILD = "v245";
+  var APP_BUILD = "v246";
   function alignCueHeads() {
     Array.prototype.forEach.call(document.querySelectorAll(".cue-h"), function (h) {
       var card = h.closest(".b-right") || h.closest("section") || h.parentElement, rail = card && card.querySelector(".lcs-rail");
@@ -4875,7 +4875,7 @@ body > video#keepAwake:not([hidden]), body.band-mode > video#keepAwake:not([hidd
     var el = (nowMs() - booth.cStart) / 1000, stopped = false;
     // ProTools leads: while it plays, and once it has been heard from this run, also when it stops (paused, cued for the reprise, reset)
     if (link.inp && ptMoving()) { var lp = ptPosNow(); if (lp !== null) { el = lp; booth.cHeard = booth.cStart; } }
-    else if (link.inp && booth.cHeard === booth.cStart) { var sp = ptPosNow(); if (sp !== null) { el = sp; stopped = true; } }
+    else if (link.inp) { var sp = ptStoppedAt(); if (sp !== null) { el = sp; stopped = true; } }   // stopped: where ProTools is (after a reload, its saved spot)
     var big = $("bBig"), html = monoHtml(fmtCounter(el));
     if (big._h !== html) { big.innerHTML = html; big._h = html; }
     if (cb.classList.contains("cnt-stopped") !== stopped) cb.classList.toggle("cnt-stopped", stopped);
