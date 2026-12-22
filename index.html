@@ -2576,7 +2576,7 @@ body > video#keepAwake:not([hidden]), body.band-mode > video#keepAwake:not([hidd
   // !NKC.12.22-24, Dec 21 export (30 fps, samples at 48 kHz): WALK-IN 4:58.000, BEGINS NOW 8:53.068, Hark! The Herald / Thank God I'm Free 9:20.269,
   // The Joy / Joy to the World 14:31.519, PASTORAL MOMENT 19:20.609, O Come O Come Emmanuel 19:27.882, O Come All Ye Faithful 24:01.300,
   // STAGE TOSS 27:20.247 (final downbeat), 5) O HOLY NIGHT (REPRISE) 30:01.300 (Central's reprise, G, 74 in 6/8, one-bar count-in; tracks 30:01.27-32:23.17),
-  // END 32:15.084. Planning Center: Offering + Stage Time 5:00 and Message 36:00 (live), then the reprise, Silent Night 5:00, Whoever Finds God 0:30,
+  // pad 30:03-41:13, END 45:30.084 (Dec 22 export). VIDEO: countdown 0:00-3:03, Begins Now 8:53-9:29; VIDEO 2: cold open 3:06-5:02; LIGHTS (SMPTE) 0:00-27:17 and 30:01-32:15. Planning Center: Offering + Stage Time 5:00 and Message 36:00 (live), then the reprise, Silent Night 5:00, Whoever Finds God 0:30,
   // Lobby Playlist 0:30. Dec 22: HANDS (1:00, Mike) moved to right after the reprise, before Silent Night.
   var WEEK_XMAS = { id: "2026-12-22b", len: "27:20", target: "17:45", countdown: "4:58", mode: "song", msgAt: "22:45", stageLen: "5:00",
     items: [
@@ -2587,8 +2587,9 @@ body > video#keepAwake:not([hidden]), body.band-mode > video#keepAwake:not([hidd
       { t: "song", label: "O Come All Ye Faithful (His Name Shall Be)", len: "3:19" }
     ],
     // after Stage Toss: play on to 27:40 (silent; O Come All Ye Faithful's tracks end 27:29.7), pause and cue the reprise at 30:01.2 (its count-in starts 30:01.27);
-    // after the reprise (tracks end 32:23.17) stop and return to 0:00
-    endPause: { at: 1660.000, cue: 1801.200, cueName: "Worship Reprise: O Holy Night (Reprise)", padEnd: 1944.000, fireOn: "Jesus, You\u2019re worthy of my worship, worthy of my trust, worthy of my life." },
+    // Dec 22 export: after the reprise (tracks end 32:23) the pad (Reawaken Worship Pads - Foundations, 30:03-41:13) plays on and is faded live;
+    // at the pad's end (41:14.5) stop and return to 0:00. (The END marker is at 45:30.08, 4:17 after the pad's audio ends.)
+    endPause: { at: 1660.000, cue: 1801.200, cueName: "Worship Reprise: O Holy Night (Reprise)", padEnd: 2474.500, fireOn: "Jesus, You\u2019re worthy of my worship, worthy of my trust, worthy of my life." },
     msgParts: [
       { name: "Message Start", at: "0:00" },
       { name: "Band Walks Out", at: "33:00", line: "every knee should bow\u2026 every tongue acknowledge that Jesus Christ is Lord (Philippians 2:9\u201311)" },
@@ -2615,7 +2616,7 @@ body > video#keepAwake:not([hidden]), body.band-mode > video#keepAwake:not([hidd
     songLd: { "Hark! The Herald / Thank God I'm Free": [{ at: "18:00", lead: "Ana" }, { lead: "Ana / Tara" }] },   // Tara sings the 23rd and 24th
     toss: { "Pastoral Moment": { ld: "Boone", note: "Underscore (G#m), short" } },
     rename: {
-      "Worship Reprise: O Holy Night (Reprise)": { n: "O Holy Night (Reprise)", key: "G", ldBy: [{ lead: "Ana" }], line: "Jesus, You\u2019re worthy of my worship, worthy of my trust, worthy of my life.", note: "Local, no click/MD from broadcast \u00b7 \u201cFall on your knees\u201d (low, reverent) \u203a \u201cFall on your knees\u201d (building) \u203a \u201cChrist is the Lord\u201d (big) \u203a \u201cHis power and glory\u201d tag \u00d71 \u00b7 74 in 6/8, one-bar count-in" },
+      "Worship Reprise: O Holy Night (Reprise)": { n: "O Holy Night (Reprise)", key: "G", ldBy: [{ lead: "Ana" }], line: "Jesus, You\u2019re worthy of my worship, worthy of my trust, worthy of my life.", note: "Pad plays on after the song (fade live) \u00b7 Local, no click/MD from broadcast \u00b7 \u201cFall on your knees\u201d (low, reverent) \u203a \u201cFall on your knees\u201d (building) \u203a \u201cChrist is the Lord\u201d (big) \u203a \u201cHis power and glory\u201d tag \u00d71 \u00b7 74 in 6/8, one-bar count-in" },
       "Close: Silent Night": { n: "Close: Silent Night", g: "msg", ldBy: [{ lead: "Boone / Ana" }], note: "Key of G \u00b7 Staff" },
       "Band Walks Out": { n: "Band Walks Out \u00b7 Central Keys Underscore", g: "cue", line: "every knee should bow\u2026 every tongue acknowledge that Jesus Christ is Lord (Philippians 2:9\u201311)", note: "Central\u2019s keys come down the Resi Keys channel and underscore Craig to the end" },
       "Whoever Finds God Finds Life": { n: "Whoever Finds God Finds Life", g: "msg", ldBy: [{ lead: "CPs" }] },
@@ -2731,7 +2732,7 @@ body > video#keepAwake:not([hidden]), body.band-mode > video#keepAwake:not([hidd
     });
     return k !== null && e !== null && e > k ? e - k : null;
   }
-  var APP_BUILD = "v242";
+  var APP_BUILD = "v243";
   function alignCueHeads() {
     Array.prototype.forEach.call(document.querySelectorAll(".cue-h"), function (h) {
       var card = h.closest(".b-right") || h.closest("section") || h.parentElement, rail = card && card.querySelector(".lcs-rail");
