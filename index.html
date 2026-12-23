@@ -2764,7 +2764,7 @@ body > video#keepAwake:not([hidden]), body.band-mode > video#keepAwake:not([hidd
     });
     return k !== null && e !== null && e > k ? e - k : null;
   }
-  var APP_BUILD = "v252";
+  var APP_BUILD = "v253";
   function alignCueHeads() {
     Array.prototype.forEach.call(document.querySelectorAll(".cue-h"), function (h) {
       var card = h.closest(".b-right") || h.closest("section") || h.parentElement, rail = card && card.querySelector(".lcs-rail");
@@ -6489,6 +6489,20 @@ body > video#keepAwake:not([hidden]), body.band-mode > video#keepAwake:not([hidd
         "  |  " + (navigator.userAgent || "").slice(0, 160);
     }, 1000);
   })();
+  // ONE-TIME FIX (Dec 23, 5:30 service): the message started at 5:53:00 exactly (+0:15 from the planned 5:52:45)
+  setTimeout(function fixWed530() {
+    try {
+      if (!XMAS_ON || state.fixMsgWed530 || !lastCalc) return;
+      var now = Date.now(), at = Date.parse("2026-12-23T17:53:00-06:00");
+      if (now < at || now > at + 45 * 60000) return;
+      var occ = null; occurrences(now - 3 * 3600000).forEach(function (o) { if (!occ && o.sv.day === "Wednesday" && o.sv.sec === 17 * 3600 + 30 * 60) occ = o; });
+      if (!occ) return;
+      state.msgParts.forEach(function (pt) { if (/^message\s*start/i.test(String(pt.name || "").trim())) pt.at = "0:15"; });
+      state.msgLateKey = keyOf(occ); state.fixMsgWed530 = true;
+      persist(); compute(); if (typeof renderParts === "function") renderParts();
+      if (typeof ptLog === "function") ptLog("Message start set to 5:53:00 (+0:15) for the 5:30 service");
+    } catch (e) {}
+  }, 3000);
   // CLEAN ADDRESS: after a load or an automatic refresh, show the plain link (tv.html, band.html...) without cache-busting numbers.
   // The real page is index.html; each short link forwards here, so reloading the short link still opens the newest version.
   (function tidyAddress() {
