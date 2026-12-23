@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-22T18:23:39Z",
+  "updated": "2026-12-23T18:17:29Z",
   "weekend": {
     "plan_id": "93135717",
     "title": "NO SATURDAY SERVICE",
@@ -490,9 +490,9 @@
         "title": "Message •",
         "type": "item",
         "section": "M E S S A G E",
-        "length": 2160,
+        "length": 1610,
         "position": "during",
-        "description": "* Pastor Craig\n* Band walks out + Central keys (Resi Keys channel) underscore Craig: \"(Keys/band)\" after Philippians 2:9-11, \"...every knee should bow... every tongue acknowledge that Jesus Christ is Lord\" (~33:00)\n* Fire O Holy Night (ProTools) on Craig's last line: \"Jesus, You're worthy of my worship, worthy of my trust, worthy of my life.\" (~36:00)\n* Times are estimates until the Resi cue sheet",
+        "description": "* Pastor Craig\n* Band walks out + Central keys (Resi Keys channel) underscore Craig: \"(Keys/band)\" after Philippians 2:9-11, \"...every knee should bow... every tongue acknowledge that Jesus Christ is Lord\" at 24:34 (Resi KEYS START)\n* Fire O Holy Night (ProTools) on Craig's last line: \"Jesus, You're worthy of my worship, worthy of my trust, worthy of my life.\" at 26:50 (Resi REPRISE)\n* Resi (Dec 22): MSG START 1:32:48.09, KEYS START 1:57:21.59, REPRISE 1:59:38.09",
         "key": null,
         "notes": [
           {
@@ -523,10 +523,10 @@
         "section": "M E S S A G E",
         "length": 60,
         "position": "during",
-        "description": "+ Mike",
+        "description": "+ Mike (Underscore Band in G)\n",
         "key": null,
         "notes": [],
-        "lead": "Mike"
+        "lead": "Mike (Underscore Band in G)"
       },
       {
         "title": "SILENT NIGHT (G)",
