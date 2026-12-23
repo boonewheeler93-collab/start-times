@@ -2648,7 +2648,7 @@ body > video#keepAwake:not([hidden]), body.band-mode > video#keepAwake:not([hidd
     songLd: { "Hark! The Herald / Thank God I'm Free": [{ at: "18:00", lead: "Ana" }, { lead: "Ana / Tara" }] },   // Tara sings the 23rd and 24th
     toss: { "Pastoral Moment": { ld: "Boone", note: "Underscore (G#m), short" } },
     rename: {
-      "Worship Reprise: O Holy Night (Reprise)": { n: "O Holy Night (Reprise)", key: "G", ldBy: [{ lead: "Ana" }], line: "Jesus, You\u2019re worthy of my worship, worthy of my trust, worthy of my life.", note: "Pad plays on after the song (fade live) \u00b7 Local, no click/MD from broadcast \u00b7 \u201cFall on your knees\u201d (low, reverent) \u203a \u201cFall on your knees\u201d (building) \u203a \u201cChrist is the Lord\u201d (big) \u203a \u201cHis power and glory\u201d tag \u00d71 \u00b7 74 in 6/8, one-bar count-in" },
+      "Worship Reprise: O Holy Night (Reprise)": { n: "O Holy Night (Reprise)", key: "G", msgEnd: true, ldBy: [{ lead: "Ana" }], line: "Jesus, You\u2019re worthy of my worship, worthy of my trust, worthy of my life.", note: "Pad plays on after the song (fade live) \u00b7 Local, no click/MD from broadcast \u00b7 \u201cFall on your knees\u201d (low, reverent) \u203a \u201cFall on your knees\u201d (building) \u203a \u201cChrist is the Lord\u201d (big) \u203a \u201cHis power and glory\u201d tag \u00d71 \u00b7 74 in 6/8, one-bar count-in" },
       "Close: Silent Night": { n: "Close: Silent Night", g: "msg", ldBy: [{ lead: "Boone / Ana" }], note: "Key of G \u00b7 Staff" },
       "Band Walks Out": { n: "Band Walks Out \u00b7 Central Keys Underscore", g: "cue", line: "every knee should bow\u2026 every tongue acknowledge that Jesus Christ is Lord (Philippians 2:9\u201311)", note: "Central\u2019s keys come down the Resi Keys channel and underscore Craig to the end" },
       "Whoever Finds God Finds Life": { n: "Whoever Finds God Finds Life", g: "msg", ldBy: [{ lead: "CPs" }] },
@@ -2764,7 +2764,7 @@ body > video#keepAwake:not([hidden]), body.band-mode > video#keepAwake:not([hidd
     });
     return k !== null && e !== null && e > k ? e - k : null;
   }
-  var APP_BUILD = "v249";
+  var APP_BUILD = "v250";
   function alignCueHeads() {
     Array.prototype.forEach.call(document.querySelectorAll(".cue-h"), function (h) {
       var card = h.closest(".b-right") || h.closest("section") || h.parentElement, rail = card && card.querySelector(".lcs-rail");
@@ -3648,6 +3648,9 @@ body > video#keepAwake:not([hidden]), body.band-mode > video#keepAwake:not([hidd
     msgList.sort(function (a, b) { return a.rel - b.rel; });
     var notEnd = msgList.filter(function (p) { return !/keys\s*end/i.test(p.name); });
     var handsRel = lastCalcHands !== null ? lastCalcHands : (notEnd.length ? notEnd[notEnd.length - 1].rel : null);
+    // when a worship reprise starts before HANDS (Christmas), the message ends when the reprise starts
+    var repRow = null; msgList.forEach(function (p) { if (!repRow && /^worship reprise/i.test(p.name)) repRow = p; });
+    if (repRow && (handsRel === null || repRow.rel < handsRel)) handsRel = repRow.rel;
     cues.sort(function (a, b) { return a.rel - b.rel || a.o - b.o; });
     var tosses = cues.filter(function (c) { return c.cls === "toss"; });
 
@@ -4651,7 +4654,8 @@ body > video#keepAwake:not([hidden]), body.band-mode > video#keepAwake:not([hidd
       if ($("bBig").textContent !== fmtMMSS(msgLeft)) { $("bBig").innerHTML = mh; }
       $("bBig")._h = mh;
       var sameSvc = keyOf(mOcc) === keyOf(cur);
-      $("bSub").textContent = "Hands at " + msClock(handsT) + (sameSvc ? "" : ". Next: " + cur.sv.day + " " + svcClock(cur.sv.sec) + ", ProTools start at " + msClock(startAt)); $("bSub")._h = "";
+      var endName = "Hands"; (lastCalc.parts || []).forEach(function (pp) { if (/^worship reprise/i.test(pp.name) && Math.abs(pp.rel - lastCalc.handsRel) < 1) endName = pp.name.replace(/^worship reprise:\s*/i, "").replace(/\s*\(reprise\)\s*$/i, ""); });
+      $("bSub").textContent = endName + " at " + msClock(handsT) + (sameSvc ? "" : ". Next: " + cur.sv.day + " " + svcClock(cur.sv.sec) + ", ProTools start at " + msClock(startAt)); $("bSub")._h = "";
       var ph = "", seenNext = false, shown = 0, digits = [];
       lastCalc.parts.forEach(function (pt) {
         var left = Math.max(0, Math.ceil((svcT(mOcc) + pt.rel * 1000 - now) / 1000));
