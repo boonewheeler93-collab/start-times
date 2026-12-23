@@ -2764,7 +2764,7 @@ body > video#keepAwake:not([hidden]), body.band-mode > video#keepAwake:not([hidd
     });
     return k !== null && e !== null && e > k ? e - k : null;
   }
-  var APP_BUILD = "v250";
+  var APP_BUILD = "v251";
   function alignCueHeads() {
     Array.prototype.forEach.call(document.querySelectorAll(".cue-h"), function (h) {
       var card = h.closest(".b-right") || h.closest("section") || h.parentElement, rail = card && card.querySelector(".lcs-rail");
@@ -5891,6 +5891,7 @@ body > video#keepAwake:not([hidden]), body.band-mode > video#keepAwake:not([hidd
   }
   // check the published app for a newer build (every minute on the public/TV views, every 5 minutes elsewhere)
   function checkBuild() {
+    checkBuild.at = Date.now();
     try {
       fetch(location.pathname + "?build=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (t) {
         var m = /var APP_BUILD = "([^"]+)"/.exec(t || "");
@@ -7591,6 +7592,7 @@ body > video#keepAwake:not([hidden]), body.band-mode > video#keepAwake:not([hidd
     return h ? h + ":" + pad2(m) + ":" + pad2(x) : m + ":" + pad2(x);
   }
   function renderBand() {
+    renderBand.at = Date.now();
     if (!document.body.classList.contains("band-mode")) return;
     var now0 = nowMs(), cp = centralParts(now0);
     setHtml($("bdClock"), monoHtml(cp.t) + "<small>" + cp.ap + "</small>");
@@ -7811,6 +7813,20 @@ body > video#keepAwake:not([hidden]), body.band-mode > video#keepAwake:not([hidd
     if ($("bdProgB").textContent !== tb) $("bdProgB").innerHTML = monoHtml(bdCount(tot - el)) + '<span class="bd-prog-w"> ' + esc(word) + "</span>";
   }
   setInterval(renderBand, 250);
+  // HEARTBEAT: browsers slow down timers on windows they think are hidden (a full-screen window on a second display can count),
+  // which made the TV lag. A worker's timer keeps a steady beat; on each beat, redraw if the view hasn't in 0.6 s,
+  // and check for a new version if that hasn't happened in 75 s.
+  (function heartbeat() {
+    try {
+      var src = "setInterval(function(){postMessage(0)},250);";
+      var w = new Worker(URL.createObjectURL(new Blob([src], { type: "application/javascript" })));
+      w.onmessage = function () {
+        var now = Date.now(), b = document.body.classList;
+        if ((b.contains("band-mode") || b.contains("tv-mode")) && now - (renderBand.at || 0) > 600) renderBand();
+        if (now - (checkBuild.at || now) > 75000) checkBuild();
+      };
+    } catch (e) {}
+  })();
   function viewHash() { return /^#tv$/i.test(location.hash) ? "#tv" : /^#watch$/i.test(location.hash) ? "#watch" : "#view"; }
   function applyViewMode() {
     var tv2 = /^#tv2?$/i.test(location.hash);
