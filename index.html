@@ -2623,21 +2623,22 @@ body > video#keepAwake:not([hidden]), body.band-mode > video#keepAwake:not([hidd
     endPause: { at: 1660.000, cue: 1801.200, cueName: "Worship Reprise: O Holy Night (Reprise)", padEnd: 2474.500, fireOn: "Jesus, You\u2019re worthy of my worship, worthy of my trust, worthy of my life." },
     msgParts: [
       { name: "Message Start", at: "0:00" },
-      { name: "Band Walks Out", at: "33:00", line: "every knee should bow\u2026 every tongue acknowledge that Jesus Christ is Lord (Philippians 2:9\u201311)" },
-      { name: "Worship Reprise: O Holy Night (Reprise)", at: "36:00" },
-      { name: "HANDS Prayer", at: "38:14" },
-      { name: "Close: Silent Night", at: "39:14" },
-      { name: "Whoever Finds God Finds Life", at: "44:14" },
-      { name: "Lobby Playlist", at: "44:44" }
+      { name: "Band Walks Out", at: "24:34", line: "every knee should bow\u2026 every tongue acknowledge that Jesus Christ is Lord (Philippians 2:9\u201311)" },
+      { name: "Worship Reprise: O Holy Night (Reprise)", at: "26:50" },
+      { name: "HANDS Prayer", at: "29:04" },
+      { name: "Close: Silent Night", at: "30:04" },
+      { name: "Whoever Finds God Finds Life", at: "35:04" },
+      { name: "Lobby Playlist", at: "35:34" }
     ] };
-  var XMAS_RESI = { id: "2026-12-22-resi5", newWeek: true, msgParts: [
+  // Resi (Dec 22): MSG START 1:32:48.09, KEYS START 1:57:21.59 (+24:33.5), REPRISE 1:59:38.09 (+26:50.0)
+  var XMAS_RESI = { id: "2026-12-22-resi6", newWeek: true, msgParts: [
     { name: "Message Start", at: "0:00" },
-    { name: "Band Walks Out", at: "33:00", line: "every knee should bow\u2026 every tongue acknowledge that Jesus Christ is Lord (Philippians 2:9\u201311)" },
-    { name: "Worship Reprise: O Holy Night (Reprise)", at: "36:00" },
-    { name: "HANDS Prayer", at: "38:14" },
-    { name: "Close: Silent Night", at: "39:14" },
-    { name: "Whoever Finds God Finds Life", at: "44:14" },
-    { name: "Lobby Playlist", at: "44:44" }
+    { name: "Band Walks Out", at: "24:34", line: "every knee should bow\u2026 every tongue acknowledge that Jesus Christ is Lord (Philippians 2:9\u201311)" },
+    { name: "Worship Reprise: O Holy Night (Reprise)", at: "26:50" },
+    { name: "HANDS Prayer", at: "29:04" },
+    { name: "Close: Silent Night", at: "30:04" },
+    { name: "Whoever Finds God Finds Life", at: "35:04" },
+    { name: "Lobby Playlist", at: "35:34" }
   ] };
   var XMAS_MARKERS = [
     { n: "Start", t: 0 }, { n: "Cover", t: 298.000 }, { n: "Begins Now", t: 533.068 }, { n: "Hark! The Herald / Thank God I'm Free", t: 560.269 },
@@ -2763,7 +2764,7 @@ body > video#keepAwake:not([hidden]), body.band-mode > video#keepAwake:not([hidd
     });
     return k !== null && e !== null && e > k ? e - k : null;
   }
-  var APP_BUILD = "v248";
+  var APP_BUILD = "v249";
   function alignCueHeads() {
     Array.prototype.forEach.call(document.querySelectorAll(".cue-h"), function (h) {
       var card = h.closest(".b-right") || h.closest("section") || h.parentElement, rail = card && card.querySelector(".lcs-rail");
