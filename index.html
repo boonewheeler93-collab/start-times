@@ -2794,7 +2794,7 @@ body > video#keepAwake:not([hidden]), body.band-mode > video#keepAwake:not([hidd
     });
     return k !== null && e !== null && e > k ? e - k : null;
   }
-  var APP_BUILD = "v260";
+  var APP_BUILD = "v261";
   function alignCueHeads() {
     Array.prototype.forEach.call(document.querySelectorAll(".cue-h"), function (h) {
       var card = h.closest(".b-right") || h.closest("section") || h.parentElement, rail = card && card.querySelector(".lcs-rail");
@@ -3945,6 +3945,11 @@ body > video#keepAwake:not([hidden]), body.band-mode > video#keepAwake:not([hidd
     if (typeof lead === "string") return lead;
     return lead[day] || lead["default"] || "";
   }
+  // the booth shows one Message row: "Go to Message" is left off when the message has its own cue (other views still use that row)
+  function boothRows(rows) {
+    var has = rows.some(function (r) { return /\bmstart\b/.test(r.c.cls || ""); });
+    return has ? rows.filter(function (r) { return !/^go to message/i.test(r.c.label || ""); }) : rows;
+  }
   function sheetRows(occ) {
     if (lastCalc && lastCalc.program === "switch") {
       var swr = lastCalc.cues.map(function (c) { return { c: c, t: swAnchor(occ, c.seg) + (c.rel - lastCalc.segs[c.seg].rel) * 1000, pt: c.pt }; })
@@ -4215,7 +4220,7 @@ body > video#keepAwake:not([hidden]), body.band-mode > video#keepAwake:not([hidd
   function renderLiveSheet(host, occ, now, badge) {
     if (!host) return;
     if (!lastCalc || !occ) { if (host._sig) { host.innerHTML = ""; host._sig = ""; } if (badge) badge.hidden = true; return; }
-    var sr = sheetRows(occ), rows = sr.rows, realNow = now;
+    var sr = sheetRows(occ), rows = boothRows(sr.rows), realNow = now;
     if (host.id === "bSheet") { var fp = ptFollowPos(sr, now); if (fp !== null) now = sr.startAt + fp * 1000; }
     var sig = sr.key + "|" + Math.round(sr.startAt) + "|" + JSON.stringify(state.swLive || 0) + "|" + rows.map(function (r) { return r.c.label + "@" + Math.round(r.t) + r.c.extra + "~" + JSON.stringify(r.c.lead || ""); }).join(",");
     if (host._sig !== sig) {
@@ -4833,7 +4838,7 @@ body > video#keepAwake:not([hidden]), body.band-mode > video#keepAwake:not([hidd
       if (sg.ptEnd !== null && pos > sg.ptEnd + 0.5) pos = null;
       if (sg.ptEnd === null && sg.pt === null) pos = null;
     }
-    var rows = sheetRows(occ).rows, nextRow = null;
+    var rows = boothRows(sheetRows(occ).rows), nextRow = null;
     rows.forEach(function (r) { if (!nextRow && r.t > now) nextRow = r; });
     var swRehearsal = false;
     if (pos === null && linked !== null && !nearService(key, now)) { pos = linked; swRehearsal = true; }
