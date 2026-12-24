@@ -2654,7 +2654,7 @@ body.theme-bridge .sv-clock { color: var(--xb-gold); }
   // STAGE TOSS 27:20.247 (final downbeat), 5) O HOLY NIGHT (REPRISE) 30:01.300 (Central's reprise, G, 74 in 6/8, one-bar count-in; tracks 30:01.27-32:23.17),
   // pad 30:03-41:13, END 45:30.084 (Dec 22 export). VIDEO: countdown 0:00-3:03, Begins Now 8:53-9:29; VIDEO 2: cold open 3:06-5:02; LIGHTS (SMPTE) 0:00-27:17 and 30:01-32:15. Planning Center: Offering + Stage Time 5:00 and Message 36:00 (live), then the reprise, Silent Night 5:00, Whoever Finds God 0:30,
   // Lobby Playlist 0:30. Dec 22: HANDS (1:00, Mike) moved to right after the reprise, before Silent Night.
-  var WEEK_XMAS = { id: "2026-12-22b", len: "27:20", target: "17:45", countdown: "4:58", mode: "song", msgAt: "22:45", stageLen: "5:00",
+  var WEEK_XMAS = { id: "2026-12-22b", len: "27:20", target: "17:45", countdown: "4:58", mode: "song", msgAt: "23:00", stageLen: "5:00",
     items: [
       { t: "song", label: "Hark! The Herald / Thank God I'm Free", len: "5:11" },
       { t: "song", label: "The Joy / Joy to the World", len: "4:49" },
@@ -2839,7 +2839,7 @@ body.theme-bridge .sv-clock { color: var(--xb-gold); }
     });
     return k !== null && e !== null && e > k ? e - k : null;
   }
-  var APP_BUILD = "v266";
+  var APP_BUILD = "v267";
   function alignCueHeads() {
     Array.prototype.forEach.call(document.querySelectorAll(".cue-h"), function (h) {
       var card = h.closest(".b-right") || h.closest("section") || h.parentElement, rail = card && card.querySelector(".lcs-rail");
