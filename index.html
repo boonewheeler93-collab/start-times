@@ -2292,6 +2292,12 @@ html.pi body.vin.vin-cream, html.pi body.vin.vin-cream.gr-mode #bandView { backg
 html.pi body.vin.vin-green, html.pi body.vin.vin-green.gr-mode #bandView { background: radial-gradient(80% 72% at 50% 38%, var(--xb-bg2) 0%, var(--xb-bg) 74%) !important; }
 html.pi body.vin.vin-red, html.pi body.vin.vin-red.gr-mode #bandView { background: radial-gradient(80% 72% at 50% 38%, var(--xb-bg2) 0%, var(--xb-bg) 74%) !important; }
 html.pi body.vin.vin-night, html.pi body.vin.vin-night.gr-mode #bandView { background: radial-gradient(80% 72% at 50% 38%, var(--xb-bg2) 0%, var(--xb-bg) 74%) !important; }
+
+/* watch: Apple Watch ignores web fonts, so use its own bold font with normal digit widths; no outline box */
+body.watch-mode #viewer #vNextCd, body.watch-mode.theme-bridge #viewer #vNextCd { font-family: -apple-system, "SF Compact Rounded", "SF Pro Rounded", system-ui, "Helvetica Neue", Arial, sans-serif !important; font-weight: 800 !important; letter-spacing: -0.02em; }
+body.watch-mode #viewer #vNextCd .mono-d, body.watch-mode.theme-bridge #viewer #vNextCd .mono-d { width: 0.64em !important; } body.watch-mode #viewer #vNextCd .mono-c { margin: 0 !important; }
+body.watch-mode #viewer .vx-chip, body.watch-mode #viewer .vx-then { font-family: -apple-system, system-ui, "Helvetica Neue", Arial, sans-serif !important; }
+body.watch-mode.vin #viewer > .vn-thin, body.watch-mode.vin.vin-night #viewer > .vn-thin { display: none !important; }
 </style>
 </head>
 <body>
@@ -2990,7 +2996,7 @@ html.pi body.vin.vin-night, html.pi body.vin.vin-night.gr-mode #bandView { backg
     });
     return k !== null && e !== null && e > k ? e - k : null;
   }
-  var APP_BUILD = "v277";
+  var APP_BUILD = "v279";
   function alignCueHeads() {
     Array.prototype.forEach.call(document.querySelectorAll(".cue-h"), function (h) {
       var card = h.closest(".b-right") || h.closest("section") || h.parentElement, rail = card && card.querySelector(".lcs-rail");
@@ -5908,7 +5914,7 @@ html.pi body.vin.vin-night, html.pi body.vin.vin-night.gr-mode #bandView { backg
     if (link.startPending || link.jumpCand || !link.tcAt || !link.firstQF || link.tcAt <= link.firstQF + 40) return;   // fresh timecode only
     var pos = ptPosNow(); if (pos === null) return;
     if (pos >= ep.cue - 2 && pos < ep.padEnd - 0.2) { link.padBelow = link.firstQF; return; }   // this playback is in the reprise / pad
-    if (pos < ep.padEnd || pos > ep.padEnd + 15 || link.padBelow !== link.firstQF || link.padStopped === link.firstQF) return;
+    if (pos < ep.padEnd || link.padBelow !== link.firstQF || link.padStopped === link.firstQF) return;
     link.padStopped = link.firstQF;
     ptLog("Pad ended at PAD END (" + fmtDur(Math.floor(ep.padEnd)) + "): ProTools stopped and reset to 0:00");
     ptSend(MMC_STOP, "Stop (PAD END)", null, true);
