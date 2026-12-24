@@ -2767,7 +2767,7 @@ body > video#keepAwake:not([hidden]), body.band-mode > video#keepAwake:not([hidd
     });
     return k !== null && e !== null && e > k ? e - k : null;
   }
-  var APP_BUILD = "v257";
+  var APP_BUILD = "v258";
   function alignCueHeads() {
     Array.prototype.forEach.call(document.querySelectorAll(".cue-h"), function (h) {
       var card = h.closest(".b-right") || h.closest("section") || h.parentElement, rail = card && card.querySelector(".lcs-rail");
@@ -4546,6 +4546,7 @@ body > video#keepAwake:not([hidden]), body.band-mode > video#keepAwake:not([hidd
   }
   function renderBooth() {
     if (!booth.open) return;
+    booth.msgWin = null;
     renderTransport();
     renderBoothTimes(nowMs());
     var now = nowMs(), root = $("booth");
@@ -4700,6 +4701,9 @@ body > video#keepAwake:not([hidden]), body.band-mode > video#keepAwake:not([hidd
       var endT = svcT(aOcc) + ((lastCalc.handsRel !== null && lastCalc.handsRel !== undefined ? lastCalc.handsRel : lastCalc.msg) + 60) * 1000;
       showAdj = now >= stgT && now <= endT;
       booth.msgOcc = aOcc;
+      // the switcher's "message started" signal counts only from Stagetime through HANDS (or the service's end when there's no HANDS)
+      var swEnd = svcT(aOcc) + (lastCalc.handsRel !== null && lastCalc.handsRel !== undefined ? lastCalc.handsRel : Math.max(lastCalc.tail || 0, lastCalc.msg + 60)) * 1000;
+      booth.msgWin = { key: keyOf(aOcc), from: stgT, to: swEnd };
       var late = Math.round(lastCalc.mStartRel - lastCalc.msg), lt = late > 0 ? "+" + fmtDur(late) + " late" : late < 0 ? "\u2212" + fmtDur(late) + " early" : "on time";
       if ($("maVal").textContent !== lt) $("maVal").textContent = lt;
     }
@@ -5880,6 +5884,7 @@ body > video#keepAwake:not([hidden]), body.band-mode > video#keepAwake:not([hidd
         if (Date.now() - (c.at || 0) < 20000) runCommand(c);
         x.ref.remove();
       });
+      listen(root.child("trigger/msgStart"), "value", function (x) { switcherMsgStart(x.val()); });
       renderSync();
     }, function () { sync.err = "This account isn\u2019t allowed to sync. Ask to be added."; renderSync(); });
     renderSync();
@@ -6027,6 +6032,28 @@ body > video#keepAwake:not([hidden]), body.band-mode > video#keepAwake:not([hidd
       renderBooth();
     }, 400);
     return true;
+  }
+  // SWITCHER: the Carbonite button that fires the Resi message also tells this app (through the helper on the
+  // ProPresenter Mac) that the message started. Booth-mode screens treat it like "Started now", but only from
+  // Stagetime through HANDS, only if it's fresh, and never twice for one press. It never touches ProTools.
+  var swTrig = { last: "", lastAt: 0 };
+  try { swTrig.last = localStorage.getItem("st-swtrig") || ""; } catch (e) {}
+  function switcherMsgStart(t) {
+    if (!t || !t.id || !t.at || String(t.id) === swTrig.last) return;
+    swTrig.last = String(t.id); try { localStorage.setItem("st-swtrig", swTrig.last); } catch (e) {}
+    // how long ago it was pressed: Firebase's clock since it arrived, plus the helper's own time before sending
+    var age = Date.now() + (sync.srvOff || 0) - t.at + Math.min(10000, Math.max(0, +t.delay || 0));
+    if (age > 20000 || age < -5000) return;                    // old (e.g. read on page load) or nonsense
+    if (!booth.open || !lastCalc || lastCalc.program === "switch") return;
+    renderBooth();
+    var w = booth.msgWin, pressed = nowMs() - Math.max(0, age);
+    if (!w || !booth.msgOcc || pressed < w.from || pressed > w.to) { ptLog("Switcher: message start ignored (outside Stagetime–HANDS)"); return; }
+    if (pressed - swTrig.lastAt < 30000) { ptLog("Switcher: repeat press ignored"); return; }
+    swTrig.lastAt = pressed;
+    var snap = takeSnap();
+    setMsgStart((pressed - (booth.msgOcc.t + lastCalc.msg * 1000)) / 1000);
+    offerUndo("Message started (from switcher)", snap);
+    ptLog("Switcher: message started");
   }
   function runCommand(c) {
     if (c.type === "play") { ptStartNext(); return; }
