@@ -2990,7 +2990,7 @@ html.pi body.vin.vin-night, html.pi body.vin.vin-night.gr-mode #bandView { backg
     });
     return k !== null && e !== null && e > k ? e - k : null;
   }
-  var APP_BUILD = "v276";
+  var APP_BUILD = "v277";
   function alignCueHeads() {
     Array.prototype.forEach.call(document.querySelectorAll(".cue-h"), function (h) {
       var card = h.closest(".b-right") || h.closest("section") || h.parentElement, rail = card && card.querySelector(".lcs-rail");
@@ -3698,6 +3698,8 @@ html.pi body.vin.vin-night, html.pi body.vin.vin-night.gr-mode #bandView { backg
     }
   }
   function compute() {
+    // the week's message start and Stagetime length always win: another screen on an older version could sync its old value (22:45) over them
+    if (WEEK && WEEK.msgAt && (typeof prog !== "function" || prog() !== "switch")) { if (state.msg !== WEEK.msgAt) state.msg = WEEK.msgAt; if (WEEK.stageLen && state.stage !== WEEK.stageLen) state.stage = WEEK.stageLen; }
     if (prog() === "switch") return computeSwitch();
     resiEnforce();
     $("res-h").textContent = "Hit play at";
