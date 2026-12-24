@@ -2118,29 +2118,45 @@ body.staff-view #viewer { display: block !important; max-width: none; margin: 0;
 body.staff-view:not(.theme-bridge) #viewer { --kb: 4px; }
 #staffV p, #staffV h1, #staffV ol, #staffV ul { margin: 0; padding: 0; list-style: none; }
 .sv-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-.sv-top b { display: block; font-size: min(1.2rem, 5vw); font-weight: 800; white-space: nowrap; } .sv-top span { font-size: 0.85rem; color: var(--sv-dim); }
-.sv-clock { font-family: var(--sv-num); font-weight: 700; font-size: min(1.15rem, 4.8vw); white-space: nowrap; font-variant-numeric: tabular-nums; }
-body.theme-bridge .sv-clock { color: var(--xb-gold); }
-.sv-clock small, .sv-at small, .sv-t small, .sv-cd small { font-size: 0.62em; margin-left: 0.2em; font-weight: 700; opacity: 0.8; }
-.sv-now, .sv-next { background: var(--sv-card); border: 1px solid var(--sv-line); border-radius: 20px; padding: 16px 18px; }
+.sv-top b { display: block; font-size: min(1.35rem, 5.4vw); font-weight: 800; letter-spacing: -0.01em; white-space: nowrap; } .sv-top span { font-size: 0.9rem; color: var(--sv-dim); }
+.sv-top .sv-script { font-family: "XScript", cursive; font-size: 1.65rem; line-height: 1; color: var(--xb-gold); }
+.sv-clock { font-family: var(--sv-num); font-weight: 700; font-size: min(1.15rem, 4.3vw); white-space: nowrap; flex: none; font-variant-numeric: tabular-nums; } body.theme-bridge .sv-clock { color: var(--xb-gold); }
+#staffV .sv-clock small, #staffV .sv-at small, #staffV .sv-t small, #staffV .sv-cd small, #staffV .sv-over small { font-size: 0.64em; margin-left: 0.18em; font-weight: 700; opacity: 0.8; }
 #staffV [data-g] { --s: #cfd8f5; } #staffV [data-g="worship"] { --s: #8fe0ad; } #staffV [data-g="msg"] { --s: #f0c873; } #staffV [data-g="stage"], #staffV [data-g="hands"] { --s: #ff9a8c; } #staffV [data-g="pre"] { --s: #e8dcb8; }
-.sv-tag { display: inline-block; background: var(--s); color: #10141f; font-weight: 800; font-size: 0.75rem; letter-spacing: 0.05em; text-transform: uppercase; border-radius: 999px; padding: 3px 10px; }
-.sv-now h1 { font-size: 1.75rem; line-height: 1.15; font-weight: 800; margin-top: 8px !important; text-wrap: balance; }
-.sv-now p { color: var(--sv-dim); margin-top: 4px !important; } .sv-now p b { color: var(--s); }
-.sv-bar { height: 6px; border-radius: 6px; background: rgba(255,255,255,0.13); margin-top: 14px; overflow: hidden; } .sv-bar i { display: block; height: 100%; background: var(--s); border-radius: 6px; }
-.sv-next { text-align: center; } .sv-nk { font-size: 1.15rem; font-weight: 800; color: var(--s); text-wrap: balance; } .sv-nk .sv-tag { margin-right: 8px; vertical-align: 2px; }
-.sv-cd { font-family: var(--sv-num); font-weight: 900; line-height: 1.12; font-size: min(21vw, 7rem); color: var(--s); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.sv-cd.long { font-size: min(14.5vw, 5rem); } body.theme-bridge .sv-cd { font-size: min(18vw, 6.4rem); text-shadow: 0.045em 0.045em 0 var(--xb-sh); } body.theme-bridge .sv-cd.long { font-size: min(12vw, 4.4rem); }
-.sv-at { color: var(--sv-dim); font-weight: 600; }
-.sv-list { background: var(--sv-card); border: 1px solid var(--sv-line); border-radius: 20px; overflow: hidden; }
-.sv-list > li { display: grid; grid-template-columns: 5.4rem 1fr; align-items: baseline; padding: 11px 18px; border-top: 1px solid var(--sv-line); }
-.sv-list > li:first-child { border-top: 0; }
-.sv-t { color: var(--sv-dim); font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.sv-n { font-weight: 800; font-size: 1.08rem; } .sv-n em { display: block; font-style: normal; font-weight: 500; font-size: 0.88rem; color: var(--sv-dim); }
-.sv-list > li.past { padding-top: 6px; padding-bottom: 6px; } .sv-list > li.past .sv-n, .sv-list > li.past .sv-t { font-size: 0.92rem; font-weight: 600; color: var(--sv-dim); opacity: 0.75; }
-.sv-list > li.cur { background: color-mix(in srgb, var(--s) 16%, transparent); box-shadow: inset 4px 0 0 var(--s); } .sv-list > li.cur .sv-n { color: var(--s); }
-.sv-list ul { grid-column: 1 / -1; margin-top: 8px !important; border-top: 1px solid var(--sv-line); padding-top: 5px !important; } .sv-list ul li { display: flex; justify-content: space-between; gap: 10px; padding: 5px 0; color: var(--sv-ink); font-weight: 600; font-size: 0.97rem; }
-.sv-list ul li b { color: var(--sv-dim); font-weight: 600; text-align: right; flex: none; max-width: 45%; } .sv-list ul li.past { color: var(--sv-dim); opacity: 0.75; } .sv-list ul li.cur, .sv-list ul li.cur b { color: var(--s); font-weight: 800; }
+.sv-now, .sv-next, .sv-list { background: var(--sv-card); border: 1px solid var(--sv-line); border-radius: 22px; }
+.sv-over { padding: 4px 2px 0; } .sv-seg { position: relative; display: flex; gap: 3px; height: 12px; }
+.sv-seg i { position: relative; min-width: 4px; border-radius: 4px; background: color-mix(in srgb, var(--s) 30%, transparent); overflow: hidden; } .sv-seg i.past { background: var(--s); opacity: 0.55; } .sv-seg u { position: absolute; inset: 0; background: var(--s); transform: scaleX(0); transform-origin: left; }
+.sv-seg em { position: absolute; left: -3px; top: -5px; width: 6px; height: 22px; border-radius: 6px; background: #fff; box-shadow: 0 0 0 3px rgba(0,0,0,0.35), 0 0 16px 3px rgba(255,255,255,0.65); } .sv-seg em[hidden], .sv-dot[hidden] { display: none; }
+#staffV .sv-over p { display: flex; justify-content: space-between; gap: 10px; margin-top: 10px; font-size: 0.92rem; color: var(--sv-dim); font-variant-numeric: tabular-nums; } .sv-over p b { color: var(--sv-ink); }
+.sv-tag { display: inline-flex; align-items: center; gap: 6px; background: var(--s); color: #10141f; font-weight: 800; font-size: 0.75rem; letter-spacing: 0.05em; text-transform: uppercase; border-radius: 999px; padding: 4px 11px; }
+.sv-live { width: 7px; height: 7px; border-radius: 50%; background: #c2202b; animation: svPulse 1.6s ease-in-out infinite; } @keyframes svPulse { 50% { opacity: 0.25; } }
+.sv-now { padding: 18px 20px; background: linear-gradient(135deg, color-mix(in srgb, var(--s) 20%, transparent), transparent 62%), var(--sv-card); border-color: color-mix(in srgb, var(--s) 45%, transparent); }
+.sv-row { display: flex; align-items: center; gap: 10px; } .sv-part { color: var(--s); font-weight: 700; } .sv-late { margin-left: auto; font-size: 0.86rem; font-weight: 700; color: #ffb1a6; }
+.sv-now h1 { font-size: min(2.15rem, 8.6vw); line-height: 1.1; letter-spacing: -0.015em; font-weight: 800; margin-top: 10px !important; text-wrap: balance; }
+.sv-now p { color: var(--sv-dim); font-size: 1.05rem; margin-top: 5px !important; } .sv-now p b { color: var(--s); }
+.sv-bar { height: 9px; border-radius: 9px; background: rgba(255,255,255,0.13); margin-top: 16px; overflow: hidden; } .sv-bar i, .sv-kbar i { display: block; height: 100%; background: var(--s); transform: scaleX(0); transform-origin: left; }
+.sv-times { display: flex; justify-content: space-between; margin-top: 7px; font-weight: 700; color: var(--sv-dim); font-variant-numeric: tabular-nums; }
+.sv-next { padding: 16px 18px; text-align: center; } .sv-nk { font-size: 1.3rem; font-weight: 800; color: var(--s); text-wrap: balance; } .sv-nk .sv-tag { margin-right: 9px; vertical-align: 3px; }
+.sv-cd { font-family: var(--sv-num); font-weight: 900; line-height: 1.12; font-size: min(24vw, 8rem); color: var(--s); font-variant-numeric: tabular-nums; white-space: nowrap; } .sv-cd.long { font-size: min(15vw, 5rem); }
+body.theme-bridge .sv-cd { font-size: min(21vw, 7.2rem); text-shadow: 0.045em 0.045em 0 var(--xb-sh); } body.theme-bridge .sv-cd.long { font-size: min(12.5vw, 4.4rem); }
+.sv-next[data-u="soon"] .sv-cd { color: #ffb454; } .sv-next[data-u="now"] .sv-cd { color: #ff5a4f; animation: svPulse 1s ease-in-out infinite; }
+.sv-at { color: var(--sv-dim); font-weight: 600; text-wrap: balance; }
+.sv-list { position: relative; padding: 16px 0 10px; } .sv-list h2 { margin: 0; padding: 0 20px 8px; font-size: 1.05rem; font-weight: 800; }
+.sv-rail { position: absolute; left: 29px; width: 3px; border-radius: 3px; background: rgba(255,255,255,0.16); } .sv-rail i { display: block; height: 100%; border-radius: 3px; background: var(--xb-gold, #9db0ff); transform-origin: top; transform: scaleY(0); }
+.sv-dot { position: absolute; z-index: 3; left: 22px; top: -8.5px; width: 17px; height: 17px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 4px color-mix(in srgb, var(--s) 65%, transparent), 0 0 22px 7px color-mix(in srgb, var(--s) 65%, transparent); }
+.sv-li, .sv-list ul li { position: relative; display: grid; grid-template-columns: 21px minmax(0, 1fr) auto; column-gap: 14px; align-items: center; padding: 9px 20px; }
+.sv-list > ol > li.cur { background: color-mix(in srgb, var(--s) 11%, transparent); } .sv-wash { position: absolute; inset: 0; background: color-mix(in srgb, var(--s) 17%, transparent); transform: scaleX(0); transform-origin: left; }
+.sv-pt { position: relative; z-index: 2; justify-self: center; width: 13px; height: 13px; border-radius: 50%; box-sizing: border-box; border: 3px solid var(--s); background: var(--xb-bg, #0b1020); } .sv-pt.sm { width: 9px; height: 9px; border-width: 2px; }
+.past > .sv-li > .sv-pt { width: 19px; height: 19px; border: 0; background: var(--s) url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5.4 10.4l3 3 6-6.6' fill='none' stroke='%2310141f' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 100%; } .sv-list ul .past .sv-pt { background: var(--s); }
+.sv-n, .sv-kn { position: relative; } .sv-n { font-weight: 800; font-size: 1.12rem; line-height: 1.25; } .sv-n small { display: block; font-weight: 500; font-size: 0.86rem; color: var(--sv-dim); } .sv-n small:empty { display: none; } .sv-nw { white-space: nowrap; }
+#staffV .sv-list .sv-t { position: relative; color: var(--sv-dim); font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sv-list > ol > li.past > .sv-li { padding-top: 6px; padding-bottom: 6px; } .sv-list li.past > .sv-li .sv-n { font-size: 1rem; font-weight: 600; color: var(--sv-dim); }
+.sv-list li.cur > .sv-li .sv-n, .sv-list ul li.cur .sv-kn { color: var(--s); }
+#staffV .sv-list ul { padding-bottom: 8px; } .sv-list ul li { padding-top: 6px; padding-bottom: 6px; } .sv-kn { font-weight: 650; line-height: 1.25; } .sv-kn b { display: block; font-weight: 500; font-size: 0.88rem; color: var(--sv-dim); } .sv-list ul li.past .sv-kn { color: var(--sv-dim); } .sv-list ul li.cur .sv-kn { font-weight: 800; } .sv-list ul .sv-t { font-size: 0.9rem; }
+.sv-kbar { display: block; height: 5px; border-radius: 5px; margin-top: 6px; overflow: hidden; background: rgba(255,255,255,0.15); }
+#staffV .sv-foot { text-align: center; font-size: 0.85rem; color: var(--sv-dim); padding-top: 2px; }
+@media (min-width: 900px) { #staffV { max-width: 1120px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; align-items: start; } .sv-top, .sv-over, #staffV .sv-foot { grid-column: 1 / -1; } .sv-list { grid-column: 2; grid-row: 3 / span 3; } .sv-now, .sv-next { grid-column: 1; } }
+@media (prefers-reduced-motion: reduce) { .sv-live, .sv-next[data-u="now"] .sv-cd { animation: none; } }
 </style>
 </head>
 <body>
@@ -2839,7 +2855,7 @@ body.theme-bridge .sv-clock { color: var(--xb-gold); }
     });
     return k !== null && e !== null && e > k ? e - k : null;
   }
-  var APP_BUILD = "v267";
+  var APP_BUILD = "v268";
   function alignCueHeads() {
     Array.prototype.forEach.call(document.querySelectorAll(".cue-h"), function (h) {
       var card = h.closest(".b-right") || h.closest("section") || h.parentElement, rail = card && card.querySelector(".lcs-rail");
@@ -7242,34 +7258,61 @@ body.theme-bridge .sv-clock { color: var(--xb-gold); }
   function renderStaff(rows, occ, now, svcT) {
     var b = document.body.classList, on = !b.contains("watch-mode") && !b.contains("tv-mode"), host = $("staffV");
     b.toggle("staff-view", on); host.hidden = !on; if (!on) return;
-    var hm = function (t) { return vTime(t).replace(/:\d\d<small>/, "<small>"); };   // hours and minutes are enough here
     var cues = staffCues(rows, occ); if (!cues.length) return;
+    var hm = function (t) { return vTime(t).replace(/:\d\d<small>/, "<small>"); };
+    var ms = function (x) { x = Math.max(0, Math.floor(x)); return x >= 3600 ? fmtHMS(x) : Math.floor(x / 60) + ":" + String(x % 60).padStart(2, "0"); };
+    var mins = function (a, z) { var m = Math.round((z - a) / 60000); return m < 1 ? "" : '<span class="sv-nw">' + m + " min</span>"; };
     var i, cur = -1; for (i = 0; i < cues.length; i++) if (now >= cues[i].t) cur = i;
     var c = cur >= 0 ? cues[cur] : null, nx = cues[cur + 1] || null, over = !!(c && (c.end || (!nx && now > c.t + 600000)));
     var kid = -1; if (c && c.kids) for (i = 0; i < c.kids.length; i++) if (now >= c.kids[i].t) kid = i;
-    var k = kid >= 0 ? c.kids[kid] : null, nk = c && c.kids ? c.kids[kid + 1] : null;
-    var nowAt = k ? k.t : c ? c.t : 0, next = nk || nx, nextN = nk ? nk.n : nx ? nx.n : "";
-    var cp = centralParts(now), left = next ? Math.max(0, Math.ceil((next.t - now) / 1000)) : 0;
-    var far = !c && next && left >= 3 * 3600, h = "";
-    h += '<header class="sv-top"><div><b>' + esc(svcT) + '</b><span>Start Times</span></div><div class="sv-clock">' + esc(cp.t) + "<small>" + esc(cp.ap) + "</small></div></header>";
-    if (over) h += '<section class="sv-now" data-g="pre"><span class="sv-tag">Done</span><h1>Service Over</h1></section>';
-    else if (c) {
-      var ttl = k ? k.n : c.n, sub = k ? "Worship \u00b7 Song " + (c.kids.indexOf(k) + 1) + " of " + c.kids.length : c.sub, ld = k ? k.ld : c.ld;
-      var pct = next ? Math.max(0, Math.min(100, 100 * (now - nowAt) / Math.max(1, next.t - nowAt))) : 100;
-      h += '<section class="sv-now" data-g="' + c.g + '"><span class="sv-tag">Now</span><h1>' + esc(ttl) + "</h1>" + (sub || ld ? "<p>" + esc(sub) + (sub && ld ? " \u00b7 " : "") + (ld ? "<b>" + esc(ld) + "</b>" : "") + "</p>" : "") +
-        '<div class="sv-bar"><i style="width:' + pct.toFixed(1) + '%"></i></div></section>';
+    var k = kid >= 0 ? c.kids[kid] : null, nk = c && c.kids ? c.kids[kid + 1] : null, next = over ? null : nk || nx;
+    // what comes after Next
+    var after = nk ? (c.kids[kid + 2] || nx) : cues[cur + 2] || null, T0 = cues[0].t, last = cues[cues.length - 1], T1 = last.end ? last.t : last.t + 300000;
+    var left = next ? Math.max(0, Math.ceil((next.t - now) / 1000)) : 0, far = !c && next && left >= 3 * 3600;
+    var late = lastCalc.program === "switch" || lastCalc.mStartRel == null ? 0 : Math.round(lastCalc.mStartRel - lastCalc.msg);
+    var sig = [svcT, cur, kid, over, far, late, b.contains("theme-bridge"), cues.map(function (q) { return q.n + q.t + q.ld + q.sub + (q.kids || []).map(function (z) { return z.n + z.t + z.ld; }).join(); }).join("|")].join("~");
+    if (host._sig !== sig) {   // rebuild only when something changes; the moving parts are updated below
+      host._sig = sig;
+      var h = '<header class="sv-top"><div><b>' + esc(svcT) + "</b>" + (b.contains("theme-bridge") ? '<span class="sv-script">Merry Christmas</span>' : "<span>Life.Church Northland</span>") + '</div><div class="sv-clock" id="svClock"></div></header>';
+      // the whole service at a glance
+      h += '<section class="sv-over"><div class="sv-seg" id="svSeg">';
+      cues.forEach(function (q, j) { if (q.end) return; var z = cues[j + 1] ? cues[j + 1].t : T1; h += '<i data-g="' + q.g + '" class="' + (j < cur || over ? "past" : j === cur ? "cur" : "") + '" style="flex:' + Math.max(1, Math.round((z - q.t) / 1000)) + ' 1 0"><u></u></i>'; });
+      h += '<em id="svHead"></em></div><p><span id="svPhase"></span><span>' + (last.end ? (over ? "Ended " : "Ends about ") + "<b>" + hm(last.t) + "</b>" : "") + "</span></p></section>";
+      if (over) h += '<section class="sv-now" data-g="pre"><div class="sv-row"><span class="sv-tag">Done</span></div><h1>Service Over</h1><p>Thanks for serving today.</p></section>';
+      else if (c) {
+        var sub = k ? "Song " + (c.kids.indexOf(k) + 1) + " of " + c.kids.length : c.sub, ld = k ? k.ld : c.ld;
+        h += '<section class="sv-now" data-g="' + c.g + '"><div class="sv-row"><span class="sv-tag"><i class="sv-live"></i>Now</span>' + (k ? '<span class="sv-part">Worship</span>' : "") +
+          (c.n === "Message" && Math.abs(late) >= 5 ? '<span class="sv-late">Started ' + ms(Math.abs(late)) + (late > 0 ? " late" : " early") + "</span>" : "") + "</div><h1>" + esc(k ? k.n : c.n) + "</h1>" +
+          (sub || ld ? "<p>" + (ld ? "<b>" + esc(ld) + "</b>" : "") + (sub && ld ? " \u00b7 " : "") + esc(sub) + "</p>" : "") + '<div class="sv-bar"><i id="svBar"></i></div><div class="sv-times"><span id="svEl"></span><span id="svLeft"></span></div></section>';
+      }
+      if (next) h += '<section class="sv-next" id="svNext" data-g="' + (nk ? "worship" : nx.g) + '"><p class="sv-nk"><span class="sv-tag">Next</span>' + esc(next.n) + '</p><div class="sv-cd' + (left >= 3600 ? " long" : "") + '" id="svCd"></div><p class="sv-at">' +
+        (far ? "" : "at " + hm(next.t)) + (after ? (far ? "" : " \u00b7 ") + "then " + esc(after.n) : "") + "</p></section>";
+      h += '<section class="sv-list"><h2>Cue List</h2><div class="sv-rail"><i id="svFill"></i></div><em class="sv-dot" id="svDot"></em><ol>';
+      cues.forEach(function (q, j) {
+        var st = j < cur || over ? "past" : j === cur ? "cur" : "", z = cues[j + 1];
+        h += '<li class="' + st + '" data-g="' + q.g + '"' + (st === "cur" ? ' aria-current="step"' : "") + '><div class="sv-li">' + (st === "cur" ? '<i class="sv-wash" id="svWash"></i>' : "") + '<span class="sv-pt" data-t="' + q.t + '"></span><span class="sv-n">' + esc(q.n) +
+          (st !== "past" ? "<small>" + [q.sub ? esc(q.sub) : q.kids ? q.kids.length + " songs" : "", z && !q.end ? mins(q.t, z.t) : ""].filter(Boolean).join(" \u00b7 ") + "</small>" : "") + '</span><span class="sv-t">' + hm(q.t) + "</span></div>";
+        if (q.kids && st === "cur") h += "<ul>" + q.kids.map(function (y, n) { var e = n < kid ? "past" : n === kid ? "cur" : ""; return '<li class="' + e + '">' + '<span class="sv-pt sm" data-t="' + y.t + '"></span><span class="sv-kn">' + esc(y.n) + (y.ld ? "<b>" + esc(y.ld) + "</b>" : "") + (e === "cur" ? '<span class="sv-kbar"><i id="svKBar"></i></span>' : "") + '</span><span class="sv-t">' + hm(y.t) + "</span></li>"; }).join("") + "</ul>";
+        h += "</li>";
+      });
+      host.innerHTML = h + '</ol></section><p class="sv-foot">Live from the booth. Times adjust on their own.</p>';
+      Array.prototype.forEach.call(host.querySelectorAll("[id^=sv]"), function (e) { e._h = undefined; });
     }
-    if (next && !over) h += '<section class="sv-next" data-g="' + (nk ? "worship" : nx.g) + '"><p class="sv-nk"><span class="sv-tag">Next</span>' + esc(nextN) + "</p>" +
-      '<div class="sv-cd' + (left >= 3600 ? " long" : "") + '">' + (far ? hm(next.t) : esc(left >= 3600 ? fmtHMS(left) : Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0"))) + "</div>" + (far ? "" : '<p class="sv-at">at ' + hm(next.t) + "</p>") + "</section>";
-    h += '<ol class="sv-list">';
-    cues.forEach(function (q, j) {
-      var st = j < cur || over ? "past" : j === cur ? "cur" : "";
-      h += '<li class="' + st + '" data-g="' + q.g + '"' + (st === "cur" ? ' aria-current="step"' : "") + '><span class="sv-t">' + hm(q.t) + '</span><span class="sv-n">' + esc(q.n) +
-        (q.sub && st !== "past" ? "<em>" + esc(q.sub) + "</em>" : q.kids && st === "" ? "<em>" + q.kids.length + " songs</em>" : "") + "</span>";
-      if (q.kids && st === "cur") h += '<ul>' + q.kids.map(function (z, y) { return '<li class="' + (y < kid ? "past" : y === kid ? "cur" : "") + '"><span>' + esc(z.n) + "</span>" + (z.ld ? "<b>" + esc(z.ld) + "</b>" : "") + "</li>"; }).join("") + "</ul>";
-      h += "</li>";
-    });
-    setHtml(host, h + "</ol>");
+    // moving parts
+    var pct = function (a, z) { return Math.max(0, Math.min(100, 100 * (now - a) / Math.max(1, z - a))); }, w = function (id, v) { var e = $(id); if (e) e.style.transform = "scaleX(" + (v / 100).toFixed(4) + ")"; }, tx = function (id, v) { var e = $(id); if (e) setHtml(e, v); };
+    var cp = centralParts(now), from = k ? k.t : c ? c.t : 0;
+    tx("svClock", esc(cp.t) + "<small>" + esc(cp.ap) + "</small>");
+    if (next) { tx("svCd", far ? hm(next.t) : ms(left)); var ne = $("svNext"), u = far || left > 60 ? "" : left > 10 ? "soon" : "now"; if (ne.getAttribute("data-u") !== u) ne.setAttribute("data-u", u); }
+    if (c && !over) { w("svBar", next ? pct(from, next.t) : 100); tx("svEl", ms((now - from) / 1000)); tx("svLeft", next ? ms(left) + " left" : ""); w("svKBar", nk || nx ? pct(from, (nk || nx).t) : 100); w("svWash", nx ? pct(c.t, nx.t) : 100); }
+    tx("svPhase", over ? "Complete" : c ? "<b>" + Math.round(pct(T0, T1)) + "%</b> through the service" : "Starts " + (far ? "at <b>" + hm(T0) + "</b>" : "in <b>" + ms(left) + "</b>"));
+    var seg = $("svSeg"), segs = seg.querySelectorAll("i"), hd = $("svHead"); hd.hidden = !c || over;
+    if (c && segs[cur]) { var f = nx ? pct(c.t, nx.t) / 100 : 1; segs[cur].firstChild.style.transform = "scaleX(" + f.toFixed(4) + ")"; hd.style.transform = "translateX(" + (segs[cur].offsetLeft + segs[cur].offsetWidth * f).toFixed(1) + "px)"; }
+    // the status dot travels down the list from cue to cue
+    var list = host.querySelector(".sv-list"), base = list.getBoundingClientRect().top, pts = Array.prototype.map.call(list.querySelectorAll(".sv-pt"), function (e) { var r = e.getBoundingClientRect(); return { t: +e.getAttribute("data-t"), y: r.top + r.height / 2 - base }; });
+    var y0 = pts[0].y, y1 = pts[pts.length - 1].y, y = y0; for (i = 0; i < pts.length; i++) if (now >= pts[i].t) { var q2 = pts[i + 1]; y = q2 ? pts[i].y + (q2.y - pts[i].y) * Math.min(1, (now - pts[i].t) / Math.max(1, q2.t - pts[i].t)) : y1; }
+    if (over) y = y1;
+    var rail = list.querySelector(".sv-rail"); rail.style.top = y0 + "px"; rail.style.height = (y1 - y0) + "px"; $("svFill").style.transform = "scaleY(" + ((y - y0) / Math.max(1, y1 - y0)).toFixed(4) + ")";
+    var dot = $("svDot"); dot.hidden = !c || over; dot.style.transform = "translateY(" + y.toFixed(1) + "px)"; if (c) dot.setAttribute("data-g", c.g);
   }
   function renderViewer() {
     if (!document.body.classList.contains("view-mode")) return;
