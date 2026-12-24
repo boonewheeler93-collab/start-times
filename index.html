@@ -2097,6 +2097,13 @@ body > video#keepAwake:not([hidden]), body.band-mode > video#keepAwake:not([hidd
 #bdXmasViz .xv-msg { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; padding: 0 6%; font: 800 44px/1.15 var(--body, sans-serif); color: #fff; text-shadow: 0 2px 12px rgba(0,0,0,0.8); }
 #bdXmasViz .xv-msg:empty { display: none; }
 #bdXmasViz.has-msg .xv-bulb, #bdXmasViz.has-msg .xv-snow { opacity: 0.35; }
+
+/* watch: names wrap to two lines instead of being cut off, inside the seasonal border */
+body.watch-mode.theme-bridge { --kb: 10px; }
+body.watch-mode.theme-bridge #viewer { --kb: 10px !important; }
+body.watch-mode .vx-next-k .vx-chip { white-space: normal; overflow: visible; text-overflow: clip; max-width: calc(94vw - 2 * var(--kb, 0px)); border-radius: 0.6em; line-height: 1.12; font-size: 7vw; }
+body.watch-mode .vx-then:not(:empty) { flex-wrap: wrap; justify-content: center; row-gap: 0; }
+body.watch-mode .vx-then { white-space: normal; overflow: visible; text-overflow: clip; max-width: calc(94vw - 2 * var(--kb, 0px)); border-radius: 0.9em !important; font-size: 5vw !important; }
 </style>
 </head>
 <body>
@@ -2794,7 +2801,7 @@ body > video#keepAwake:not([hidden]), body.band-mode > video#keepAwake:not([hidd
     });
     return k !== null && e !== null && e > k ? e - k : null;
   }
-  var APP_BUILD = "v262";
+  var APP_BUILD = "v263";
   function alignCueHeads() {
     Array.prototype.forEach.call(document.querySelectorAll(".cue-h"), function (h) {
       var card = h.closest(".b-right") || h.closest("section") || h.parentElement, rail = card && card.querySelector(".lcs-rail");
@@ -4042,6 +4049,13 @@ body > video#keepAwake:not([hidden]), body.band-mode > video#keepAwake:not([hidd
   }
   // SERVICE LOG and REPORTS: what actually happened, written up ~2 minutes after the hand-off
   function svcLogFor(key) { if (!key || state.rehearsal) return null; state.svcLog = state.svcLog || {}; return state.svcLog[key] || (state.svcLog[key] = {}); }
+  function logTap(text) {   // cue and message-start taps, for the service report
+    var k = booth.msgOcc ? keyOf(booth.msgOcc) : state.live && state.live.key, lg = svcLogFor(k); if (!lg) return;
+    var t = lg.taps = lg.taps || [], last = t[t.length - 1], now = nowMs();
+    if (last && last.adj && /^Message start adjusted/.test(text) && now - last.at < 20000) { last.at = now; last.t = text; }   // a run of +/- taps is one line
+    else t.push({ at: now, t: text, adj: /^Message start adjusted/.test(text) });
+    if (t.length > 30) t.shift();
+  }
   var wasMoving = false, lastMovePos = null;
   setInterval(function () {
     if (!lastCalc || state.rehearsal || link.checking) { wasMoving = ptMoving(); return; }
@@ -4077,6 +4091,10 @@ body > video#keepAwake:not([hidden]), body.band-mode > video#keepAwake:not([hidd
     else lines.push("No stops during the set");
     if (L.finalAt) { var fp = o.t + lastCalc.finalRel * 1000, fd = (L.finalAt - fp) / 1000; lines.push("Final downbeat " + msClock(L.finalAt) + (Math.abs(fd) < 1 ? ", on time" : ", " + fmtDur(Math.abs(fd)) + (fd > 0 ? " late" : " early"))); }
     if (lastCalc.program !== "switch" && lastCalc.mStartRel != null && lastCalc.msg != null) { var md = lastCalc.mStartRel - lastCalc.msg; lines.push("Message started " + (Math.abs(md) < 1 ? "on time" : fmtDur(Math.abs(md)) + (md > 0 ? " late" : " early"))); }
+    if (lastCalc.program !== "switch") {
+      if (L.taps && L.taps.length) L.taps.forEach(function (x) { lines.push("Tap " + msClock(x.at) + ": " + x.t); });
+      else lines.push("No cue or message-start taps");
+    }
     if (L.endPause) lines.push("End-of-session pause used at " + fmtPT(L.endPause));
     if (state.ptLag != null) lines.push("ProTools start delay (learned): " + (+state.ptLag).toFixed(2) + " s");
     state.reports = [{ key: k, title: title, lines: lines, at: Date.now() }].concat((state.reports || []).filter(function (r) { return r.key !== k; })).slice(0, 12);
@@ -5014,7 +5032,7 @@ body > video#keepAwake:not([hidden]), body.band-mode > video#keepAwake:not([hidd
     a[t.seg] = toNow ? nowMs() : a[t.seg] + d * 1000;
     persist(); renderBooth();
   }
-  function msgNudge(d) { if (booth.swAdj) swNudge(d); else setMsgStart(msgLate() + d); }
+  function msgNudge(d) { if (booth.swAdj) swNudge(d); else { var to = msgLate() + d; setMsgStart(to); logTap("Message start adjusted to " + (to ? (to > 0 ? "+" : "\u2212") + fmtDur(Math.abs(to)) : "on time")); persist(); } }
   $("maMinus").addEventListener("click", function () { msgNudge(-1); });
   $("maPlus").addEventListener("click", function () { msgNudge(1); });
   $("maPlus5").addEventListener("click", function () { msgNudge(5); });
@@ -5022,7 +5040,8 @@ body > video#keepAwake:not([hidden]), body.band-mode > video#keepAwake:not([hidd
   $("maNow").addEventListener("click", function () {
     if (booth.swAdj) { swNudge(0, true); return; }
     if (!lastCalc || !booth.msgOcc) return;
-    setMsgStart((nowMs() - (booth.msgOcc.t + lastCalc.msg * 1000)) / 1000);
+    var lateBy = Math.round((nowMs() - (booth.msgOcc.t + lastCalc.msg * 1000)) / 1000);
+    setMsgStart(lateBy); logTap("Started Now (" + (lateBy ? fmtDur(Math.abs(lateBy)) + (lateBy > 0 ? " late" : " early") : "on time") + ")"); persist();
   });
   $("bAdjBtn").addEventListener("click", function () {
     var a = $("bAdj"); a.hidden = !a.hidden;
@@ -5124,7 +5143,7 @@ body > video#keepAwake:not([hidden]), body.band-mode > video#keepAwake:not([hidd
     Object.keys(undo.snap).forEach(function (k) { if (undo.snap[k] === null) delete state[k]; else state[k] = undo.snap[k]; });
     undo.snap = null; $("bUndo").hidden = true; clearTimeout(undo.timer);
     booth.manual = false; booth.key = null;
-    ptLog("Undone"); persist(); compute(); renderBooth();
+    logTap("Undo"); ptLog("Undone"); persist(); compute(); renderBooth();
   });
   $("bRehEnd").addEventListener("click", function () { endRehearsal("ended in the booth"); });
   // TEST: prove both directions without sound: jump to silence past the end, play ~1 s, stop, put ProTools back
@@ -6016,6 +6035,7 @@ body > video#keepAwake:not([hidden]), body.band-mode > video#keepAwake:not([hidd
   }
   function syncPush() {
     if (!sync || !sync.ready || sync.applying) return;
+    if (typeof viewOnly === "function" && viewOnly()) return;   // TV, Green Room, Band and Watch only receive: an out-of-date one can't overwrite the booth
     clearTimeout(sync.timer); sync.timer = setTimeout(pushShared, 400);
   }
   function remoteBooth() {
@@ -6345,7 +6365,7 @@ body > video#keepAwake:not([hidden]), body.band-mode > video#keepAwake:not([hidd
     var row = $("maNextRow"); if (!row) return;
     var nx = nextMsgCue(), occ = liveOcc(), btn = $("maNext");
     var sh = state.cueShift && state.live && state.cueShift.key === state.live.key ? (state.cueShift.shifts || {}) : {};
-    $("maCueReset").hidden = !Object.keys(sh).length; $("maCueBack").hidden = !Object.keys(sh).length;
+    $("maCueReset").hidden = false; $("maCueBack").hidden = !Object.keys(sh).length;
     if (!nx || !occ) { btn.disabled = true; $("maNextN").textContent = state.live ? "All message cues marked" : "Start the service first"; $("maNextP").textContent = ""; return; }
     btn.disabled = false;
     var nm = "\u25b6 " + nx.name + " Now"; if ($("maNextN").textContent !== nm) $("maNextN").textContent = nm;
@@ -6364,6 +6384,7 @@ body > video#keepAwake:not([hidden]), body.band-mode > video#keepAwake:not([hidd
     list.forEach(function (c, i) { if (i > idx) delete sh[c.name]; });   // everything after it re-times from this cue
     sh[name] = Math.round((nowMs() - occ.t) / 1000 - list[idx].planRel);
     state.cueShift = { key: state.live.key, shifts: sh };
+    logTap("Next Cue, " + name + " (" + (sh[name] >= 0 ? "+" : "\u2212") + fmtDur(Math.abs(sh[name])) + " from plan)");
     ptLog(name + " marked now (" + (sh[name] >= 0 ? "+" : "\u2212") + fmtDur(Math.abs(sh[name])) + " from plan)");
     persist(); compute(); renderBooth(); renderNextCue(); return true;
   }
@@ -6373,7 +6394,7 @@ body > video#keepAwake:not([hidden]), body.band-mode > video#keepAwake:not([hidd
     var list = msgCueList(), sh = Object.assign({}, state.cueShift.shifts || {}), last = -1;
     list.forEach(function (c, i) { if (sh[c.name] !== undefined) last = i; });
     if (last < 0) return;
-    ptLog(list[last].name + " un-marked (back one cue)"); delete sh[list[last].name];
+    logTap("Back, un-marked " + list[last].name); ptLog(list[last].name + " un-marked (back one cue)"); delete sh[list[last].name];
     state.cueShift = Object.keys(sh).length ? { key: state.live.key, shifts: sh } : null;
     persist(); compute(); renderBooth(); renderNextCue();
   });
@@ -6393,7 +6414,7 @@ body > video#keepAwake:not([hidden]), body.band-mode > video#keepAwake:not([hidd
     });
     ["pointerup", "pointerleave", "pointercancel"].forEach(function (ev) { sheet.addEventListener(ev, function (e) { if (!row || ev !== "pointerleave" || e.target === row) cancel(); }, true); });
   })();
-  $("maCueReset").addEventListener("click", function () { state.cueShift = null; persist(); compute(); renderBooth(); renderNextCue(); });
+  $("maCueReset").addEventListener("click", function () { logTap("Reset Cues"); state.cueShift = null; persist(); compute(); renderBooth(); renderNextCue(); });
   // a new Message Start re-times the whole message, so earlier cue taps are cleared
   $("maNow").addEventListener("click", function () { if (state.cueShift) { state.cueShift = null; persist(); compute(); renderBooth(); renderNextCue(); } });
   // SEASONAL LOOK: "bridge" the weekend before Christmas (Dec 19-21, hints only), "xmas" for the Christmas services (Dec 22-26, full look),
@@ -6928,7 +6949,7 @@ body > video#keepAwake:not([hidden]), body.band-mode > video#keepAwake:not([hidd
       var n = viewLabel(r.c); if (!n) return;
       if (n === "Message") msgT = r.t;
       if (r.c.sec) { rows.push({ n: n, t: r.t, pt: r.pt, g: n === "Drop screen" ? "drop" : n === "SWITCH ends" ? "done" : secG(r.c.sec), s: n === "SWITCH ends" ? "" : r.c.sec, ld: leadFor(r.c.lead, occ.sv.day), song: /\bsong\b/.test(r.c.cls || "") }); return; }
-      var g = n === "Drop screen" ? "drop" : /video/i.test(n) ? "toss" : /^Countdown|^Walk-in|^Begins/.test(n) ? "pre" : n === "Stagetime" ? "stage" : n === "HANDS" ? "hands" : /^Message|^Keys|^Prayer|^Transition to CP/i.test(n) ? "msg" : /^Toss/.test(n) ? "toss" : "worship";
+      var g = n === "Drop screen" ? "drop" : /video/i.test(n) ? "toss" : /^Countdown|^Walk-in|^Begins/.test(n) ? "pre" : n === "Stagetime" ? "stage" : /^hands( prayer)?$/i.test(n) ? "hands" : /^Message|^Keys|^Prayer|^Transition to CP/i.test(n) ? "msg" : /^Toss/.test(n) ? "toss" : "worship";
       rows.push({ n: n, t: r.t, g: g, ld: leadFor(r.c.lead, occ.sv.day), pt: r.pt, song: /\bsong\b/.test(r.c.cls || "") });
     });
     // "Message starts" only shows when it differs from the planned Message time
@@ -6947,7 +6968,7 @@ body > video#keepAwake:not([hidden]), body.band-mode > video#keepAwake:not([hidd
         var sec = r.s !== undefined ? r.s : r.g === "pre" ? "Before service" : (r.g === "worship" || r.g === "toss" || r.g === "drop") ? "Worship" : "Message";
         var secCol = r.s !== undefined ? r.g : sec === "Before service" ? "pre" : sec === "Worship" ? "worship" : "msg";
         if (sec && sec !== lastSec) { lastSec = sec; h += '<li class="vt-sec" aria-hidden="true"><span class="vx-chip vx-chip-sm" data-g="' + secCol + '">' + esc(sec) + "</span></li>"; }
-        h += '<li class="vt-row' + (r.n === "HANDS" ? " hands" : "") + (r.song ? " is-song" : "") + (r.ld ? " has-lead" : "") + '" data-g="' + r.g + '"><span class="lcs-dot" aria-hidden="true"></span><span class="vt-n">' + esc(r.n) + (r.ld ? '<span class="vt-lead">' + esc(r.ld) + "</span>" : "") + '</span><span class="vt-t">' + (r.g === "drop" && r.pt != null ? '<small class="vt-ptk">ProTools</small>' + fmtDur(Math.round(r.pt)) + '<small class="vt-dclock">' + vTime(r.t) + "</small>" : vTime(r.t)) + "</span></li>";
+        h += '<li class="vt-row' + (/^hands( prayer)?$/i.test(r.n) ? " hands" : "") + (r.song ? " is-song" : "") + (r.ld ? " has-lead" : "") + '" data-g="' + r.g + '"><span class="lcs-dot" aria-hidden="true"></span><span class="vt-n">' + esc(r.n) + (r.ld ? '<span class="vt-lead">' + esc(r.ld) + "</span>" : "") + '</span><span class="vt-t">' + (r.g === "drop" && r.pt != null ? '<small class="vt-ptk">ProTools</small>' + fmtDur(Math.round(r.pt)) + '<small class="vt-dclock">' + vTime(r.t) + "</small>" : vTime(r.t)) + "</span></li>";
       });
       host.innerHTML = h + '</ol><div class="vt-spacer" aria-hidden="true"></div></div>';
     }
@@ -7052,16 +7073,19 @@ body > video#keepAwake:not([hidden]), body.band-mode > video#keepAwake:not([hidd
     var cd = $("vNextCd"); if (cd) cd._fitKey = null;      // let the countdown fit re-share the height
   }
   // big screens: size the countdown to fill its card (width and height), whatever its length
+  function shortCue(n) { return String(n || "").replace(/^worship reprise:\s*/i, ""); }   // on screen: just the song
   function fitCountdown() {
     var el = $("vNextCd"), card = $("vNext");
     if (!el || !card || card.hidden) return;
     if (document.body.classList.contains("watch-mode")) {
-      var wk = el.textContent.length + "|" + card.clientWidth;
+      var edge = document.querySelector("#viewer > .kn.v.l"), ew = edge ? edge.offsetWidth : 0, availW = Math.min(card.clientWidth, window.innerWidth - 2 * ew);
+      var wk = el.textContent.length + "|" + availW + "|" + document.body.className + "|" + (document.fonts ? document.fonts.status : "") + "|" + $("vNextK").textContent + "|" + $("vThen").textContent.length;
       if (el._fitKey === wk) return; el._fitKey = wk;
       el.style.fontSize = "100px";
-      var byW = 100 * (card.clientWidth * 0.95) / (el.scrollWidth || 1);
+      var rg = document.createRange(); rg.selectNodeContents(el);
+      var byW = 100 * (availW * 0.94) / (rg.getBoundingClientRect().width || el.scrollWidth || 1);
       var lab = card.querySelector(".vx-next-k"), th = card.querySelector(".vx-then");
-      var roomH = window.innerHeight - (lab ? lab.offsetHeight : 0) - (th && th.textContent ? th.offsetHeight + 4 : 0) - 16;
+      var roomH = window.innerHeight - (lab ? lab.offsetHeight : 0) - (th && th.textContent ? th.offsetHeight + 4 : 0) - 16 - 2 * ew;
       el.style.fontSize = Math.max(24, Math.floor(Math.min(byW, roomH / 0.95))) + "px";
       return;
     }
@@ -7174,7 +7198,7 @@ body > video#keepAwake:not([hidden]), body.band-mode > video#keepAwake:not([hidd
     nx.hidden = done || !rows.length;
     if (!nx.hidden) {
       var r = rows[nextI], left = Math.ceil((r.t - now) / 1000);
-      setHtml($("vNextK"), (viewHeld ? '<span class="vx-held">ProTools Stopped</span> ' : "") + (started ? "" : "First up ") + '<span class="vx-chip" data-g="' + r.g + '">' + esc(r.n) + "</span> in");
+      setHtml($("vNextK"), (viewHeld ? '<span class="vx-held">ProTools Stopped</span> ' : "") + (started ? "" : "First up ") + '<span class="vx-chip" data-g="' + r.g + '">' + esc(shortCue(r.n)) + "</span> in");
       setHtml($("vNextCd"), monoHtml(left >= 3600 ? fmtHMS(left) : fmtMMSS(left)));
       var tvSl = document.body.classList.contains("tv-mode") ? slideFor(r.n) : null;
       var tvWho = tvSl && focus ? cueLeadFor(r.n, focus.sv.sec) : null;
@@ -7196,7 +7220,7 @@ body > video#keepAwake:not([hidden]), body.band-mode > video#keepAwake:not([hidd
       }
       // TV view: one line with the item after this one
       var th = rows[nextI + 1], thH = "";
-      if (th) thH = '<span class="vx-then-k">Then</span> ' + ('<span class="vx-then-t">' + (th.song ? '<span class="vx-then-song">' + esc(th.n) + "</span>" : esc(th.n)) + "</span>") + (th.ld ? ' <span class="vx-then-ld">' + esc(th.ld) + "</span>" : "") + ' <span class="vx-then-t">' + (th.g === "drop" && th.pt != null ? "ProTools " + fmtDur(Math.round(th.pt)) : vTime(th.t)) + "</span>";
+      if (th) thH = '<span class="vx-then-k">Then</span> ' + ('<span class="vx-then-t">' + (th.song ? '<span class="vx-then-song">' + esc(shortCue(th.n)) + "</span>" : esc(shortCue(th.n))) + "</span>") + (th.ld ? ' <span class="vx-then-ld">' + esc(th.ld) + "</span>" : "") + ' <span class="vx-then-t">' + (th.g === "drop" && th.pt != null ? "ProTools " + fmtDur(Math.round(th.pt)) : vTime(th.t)) + "</span>";
       setHtml($("vThen"), thH);
       var tp = $("vThen");
       tp.classList.toggle("then-warn", left <= 120 && left > 30);
@@ -7232,7 +7256,7 @@ body > video#keepAwake:not([hidden]), body.band-mode > video#keepAwake:not([hidd
     $("vPtCard").hidden = !vPtc.on;
     var dropTxt = vPtc.on && vPtc.base.drop != null ? "Drop screen at " + fmtDur(Math.round(vPtc.base.drop)) : "";
     if ($("vPtcS").textContent !== dropTxt) $("vPtcS").textContent = dropTxt;
-    var handsRow = null; rows.forEach(function (r) { if (r.n === "HANDS") handsRow = r; });
+    var handsRow = null; rows.forEach(function (r) { if (/^hands( prayer)?$/i.test(r.n)) handsRow = r; });
     if (handsRow) checkHandsAlerts(handsRow.t, keyOf(focus), now);
     renderViewLine($("vLine"), rows, now, nextI);
     // "Drop screen now" for 8 seconds from the drop
