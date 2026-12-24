@@ -2108,6 +2108,39 @@ body.watch-mode .vx-then { white-space: normal; overflow: visible; text-overflow
 /* Green Room in the seasonal looks: a tighter left card gives the media player (and booth messages) its full height back */
 body.theme-bridge.gr-mode:not(.tv2-mode) .bd-hero { zoom: 1.42; }
 body.theme-xmas.gr-mode:not(.tv2-mode) .bd { padding: 64px 70px 62px !important; gap: 12px; }
+
+/* ===== staff view (live.html) ===== */
+body.staff-view { --sv-bg: #070b16; --sv-card: rgba(255,255,255,0.05); --sv-line: rgba(255,255,255,0.13); --sv-ink: #f2f4ff; --sv-dim: #aab3cf; --sv-num: var(--clockfont); overflow-x: hidden; }
+body.staff-view.theme-bridge { --sv-card: var(--xb-card); --sv-line: var(--xb-line); --sv-ink: var(--xb-ink); --sv-dim: var(--xb-ink2); --sv-num: "XNum", var(--clockfont); }
+body.staff-view #viewer > :not(#staffV):not(.kn):not(canvas.snow):not(.vx-alert) { display: none !important; }
+body.staff-view #viewer { display: block !important; max-width: none; margin: 0; padding: 0 !important; --kb: 14px; min-height: 100vh; min-height: 100dvh; }
+#staffV { box-sizing: border-box; width: 100%; max-width: 620px; margin: 0 auto; padding: calc(env(safe-area-inset-top, 0px) + var(--kb) + 14px) calc(var(--kb) + 14px) calc(env(safe-area-inset-bottom, 0px) + var(--kb) + 22px); color: var(--sv-ink); display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+body.staff-view:not(.theme-bridge) #viewer { --kb: 4px; }
+#staffV p, #staffV h1, #staffV ol, #staffV ul { margin: 0; padding: 0; list-style: none; }
+.sv-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.sv-top b { display: block; font-size: min(1.2rem, 5vw); font-weight: 800; white-space: nowrap; } .sv-top span { font-size: 0.85rem; color: var(--sv-dim); }
+.sv-clock { font-family: var(--sv-num); font-weight: 700; font-size: min(1.15rem, 4.8vw); white-space: nowrap; font-variant-numeric: tabular-nums; }
+body.theme-bridge .sv-clock { color: var(--xb-gold); }
+.sv-clock small, .sv-at small, .sv-t small, .sv-cd small { font-size: 0.62em; margin-left: 0.2em; font-weight: 700; opacity: 0.8; }
+.sv-now, .sv-next { background: var(--sv-card); border: 1px solid var(--sv-line); border-radius: 20px; padding: 16px 18px; }
+#staffV [data-g] { --s: #cfd8f5; } #staffV [data-g="worship"] { --s: #8fe0ad; } #staffV [data-g="msg"] { --s: #f0c873; } #staffV [data-g="stage"], #staffV [data-g="hands"] { --s: #ff9a8c; } #staffV [data-g="pre"] { --s: #e8dcb8; }
+.sv-tag { display: inline-block; background: var(--s); color: #10141f; font-weight: 800; font-size: 0.75rem; letter-spacing: 0.05em; text-transform: uppercase; border-radius: 999px; padding: 3px 10px; }
+.sv-now h1 { font-size: 1.75rem; line-height: 1.15; font-weight: 800; margin-top: 8px !important; text-wrap: balance; }
+.sv-now p { color: var(--sv-dim); margin-top: 4px !important; } .sv-now p b { color: var(--s); }
+.sv-bar { height: 6px; border-radius: 6px; background: rgba(255,255,255,0.13); margin-top: 14px; overflow: hidden; } .sv-bar i { display: block; height: 100%; background: var(--s); border-radius: 6px; }
+.sv-next { text-align: center; } .sv-nk { font-size: 1.15rem; font-weight: 800; color: var(--s); text-wrap: balance; } .sv-nk .sv-tag { margin-right: 8px; vertical-align: 2px; }
+.sv-cd { font-family: var(--sv-num); font-weight: 900; line-height: 1.12; font-size: min(21vw, 7rem); color: var(--s); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sv-cd.long { font-size: min(14.5vw, 5rem); } body.theme-bridge .sv-cd { font-size: min(18vw, 6.4rem); text-shadow: 0.045em 0.045em 0 var(--xb-sh); } body.theme-bridge .sv-cd.long { font-size: min(12vw, 4.4rem); }
+.sv-at { color: var(--sv-dim); font-weight: 600; }
+.sv-list { background: var(--sv-card); border: 1px solid var(--sv-line); border-radius: 20px; overflow: hidden; }
+.sv-list > li { display: grid; grid-template-columns: 5.4rem 1fr; align-items: baseline; padding: 11px 18px; border-top: 1px solid var(--sv-line); }
+.sv-list > li:first-child { border-top: 0; }
+.sv-t { color: var(--sv-dim); font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sv-n { font-weight: 800; font-size: 1.08rem; } .sv-n em { display: block; font-style: normal; font-weight: 500; font-size: 0.88rem; color: var(--sv-dim); }
+.sv-list > li.past { padding-top: 6px; padding-bottom: 6px; } .sv-list > li.past .sv-n, .sv-list > li.past .sv-t { font-size: 0.92rem; font-weight: 600; color: var(--sv-dim); opacity: 0.75; }
+.sv-list > li.cur { background: color-mix(in srgb, var(--s) 16%, transparent); box-shadow: inset 4px 0 0 var(--s); } .sv-list > li.cur .sv-n { color: var(--s); }
+.sv-list ul { grid-column: 1 / -1; margin-top: 8px !important; border-top: 1px solid var(--sv-line); padding-top: 5px !important; } .sv-list ul li { display: flex; justify-content: space-between; gap: 10px; padding: 5px 0; color: var(--sv-ink); font-weight: 600; font-size: 0.97rem; }
+.sv-list ul li b { color: var(--sv-dim); font-weight: 600; text-align: right; flex: none; max-width: 45%; } .sv-list ul li.past { color: var(--sv-dim); opacity: 0.75; } .sv-list ul li.cur, .sv-list ul li.cur b { color: var(--s); font-weight: 800; }
 </style>
 </head>
 <body>
@@ -2356,6 +2389,7 @@ body.theme-xmas.gr-mode:not(.tv2-mode) .bd { padding: 64px 70px 62px !important;
   </div>
 </div>
 <div id="viewer" class="vx" hidden>
+  <div id="staffV" hidden></div>
   <header class="vx-top">
     <span class="vx-svc" id="vSvc"><span class="vx-dot" aria-hidden="true"></span><span id="vSvcT"></span></span>
     <span class="vx-top-r">
@@ -2805,7 +2839,7 @@ body.theme-xmas.gr-mode:not(.tv2-mode) .bd { padding: 64px 70px 62px !important;
     });
     return k !== null && e !== null && e > k ? e - k : null;
   }
-  var APP_BUILD = "v265";
+  var APP_BUILD = "v266";
   function alignCueHeads() {
     Array.prototype.forEach.call(document.querySelectorAll(".cue-h"), function (h) {
       var card = h.closest(".b-right") || h.closest("section") || h.parentElement, rail = card && card.querySelector(".lcs-rail");
@@ -7181,6 +7215,62 @@ body.theme-xmas.gr-mode:not(.tv2-mode) .bd { padding: 64px 70px 62px !important;
     } catch (e) {}
   }
   window.addEventListener("resize", function () { var el = $("vNextCd"); if (el) el._fitKey = null; fitCountdown(); });
+  // STAFF VIEW (live.html): the parts of the service in plain words, for staff and volunteers. Technical cues are left out.
+  function staffCues(rows, occ) {
+    var out = [], wor = null, hasClose = rows.some(function (r) { return /^close$/i.test(r.n); });
+    function add(n, r, x) { var o = { n: n, t: r.t, g: r.g, sub: "", ld: r.ld || "" }; for (var k in x || {}) o[k] = x[k]; out.push(o); return o; }
+    rows.forEach(function (r, i) {
+      var n = String(r.n || ""), m, nx = rows[i + 1];
+      if (lastCalc.program === "switch") { if (r.g !== "drop") add(n, r); return; }
+      if (/^countdown/i.test(n)) return void add("Countdown", r);
+      if ((m = /^walk[- ]?in(?: song)?\s*:?\s*(.*)$/i.exec(n))) return void add("Walk-In Song", r, { sub: m[1] });
+      if (/^begins now/i.test(n)) { wor = add("Worship", r, { g: "worship", ld: "", kids: [] }); return; }
+      if (r.song) { if (!wor) wor = add("Worship", r, { g: "worship", ld: "", kids: [] }); wor.kids.push({ n: n.replace(/\s*\((?!reprise)[^)]*\)\s*$/i, ""), t: r.t, ld: r.ld || "" }); return; }
+      if (wor && !wor.done && r.g === "toss" && !/video/i.test(n)) { if (nx && nx.t - r.t >= 30000) wor.kids.push({ n: n.replace(/^toss:\s*/i, ""), t: r.t, ld: r.ld || "" }); return; }
+      if (/^stagetime/i.test(n)) { if (wor) wor.done = true; return void add("Stagetime", r); }
+      if (/^message$/i.test(n)) return void add("Message", r);
+      if (/^message starts$/i.test(n)) { out.forEach(function (o) { if (o.n === "Message") o.t = r.t; }); return; }
+      if ((m = /^worship reprise\s*:?\s*(.*)$/i.exec(n))) return void add(m[1].replace(/\s*\(reprise\)\s*$/i, "") || "Reprise", r, { g: "worship" });
+      if (/^hands/i.test(n)) return void add("HANDS", r, { g: "hands" });
+      if ((m = /^close\s*:\s*(.+)$/i.exec(n))) return void add(m[1], r, { g: "worship" });
+      if (/^close$/i.test(n)) return void add("Close", r);
+      if (/^whoever finds god/i.test(n)) { if (!hasClose) add("Close", r, { sub: "Whoever Finds God Finds Life" }); return; }
+      if (/^lobby playlist/i.test(n)) return void add("Service Ends", r, { g: "pre", end: true });
+    });
+    return out;
+  }
+  function renderStaff(rows, occ, now, svcT) {
+    var b = document.body.classList, on = !b.contains("watch-mode") && !b.contains("tv-mode"), host = $("staffV");
+    b.toggle("staff-view", on); host.hidden = !on; if (!on) return;
+    var hm = function (t) { return vTime(t).replace(/:\d\d<small>/, "<small>"); };   // hours and minutes are enough here
+    var cues = staffCues(rows, occ); if (!cues.length) return;
+    var i, cur = -1; for (i = 0; i < cues.length; i++) if (now >= cues[i].t) cur = i;
+    var c = cur >= 0 ? cues[cur] : null, nx = cues[cur + 1] || null, over = !!(c && (c.end || (!nx && now > c.t + 600000)));
+    var kid = -1; if (c && c.kids) for (i = 0; i < c.kids.length; i++) if (now >= c.kids[i].t) kid = i;
+    var k = kid >= 0 ? c.kids[kid] : null, nk = c && c.kids ? c.kids[kid + 1] : null;
+    var nowAt = k ? k.t : c ? c.t : 0, next = nk || nx, nextN = nk ? nk.n : nx ? nx.n : "";
+    var cp = centralParts(now), left = next ? Math.max(0, Math.ceil((next.t - now) / 1000)) : 0;
+    var far = !c && next && left >= 3 * 3600, h = "";
+    h += '<header class="sv-top"><div><b>' + esc(svcT) + '</b><span>Start Times</span></div><div class="sv-clock">' + esc(cp.t) + "<small>" + esc(cp.ap) + "</small></div></header>";
+    if (over) h += '<section class="sv-now" data-g="pre"><span class="sv-tag">Done</span><h1>Service Over</h1></section>';
+    else if (c) {
+      var ttl = k ? k.n : c.n, sub = k ? "Worship \u00b7 Song " + (c.kids.indexOf(k) + 1) + " of " + c.kids.length : c.sub, ld = k ? k.ld : c.ld;
+      var pct = next ? Math.max(0, Math.min(100, 100 * (now - nowAt) / Math.max(1, next.t - nowAt))) : 100;
+      h += '<section class="sv-now" data-g="' + c.g + '"><span class="sv-tag">Now</span><h1>' + esc(ttl) + "</h1>" + (sub || ld ? "<p>" + esc(sub) + (sub && ld ? " \u00b7 " : "") + (ld ? "<b>" + esc(ld) + "</b>" : "") + "</p>" : "") +
+        '<div class="sv-bar"><i style="width:' + pct.toFixed(1) + '%"></i></div></section>';
+    }
+    if (next && !over) h += '<section class="sv-next" data-g="' + (nk ? "worship" : nx.g) + '"><p class="sv-nk"><span class="sv-tag">Next</span>' + esc(nextN) + "</p>" +
+      '<div class="sv-cd' + (left >= 3600 ? " long" : "") + '">' + (far ? hm(next.t) : esc(left >= 3600 ? fmtHMS(left) : Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0"))) + "</div>" + (far ? "" : '<p class="sv-at">at ' + hm(next.t) + "</p>") + "</section>";
+    h += '<ol class="sv-list">';
+    cues.forEach(function (q, j) {
+      var st = j < cur || over ? "past" : j === cur ? "cur" : "";
+      h += '<li class="' + st + '" data-g="' + q.g + '"' + (st === "cur" ? ' aria-current="step"' : "") + '><span class="sv-t">' + hm(q.t) + '</span><span class="sv-n">' + esc(q.n) +
+        (q.sub && st !== "past" ? "<em>" + esc(q.sub) + "</em>" : q.kids && st === "" ? "<em>" + q.kids.length + " songs</em>" : "") + "</span>";
+      if (q.kids && st === "cur") h += '<ul>' + q.kids.map(function (z, y) { return '<li class="' + (y < kid ? "past" : y === kid ? "cur" : "") + '"><span>' + esc(z.n) + "</span>" + (z.ld ? "<b>" + esc(z.ld) + "</b>" : "") + "</li>"; }).join("") + "</ul>";
+      h += "</li>";
+    });
+    setHtml(host, h + "</ol>");
+  }
   function renderViewer() {
     if (!document.body.classList.contains("view-mode")) return;
     var now = nowMs(), cp = centralParts(now);
@@ -7216,6 +7306,7 @@ body.theme-xmas.gr-mode:not(.tv2-mode) .bd { padding: 64px 70px 62px !important;
     if ($("vSvcT").textContent !== svcT) $("vSvcT").textContent = svcT;
     $("vSvc").classList.toggle("is-live", started && !done);
 
+    renderStaff(rows, focus, now, svcT);
     // Now: the moment we're in, with progress toward the next one
     var nowCard = $("vNow");
     nowCard.hidden = !started;
