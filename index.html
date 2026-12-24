@@ -2764,7 +2764,7 @@ body > video#keepAwake:not([hidden]), body.band-mode > video#keepAwake:not([hidd
     });
     return k !== null && e !== null && e > k ? e - k : null;
   }
-  var APP_BUILD = "v254";
+  var APP_BUILD = "v255";
   function alignCueHeads() {
     Array.prototype.forEach.call(document.querySelectorAll(".cue-h"), function (h) {
       var card = h.closest(".b-right") || h.closest("section") || h.parentElement, rail = card && card.querySelector(".lcs-rail");
@@ -5938,7 +5938,7 @@ body > video#keepAwake:not([hidden]), body.band-mode > video#keepAwake:not([hidd
         x = Array.isArray(x) ? x.filter(Boolean) : Object.keys(x).sort(function (a, b) { return a - b; }).map(function (i) { return x[i]; });
         if (!x.length && (k === "services" || k === "swServices" || k === "msgParts")) return;
       } else if (k === "skips") x = x || {};
-      else if (k === "live") x = x || null;
+      else if (k === "live" || k === "cueShift" || k === "rehearsal" || k === "testRun" || k === "msgLateKey" || k === "grMsg") x = x || null;   // cleared on the booth = cleared everywhere
       else if (x === undefined || x === null) return;
       state[k] = x;
     });
