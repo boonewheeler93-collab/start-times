@@ -2283,6 +2283,15 @@ body.vin.vin-cream .drop-pill, body.vin.vin-cream .lcs-row[data-c="drop"] .lcs-l
 body.vin.vin-cream .colon { opacity: 0.85; } body.vin.vin-cream .daychip { color: #2c1d12; }
 
 body.vin.vin-cream .lcs-row[class*="drop"] .lcs-label, body.vin.vin-cream .drop-at, body.vin.vin-cream .drop-at *, body.vin.vin-cream .drop-k, body.vin.vin-cream .drop-t { color: #b3161f !important; text-shadow: none !important; }
+
+/* ===== Raspberry Pi: no snow, light trails, blur, glow or pulsing; the look and the media player stay ===== */
+html.pi canvas.snow, html.pi .comet { display: none !important; }
+html.pi body.gr-mode *, html.pi body.gr-mode *::before, html.pi body.gr-mode *::after { animation: none !important; transition: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+html.pi body.gr-mode .bd-row, html.pi body.gr-mode .bd-now, html.pi body.gr-mode .bd-hero, html.pi body.gr-mode .xp, html.pi body.gr-mode .aw, html.pi body.gr-mode .aw * { box-shadow: none !important; filter: none !important; }
+html.pi body.vin.vin-cream, html.pi body.vin.vin-cream.gr-mode #bandView { background: radial-gradient(80% 72% at 50% 38%, var(--xb-bg2) 0%, var(--xb-bg) 74%) !important; }
+html.pi body.vin.vin-green, html.pi body.vin.vin-green.gr-mode #bandView { background: radial-gradient(80% 72% at 50% 38%, var(--xb-bg2) 0%, var(--xb-bg) 74%) !important; }
+html.pi body.vin.vin-red, html.pi body.vin.vin-red.gr-mode #bandView { background: radial-gradient(80% 72% at 50% 38%, var(--xb-bg2) 0%, var(--xb-bg) 74%) !important; }
+html.pi body.vin.vin-night, html.pi body.vin.vin-night.gr-mode #bandView { background: radial-gradient(80% 72% at 50% 38%, var(--xb-bg2) 0%, var(--xb-bg) 74%) !important; }
 </style>
 </head>
 <body>
@@ -2981,7 +2990,7 @@ body.vin.vin-cream .lcs-row[class*="drop"] .lcs-label, body.vin.vin-cream .drop-
     });
     return k !== null && e !== null && e > k ? e - k : null;
   }
-  var APP_BUILD = "v272";
+  var APP_BUILD = "v273";
   function alignCueHeads() {
     Array.prototype.forEach.call(document.querySelectorAll(".cue-h"), function (h) {
       var card = h.closest(".b-right") || h.closest("section") || h.parentElement, rail = card && card.querySelector(".lcs-rail");
@@ -6707,7 +6716,7 @@ body.vin.vin-cream .lcs-row[class*="drop"] .lcs-label, body.vin.vin-cream .drop-
     var last = 0;
     (function frame(ts) {
       requestAnimationFrame(frame);
-      if (LITE || !document.body.classList.contains("theme-bridge") || ts - last < 40) return; last = ts;
+      if (LITE || PI || !document.body.classList.contains("theme-bridge") || ts - last < 40) return; last = ts;
       flakes.forEach(function (f) { f.y += f.v; f.w += 0.015; if (f.y > 1.02) { f.y = -0.02; f.x = Math.random(); } });
       document.querySelectorAll("canvas.snow").forEach(function (c) {
         var root = c.parentNode; if (!root || root.hidden) return;
@@ -6730,6 +6739,11 @@ body.vin.vin-cream .lcs-row[class*="drop"] .lcs-label, body.vin.vin-cream .drop-
     return /\bAFT[A-Z0-9]|Silk\/|AmazonWebAppPlatform|\bKFTV|Fire ?TV|Vega|Kepler|\bTV\b.*Linux|SMART-?TV|SmartTV/i.test(navigator.userAgent || "");
   })();
   var LITE2 = document.documentElement.classList.contains("lite2");
+  var PI = (function () {   // automatic on Linux screens (Raspberry Pi); ?pi=0 turns it off, ?pi=1 turns it on
+    try { var q = new URLSearchParams(location.search).get("pi"); if (q === "1" || q === "0") localStorage.setItem("st-pi", q); var v = localStorage.getItem("st-pi"); if (v) return v === "1" && !LITE; } catch (e) {}
+    return !LITE && /X11; Linux/i.test(navigator.userAgent || "");
+  })();
+  if (PI) document.documentElement.classList.add("pi");
   if (LITE) document.documentElement.classList.add("lite");
   // FIT: in the seasonal looks the wide numerals can outgrow their space; shrink the booth's big clock and countdowns to fit
   (function fitBig() {
@@ -6822,7 +6836,7 @@ body.vin.vin-cream .lcs-row[class*="drop"] .lcs-label, body.vin.vin-cream .drop-
   (function tidyAddress() {
     try {
       nightPref();   // a ?night= setting is saved before it's tidied away
-      var q = new URLSearchParams(location.search); ["v", "live", "build", "night", "lite", "fit"].forEach(function (k) { q.delete(k); });
+      var q = new URLSearchParams(location.search); ["v", "live", "build", "night", "lite", "pi", "fit"].forEach(function (k) { q.delete(k); });
       var dir = location.pathname.replace(/[^/]*$/, ""), h = location.hash.toLowerCase();
       var nice = { "#tv": "tv.html", "#tv2": "tv.html", "#greenroom": "greenroom.html", "#band": "band.html", "#booth": "booth.html", "#watch": "watch.html" }[h];
       var url = q.toString() ? dir + "?" + q.toString() + location.hash : nice ? dir + nice + location.hash : dir + location.hash;
@@ -7974,11 +7988,11 @@ body.vin.vin-cream .lcs-row[class*="drop"] .lcs-label, body.vin.vin-cream .drop-
       if (LITE && document.body.classList.contains("theme-bridge")) { xmasViz(); return; }   // low-power screens in the Christmas looks: string lights; everything else gets the full media player
       xmasVizOff();
       if (LITE) { liteViz(); return; }   // low-power screens: a smooth light sweep the graphics chip slides, instead of redrawing every frame
-      if (ts - last < 33) return;   // about 30 frames a second, Green Room only
+      if (ts - last < (PI ? 48 : 33)) return;   // about 30 frames a second, Green Room only
       last = ts;
       var w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return;
-      if (LITE) { w = Math.round(w / 2); h = Math.round(h / 2); }
-      if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; var dv = LITE ? 2 : 2; off.width = Math.max(1, Math.round(w / dv)); off.height = Math.max(1, Math.round(h / dv)); if (LITE && !oc._noGlow) { try { Object.defineProperty(oc, "shadowBlur", { get: function () { return 0; }, set: function () {} }); oc._noGlow = true; } catch (e) {} } }
+      if (LITE || PI) { w = Math.round(w / 2); h = Math.round(h / 2); }
+      if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; var dv = LITE ? 2 : 2; off.width = Math.max(1, Math.round(w / dv)); off.height = Math.max(1, Math.round(h / dv)); if ((LITE || PI) && !oc._noGlow) { try { Object.defineProperty(oc, "shadowBlur", { get: function () { return 0; }, set: function () {} }); oc._noGlow = true; } catch (e) {} } }
       var st = bdVizState || {}, want = VIZC[st.g] || VIZC.pre;
       for (var c = 0; c < 3; c++) col[c] += (want[c] - col[c]) * 0.05;          // ease into the new section's color
       if (st.mode && st.mode !== mode && DRAW[st.mode]) { mode = st.mode; stars = []; rings = []; }   // the old picture fades out under the new one
