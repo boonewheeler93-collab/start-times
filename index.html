@@ -2794,7 +2794,7 @@ body > video#keepAwake:not([hidden]), body.band-mode > video#keepAwake:not([hidd
     });
     return k !== null && e !== null && e > k ? e - k : null;
   }
-  var APP_BUILD = "v258";
+  var APP_BUILD = "v259";
   function alignCueHeads() {
     Array.prototype.forEach.call(document.querySelectorAll(".cue-h"), function (h) {
       var card = h.closest(".b-right") || h.closest("section") || h.parentElement, rail = card && card.querySelector(".lcs-rail");
@@ -3922,6 +3922,17 @@ body > video#keepAwake:not([hidden]), body.band-mode > video#keepAwake:not([hidd
       var changed = !PC || PC.updated !== d.updated;
       if (XMAS_ON && d && d.christmas) d.weekend = d.christmas;
       if (d && d.weekend && d.weekend.items) d.weekend.items.forEach(function (it) { if (typeof it.lead === "string") it.lead = it.lead.replace(/\s*\/\s*$/, ""); });
+      // a song that isn't in the Planning Center song bank is a plain item there ("Grace Upon Grace (C)"): if it matches a song in the set, treat it as one
+      if (d && d.weekend && d.weekend.items) d.weekend.items.forEach(function (it) {
+        if (it.type === "song" || !it.title) return;
+        var bare = String(it.title).replace(/\s*\(([A-G][#b]?m?)\)\s*$/, ""), km = /\(([A-G][#b]?m?)\)\s*$/.exec(it.title);
+        var hit = null; (WEEK.items || []).forEach(function (w) { if (w.t === "song" && normTitle(w.label) === normTitle(bare)) hit = w; });
+        if (!hit) return;
+        var ds = String(it.description || ""), lm = /^\s*\+\s*(.+?)\s*$/m.exec(ds), kd = /key of ([A-G][#b]?m?)\b/i.exec(ds);
+        it.type = "song"; it.title = hit.label;
+        if (!it.lead && lm) it.lead = lm[1];
+        if (!it.key) it.key = km ? km[1] : kd ? kd[1] : null;
+      });
       PC = d;
       try { localStorage.setItem("start-times-pco", JSON.stringify(d)); } catch (e) {}
       if (pcApplySwitch() | swApplyResi() | swNormalize(state.swItems)) { persist(); renderSwitch(); }
