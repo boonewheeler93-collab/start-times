@@ -2794,7 +2794,7 @@ body > video#keepAwake:not([hidden]), body.band-mode > video#keepAwake:not([hidd
     });
     return k !== null && e !== null && e > k ? e - k : null;
   }
-  var APP_BUILD = "v259";
+  var APP_BUILD = "v260";
   function alignCueHeads() {
     Array.prototype.forEach.call(document.querySelectorAll(".cue-h"), function (h) {
       var card = h.closest(".b-right") || h.closest("section") || h.parentElement, rail = card && card.querySelector(".lcs-rail");
@@ -4240,7 +4240,7 @@ body > video#keepAwake:not([hidden]), body.band-mode > video#keepAwake:not([hidd
           : '<div class="lcs-time">' + right + '</div>' + (isDrop ? '<div class="lcs-at drop-at">at ' + monoHtml(tm.slice(0, sp)) + "<small>" + tm.slice(sp + 1) + "</small></div>" : "") + '<div class="lcs-in"></div>';
         var ld = leadFor(c.lead, occ.sv.day);
         var cs = host.id === "bSheet" ? cueSec(c, r) : null;
-        h += '<li class="lcs-row' + kind + (cs !== null ? " can-cue" : "") + '"' + (cs !== null ? ' data-pt="' + cs + '" data-name="' + esc(c.label) + '"' : "") + '><span class="lcs-dot" aria-hidden="true"></span><div class="lcs-main"><div class="lcs-label">' + esc(/^hands$/i.test(c.label) ? "HANDS" : c.label) +
+        h += '<li class="lcs-row' + kind + (cs !== null ? " can-cue" : "") + '"' + (cs !== null ? ' data-pt="' + cs + '" data-name="' + esc(c.label) + '"' : "") + '><span class="lcs-dot" aria-hidden="true"></span><div class="lcs-main"><div class="lcs-label">' + esc(/^hands$/i.test(c.label) ? "HANDS" : /^hit play$/i.test(c.label) ? "Countdown" : /^message start$/i.test(c.label) ? "Message" : c.label) +
           "</div>" + (ld ? '<div class="lcs-lead"><span class="lcs-lead-k">Led by</span> ' + esc(ld) + "</div>" : "") + '<div class="lcs-meta">' + esc(meta) + '</div></div><div class="lcs-right">' + rightBox + "</div></li>";
       });
       host.innerHTML = h + "</ol></div>";
@@ -6265,7 +6265,7 @@ body > video#keepAwake:not([hidden]), body.band-mode > video#keepAwake:not([hidd
     if (/\bis-song\b|\bfinal\b/.test(k) || /^walk-?in|begins now|reprise/i.test(n)) return "worship";
     if (/^stagetime|^hands|prayer/i.test(n)) return "hands";
     if (/keys|band walks|live keys/i.test(n)) return "cue";
-    if (/^message start/i.test(n) && typeof BAND_WEEK !== "undefined" && BAND_WEEK.msgName && WEEK && WEEK.id === BAND_WEEK.week) return "video";
+    if (/^message( start)?$/i.test(n.trim()) && typeof BAND_WEEK !== "undefined" && BAND_WEEK.msgName && WEEK && WEEK.id === BAND_WEEK.week) return "video";
     if (/message/i.test(n)) return "msg";
     return "";
   }
@@ -6274,7 +6274,7 @@ body > video#keepAwake:not([hidden]), body.band-mode > video#keepAwake:not([hidd
     Array.prototype.forEach.call(document.querySelectorAll("#bSheet .lcs-row"), function (r) {
       var g = cueGroup(r); if ((r.getAttribute("data-c") || "") !== g) { if (g) r.setAttribute("data-c", g); else r.removeAttribute("data-c"); }
       var lb = r.querySelector(".lcs-label");
-      if (lb && /\bpart\b/.test(r.className) && lb.firstChild && lb.firstChild.nodeType === 3) { var cn = lb.firstChild.nodeValue.trim(); if (cn && r.getAttribute("data-cue") !== cn) r.setAttribute("data-cue", cn); }
+      if (lb && /\bpart\b/.test(r.className) && lb.firstChild && lb.firstChild.nodeType === 3) { var cn = lb.firstChild.nodeValue.trim(); if (/\bmstart\b/.test(r.className) || cn === "Message") cn = "Message Start"; if (cn && r.getAttribute("data-cue") !== cn) r.setAttribute("data-cue", cn); }
       if (lb && /^keys start$/i.test(lb.textContent.trim()) && !lb.querySelector(".spot")) lb.insertAdjacentHTML("beforeend", " " + SPOT);
       var cueNm = r.getAttribute("data-cue"), mpR = null; if (cueNm) (WEEK_RESI && WEEK_RESI.msgParts || []).forEach(function (x) { if (x.name === cueNm) mpR = x; });
 
@@ -6905,7 +6905,7 @@ body > video#keepAwake:not([hidden]), body.band-mode > video#keepAwake:not([hidd
       return l;
     }
     if (k.indexOf("drop") > -1) return "Drop screen";
-    if (k.indexOf("hit") > -1) return "Countdown starts";
+    if (k.indexOf("hit") > -1) return "Countdown";
     if (/^Walk-in/.test(l)) return l.replace(/^Walk-in song: /, "Walk-in: ");
     if (/Begins Now/.test(l)) return "Begins Now";
     var fw = /^First worship song \((.+)\)$/.exec(l);
@@ -7292,7 +7292,7 @@ body > video#keepAwake:not([hidden]), body.band-mode > video#keepAwake:not([hidd
         out.push({ t: r.t, n: rn.n, cls: rn.key ? "song" : "msg", g: rn.g || (rn.key ? "worship" : n === "HANDS" ? "hands" : "cue"), badge: rn.badge || null, sec: "Message", who: rn.who, line: rn.line, see: rn.see, slide: rn.slide, slideText: rn.slideText, key: rn.key, notes: rn.note ? [rn.note] : [], ld: rld, msgEnd: rn.msgEnd });
         return;
       }
-      if (/^countdown/i.test(n)) { out.push({ t: r.t, n: "Countdown Starts", cls: "pre", g: "pre", sec: "Before Service" }); return; }
+      if (/^countdown/i.test(n)) { out.push({ t: r.t, n: "Countdown", cls: "pre", g: "pre", sec: "Before Service" }); return; }
       if (/^walk-in/i.test(n)) { var wi = pcSongInfo(n); out.push({ t: r.t, n: n.replace(/^walk-in:\s*/i, "Walk-In: "), cls: "song", g: "worship", sec: "Before Service", ld: r.ld, key: wi && wi.key, notes: wi ? wi.notes : [] }); return; }
       if (/begins now/i.test(n)) { out.push({ t: r.t, n: "Begins Now", cls: "pre", g: "worship", sec: "Worship" }); return; }
       if (r.song) { var si = pcSongInfo(n), sld = r.ld;
@@ -7742,7 +7742,7 @@ body > video#keepAwake:not([hidden]), body.band-mode > video#keepAwake:not([hidd
       var left = nx.t - now, step = left <= 60000 ? "r" : left <= 120000 ? "o" : left <= 150000 ? "y" : "";
       if (hero.getAttribute("data-t") !== step) hero.setAttribute("data-t", step);
       if (hero.getAttribute("data-g") !== (nx.g || "msg")) hero.setAttribute("data-g", nx.g || "msg");
-      var imp = /^(Countdown Starts|Stagetime|Band Walks Out|Live Keys|Keys: Spotify Pad|HANDS|HANDS Prayer)$/.test(nx.n) || (nx.g === "worship" && nx.sec === "Message");
+      var imp = /^(Countdown|Stagetime|Band Walks Out|Live Keys|Keys: Spotify Pad|HANDS|HANDS Prayer)$/.test(nx.n) || (nx.g === "worship" && nx.sec === "Message");
       if (imp) hero.setAttribute("data-imp", ""); else hero.removeAttribute("data-imp");
     }
     // TV: one line for the cue after the next one
