@@ -2981,7 +2981,7 @@ body.vin.vin-cream .lcs-row[class*="drop"] .lcs-label, body.vin.vin-cream .drop-
     });
     return k !== null && e !== null && e > k ? e - k : null;
   }
-  var APP_BUILD = "v270";
+  var APP_BUILD = "v271";
   function alignCueHeads() {
     Array.prototype.forEach.call(document.querySelectorAll(".cue-h"), function (h) {
       var card = h.closest(".b-right") || h.closest("section") || h.parentElement, rail = card && card.querySelector(".lcs-rail");
@@ -6648,8 +6648,7 @@ body.vin.vin-cream .lcs-row[class*="drop"] .lcs-label, body.vin.vin-cream .drop-
   // the part of the service we're in: pre, worship, message, post (the song after the message)
   function serviceSection() {
     if (!lastCalc) return "pre";
-    var now = nowMs(), o = null;
-    occurrences(now - 3 * 3600000).forEach(function (x) { if (!o && x.t - 40 * 60000 <= now && now <= x.t + 100 * 60000) o = x; });
+    var now = nowMs(), o = heldOcc(now);   // the service on screen: from its hit play until the screens move to the next one (then it's "before the service" again)
     if (!o) return "pre";
     var rel = (now - o.t) / 1000;
     if (rel < -20) return "pre";
