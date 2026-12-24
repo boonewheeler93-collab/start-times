@@ -2623,6 +2623,7 @@ body > video#keepAwake:not([hidden]), body.band-mode > video#keepAwake:not([hidd
     endPause: { at: 1660.000, cue: 1801.200, cueName: "Worship Reprise: O Holy Night (Reprise)", padEnd: 2474.500, fireOn: "Jesus, You\u2019re worthy of my worship, worthy of my trust, worthy of my life." },
     msgParts: [
       { name: "Message Start", at: "0:00" },
+      { name: "Keys Start", at: "23:32", line: "1:00 before the band walks out" },
       { name: "Band Walks Out", at: "24:32", line: "every knee should bow\u2026 every tongue acknowledge that Jesus Christ is Lord (Philippians 2:9\u201311)" },
       { name: "Worship Reprise: O Holy Night (Reprise)", at: "26:49" },
       { name: "HANDS Prayer", at: "29:03" },
@@ -2631,8 +2632,9 @@ body > video#keepAwake:not([hidden]), body.band-mode > video#keepAwake:not([hidd
       { name: "Lobby Playlist", at: "35:33" }
     ] };
   // Resi (Dec 23 sheet, from MSG START): KEYS START 24:31.58, NKC-30 26:18.58 (local 30-second warning), REPRISE 26:48.58, MSG END 32:19.58, KEYS END 38:10.58
-  var XMAS_RESI = { id: "2026-12-23-resi7", newWeek: true, msgParts: [
+  var XMAS_RESI = { id: "2026-12-23-resi8", newWeek: true, msgParts: [
     { name: "Message Start", at: "0:00" },
+    { name: "Keys Start", at: "23:32", line: "1:00 before the band walks out" },
     { name: "Band Walks Out", at: "24:32", line: "every knee should bow\u2026 every tongue acknowledge that Jesus Christ is Lord (Philippians 2:9\u201311)" },
     { name: "Worship Reprise: O Holy Night (Reprise)", at: "26:49" },
     { name: "HANDS Prayer", at: "29:03" },
@@ -2650,6 +2652,7 @@ body > video#keepAwake:not([hidden]), body.band-mode > video#keepAwake:not([hidd
     rename: {
       "Worship Reprise: O Holy Night (Reprise)": { n: "O Holy Night (Reprise)", key: "G", msgEnd: true, ldBy: [{ lead: "Ana" }], line: "Jesus, You\u2019re worthy of my worship, worthy of my trust, worthy of my life.", note: "Pad plays on after the song (fade live) \u00b7 Local, no click/MD from broadcast \u00b7 \u201cFall on your knees\u201d (low, reverent) \u203a \u201cFall on your knees\u201d (building) \u203a \u201cChrist is the Lord\u201d (big) \u203a \u201cHis power and glory\u201d tag \u00d71 \u00b7 74 in 6/8, one-bar count-in" },
       "Close: Silent Night": { n: "Close: Silent Night", g: "msg", ldBy: [{ lead: "Boone / Ana" }], note: "Key of G \u00b7 Staff" },
+      "Keys Start": { n: "Keys: Spotify Pad", who: "Keys", line: "1:00 before the band walks out" },
       "Band Walks Out": { n: "Band Walks Out \u00b7 Central Keys Underscore", g: "cue", line: "every knee should bow\u2026 every tongue acknowledge that Jesus Christ is Lord (Philippians 2:9\u201311)", note: "Central\u2019s keys come down the Resi Keys channel and underscore Craig to the end" },
       "Whoever Finds God Finds Life": { n: "Whoever Finds God Finds Life", g: "msg", ldBy: [{ lead: "CPs" }] },
       "Lobby Playlist": { n: "Lobby Playlist", g: "pre", note: "Spotify" },
@@ -2764,7 +2767,7 @@ body > video#keepAwake:not([hidden]), body.band-mode > video#keepAwake:not([hidd
     });
     return k !== null && e !== null && e > k ? e - k : null;
   }
-  var APP_BUILD = "v256";
+  var APP_BUILD = "v257";
   function alignCueHeads() {
     Array.prototype.forEach.call(document.querySelectorAll(".cue-h"), function (h) {
       var card = h.closest(".b-right") || h.closest("section") || h.parentElement, rail = card && card.querySelector(".lcs-rail");
