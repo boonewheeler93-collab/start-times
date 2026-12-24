@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-23T18:17:29Z",
+  "updated": "2026-12-24T04:10:07Z",
   "weekend": {
     "plan_id": "93135717",
     "title": "NO SATURDAY SERVICE",
@@ -59,18 +59,18 @@
         "title": "Walk-in:  Don't Stop Believing - Journey",
         "type": "item",
         "section": "WALK-IN SONG",
-        "length": 257,
+        "length": 254,
         "position": "during",
-        "description": null,
+        "description": "+ Tara\n* BGVs",
         "key": null,
         "notes": [],
-        "lead": null
+        "lead": "Tara"
       },
       {
         "title": "BEGINS NOW",
         "type": "item",
         "section": "WORSHIP",
-        "length": 40,
+        "length": 26,
         "position": "during",
         "description": null,
         "key": null,
@@ -78,12 +78,12 @@
         "lead": null
       },
       {
-        "title": "Grace Upon Grace",
+        "title": "Grace Upon Grace (C)",
         "type": "item",
         "section": "WORSHIP",
-        "length": 303,
+        "length": 288,
         "position": "during",
-        "description": "* Key of C",
+        "description": "+ Boone\n* Key of C",
         "key": null,
         "notes": [],
         "lead": null
@@ -92,34 +92,45 @@
         "title": "I Know A Name",
         "type": "song",
         "section": "WORSHIP",
-        "length": 421,
+        "length": 343,
         "position": "during",
-        "description": null,
+        "description": "+ Ana\n* End BIG",
         "key": "E",
         "notes": [],
-        "lead": null
+        "lead": "Ana"
+      },
+      {
+        "title": "I Speak Jesus (Reprise)",
+        "type": "song",
+        "section": "WORSHIP",
+        "length": 132,
+        "position": "during",
+        "description": "+ Boone / Ana\n* Broken down Bridge, Bridge (Build), Chorus 2x, Bridge, End BIG",
+        "key": "E",
+        "notes": [],
+        "lead": "Boone / Ana"
       },
       {
         "title": "Pastoral Moment",
         "type": "item",
         "section": "WORSHIP",
-        "length": 30,
+        "length": 14,
         "position": "during",
-        "description": null,
+        "description": "+ Boone\n* Underscore key of B",
         "key": null,
         "notes": [],
-        "lead": null
+        "lead": "Boone"
       },
       {
         "title": "All Hail King Jesus",
         "type": "song",
         "section": "WORSHIP",
-        "length": 329,
+        "length": 321,
         "position": "during",
-        "description": null,
+        "description": "+ Boone\n* End w/ Big Chorus",
         "key": "B",
         "notes": [],
-        "lead": null
+        "lead": "Boone"
       },
       {
         "title": "Offering + Stage Time",
@@ -426,10 +437,10 @@
         "section": "WORSHIP",
         "length": 311,
         "position": "during",
-        "description": "+ Ana / Tara / \n\n- 128 bpm (Number Chart in Plan Files)",
+        "description": "+ Ana (Hark)/ Tara (TGIF)\n\n- 128 bpm (Number Chart in Plan Files)",
         "key": "E",
         "notes": [],
-        "lead": "Ana / Tara /"
+        "lead": "Ana (Hark)/ Tara (TGIF)"
       },
       {
         "title": "The Joy / Joy To The World",
@@ -492,7 +503,7 @@
         "section": "M E S S A G E",
         "length": 1610,
         "position": "during",
-        "description": "* Pastor Craig\n* Band walks out + Central keys (Resi Keys channel) underscore Craig: \"(Keys/band)\" after Philippians 2:9-11, \"...every knee should bow... every tongue acknowledge that Jesus Christ is Lord\" at 24:34 (Resi KEYS START)\n* Fire O Holy Night (ProTools) on Craig's last line: \"Jesus, You're worthy of my worship, worthy of my trust, worthy of my life.\" at 26:50 (Resi REPRISE)\n* Resi (Dec 22): MSG START 1:32:48.09, KEYS START 1:57:21.59, REPRISE 1:59:38.09",
+        "description": "* Pastor Craig\n* Band walks out + Central keys (Resi Keys channel) underscore Craig: \"(Keys/band)\" after Philippians 2:9-11, \"...every knee should bow... every tongue acknowledge that Jesus Christ is Lord\" at 24:32 (Resi KEYS START 24:31.58)\n* Fire O Holy Night (ProTools) on Craig's last line: \"Jesus, You're worthy of my worship, worthy of my trust, worthy of my life.\" at 26:49 (Resi REPRISE 26:48.58; NKC-30 warning at 26:18.58)\n* Resi (Dec 23 sheet, from MSG START): KEYS START 24:31.58, NKC-30 26:18.58, REPRISE 26:48.58, MSG END 32:19.58, KEYS END 38:10.58",
         "key": null,
         "notes": [
           {
