@@ -2764,7 +2764,7 @@ body > video#keepAwake:not([hidden]), body.band-mode > video#keepAwake:not([hidd
     });
     return k !== null && e !== null && e > k ? e - k : null;
   }
-  var APP_BUILD = "v255";
+  var APP_BUILD = "v256";
   function alignCueHeads() {
     Array.prototype.forEach.call(document.querySelectorAll(".cue-h"), function (h) {
       var card = h.closest(".b-right") || h.closest("section") || h.parentElement, rail = card && card.querySelector(".lcs-rail");
@@ -4252,6 +4252,12 @@ body > video#keepAwake:not([hidden]), body.band-mode > video#keepAwake:not([hidd
 
   // the cue sheet stays on a service until 1:10 after its service time (10:00 service -> 11:10), then the next one loads
   var HOLD_MS = 70 * 60000;
+  // the booth's choice, unless a service is still in progress and the booth has already moved on to a later one (its next auto-start)
+  function boothFocusOk(o, now) {
+    var h = heldOcc(now); if (!h || !o || keyOf(o) === keyOf(h)) return true;
+    var inProg = now < h.t + ((lastCalc.tail || 0) + 120) * 1000;
+    return !(inProg && o.t > h.t);
+  }
   function heldOcc(now) {
     if (!lastCalc) return null;
     var best = null;
@@ -7074,7 +7080,7 @@ body > video#keepAwake:not([hidden]), body.band-mode > video#keepAwake:not([hidd
     // follow the booth: show the same service it shows
     var tbF = (sync && (sync.booth || sync.pubBooth)) || null, rxF = tbF ? (tbF === sync.booth ? sync.boothRx : sync.pubBoothRx) : 0;
     if (tbF && tbF.focus && Date.now() - (rxF || 0) < 20000) {
-      occurrences(now - 6 * 3600000).forEach(function (o) { if (keyOf(o) === tbF.focus) focus = o; });
+      occurrences(now - 6 * 3600000).forEach(function (o) { if (keyOf(o) === tbF.focus && boothFocusOk(o, now)) focus = o; });
     } else if (state.rehearsal && state.rehearsal.key) {
       occurrences(now - 6 * 3600000).forEach(function (o) { if (keyOf(o) === state.rehearsal.key) focus = o; });
     }
@@ -7210,7 +7216,7 @@ body > video#keepAwake:not([hidden]), body.band-mode > video#keepAwake:not([hidd
     if (!focus) focus = occ[0];
     var tbF = (sync && (sync.booth || sync.pubBooth)) || null, rxF = tbF ? (tbF === sync.booth ? sync.boothRx : sync.pubBoothRx) : 0;
     if (DEMO_HP) { occurrences(now - 6 * 3600000).forEach(function (o) { if (o.sv && o.sv.demo) focus = o; }); return focus; }
-    if (tbF && tbF.focus && Date.now() - (rxF || 0) < 20000) occurrences(now - 6 * 3600000).forEach(function (o) { if (keyOf(o) === tbF.focus) focus = o; });
+    if (tbF && tbF.focus && Date.now() - (rxF || 0) < 20000) occurrences(now - 6 * 3600000).forEach(function (o) { if (keyOf(o) === tbF.focus && boothFocusOk(o, now)) focus = o; });
     return focus;
   }
   function pcSongInfo(title) {
