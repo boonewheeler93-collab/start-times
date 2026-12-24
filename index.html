@@ -2816,7 +2816,7 @@ html.pi body.vin.vin-night, html.pi body.vin.vin-night.gr-mode #bandView { backg
     // after Stage Toss: play on to 27:40 (silent; O Come All Ye Faithful's tracks end 27:29.7), pause and cue the reprise at 30:01.2 (its count-in starts 30:01.27);
     // Dec 22 export: after the reprise (tracks end 32:23) the pad (Reawaken Worship Pads - Foundations, 30:03-41:13) plays on and is faded live;
     // at the pad's end (41:14.5) stop and return to 0:00. (The END marker is at 45:30.08, 4:17 after the pad's audio ends.)
-    endPause: { at: 1660.000, cue: 1801.200, cueName: "Worship Reprise: O Holy Night (Reprise)", /* Dec 24 export: pad 30:03-44:35 and 45:15-48:49, END marker 59:45.084 */ padEnd: 3270.000, fireOn: "Jesus, You\u2019re worthy of my worship, worthy of my trust, worthy of my life." },
+    endPause: { at: 1660.000, cue: 1801.200, cueName: "Worship Reprise: O Holy Night (Reprise)", /* Dec 24 export: pad 30:03-44:35 and 45:15-48:49, END marker 59:45.084 */ padEnd: 2760.000, fireOn: "Jesus, You\u2019re worthy of my worship, worthy of my trust, worthy of my life." },
     msgParts: [
       { name: "Message Start", at: "0:00" },
       { name: "Keys Start", at: "23:32" },
@@ -2990,7 +2990,7 @@ html.pi body.vin.vin-night, html.pi body.vin.vin-night.gr-mode #bandView { backg
     });
     return k !== null && e !== null && e > k ? e - k : null;
   }
-  var APP_BUILD = "v275";
+  var APP_BUILD = "v276";
   function alignCueHeads() {
     Array.prototype.forEach.call(document.querySelectorAll(".cue-h"), function (h) {
       var card = h.closest(".b-right") || h.closest("section") || h.parentElement, rail = card && card.querySelector(".lcs-rail");
