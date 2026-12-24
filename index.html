@@ -2794,7 +2794,7 @@ body > video#keepAwake:not([hidden]), body.band-mode > video#keepAwake:not([hidd
     });
     return k !== null && e !== null && e > k ? e - k : null;
   }
-  var APP_BUILD = "v261";
+  var APP_BUILD = "v262";
   function alignCueHeads() {
     Array.prototype.forEach.call(document.querySelectorAll(".cue-h"), function (h) {
       var card = h.closest(".b-right") || h.closest("section") || h.parentElement, rail = card && card.querySelector(".lcs-rail");
@@ -4151,7 +4151,7 @@ body > video#keepAwake:not([hidden]), body.band-mode > video#keepAwake:not([hidd
     if (!state.rehearsal) {
       if (!moving || pos === null || pos < 0 || state.live || link.checking || (state.testRun && nowMs() < state.testRun.until)) return;
       if (booth.rehOffAt && Date.now() - booth.rehOffAt < 10 * 60000) return;
-      if (inServiceWindow(nowMs()) || realSoon(15)) return;
+      if (inServiceWindow(nowMs()) || realSoon(15) || heldOcc(nowMs())) return;   // heldOcc: never from hit play to 70 minutes after the service began (the reprise and its pad play then)
       if (startRehearsal(pos)) { ptLog("Rehearsal Mode on: ProTools is playing outside a service, so every screen follows it"); renderBooth(); }
       return;
     }
