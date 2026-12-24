@@ -2981,7 +2981,7 @@ body.vin.vin-cream .lcs-row[class*="drop"] .lcs-label, body.vin.vin-cream .drop-
     });
     return k !== null && e !== null && e > k ? e - k : null;
   }
-  var APP_BUILD = "v271";
+  var APP_BUILD = "v272";
   function alignCueHeads() {
     Array.prototype.forEach.call(document.querySelectorAll(".cue-h"), function (h) {
       var card = h.closest(".b-right") || h.closest("section") || h.parentElement, rail = card && card.querySelector(".lcs-rail");
@@ -4324,6 +4324,13 @@ body.vin.vin-cream .lcs-row[class*="drop"] .lcs-label, body.vin.vin-cream .drop-
     state.testRun = null; booth.key = null;
     ptLog("Test run ended"); persist(); compute(); if (booth.open) renderBooth();
   }
+  function clearMsgAdj(k) {
+    if (state.cueShift && state.cueShift.key === k) state.cueShift = null;
+    if (state.msgLateKey !== k) return;
+    state.msgParts.forEach(function (pt) { if (/^message\s*start/i.test(String(pt.name || "").trim())) pt.at = "0:00"; });
+    state.msgLateKey = null;
+    try { renderParts(); compute(); } catch (e) {}
+  }
   function endRehearsal(why) {
     if (!state.rehearsal) return;
     var k = state.rehearsal.key;
@@ -4332,6 +4339,8 @@ body.vin.vin-cream .lcs-row[class*="drop"] .lcs-label, body.vin.vin-cream .drop-
     delete link.done[k];
     if (state.svcLog) delete state.svcLog[k];
     state.rehearsal = null;
+    clearMsgAdj(k);   // a rehearsal's message start and cue taps never carry into the real service
+    swTrig.lastReal = 0; if (/\|reh$/.test(swTrig.lock || "")) { swTrig.lock = ""; try { localStorage.removeItem("st-swlock"); } catch (e) {} }
     ptLog("Rehearsal run ended" + (why ? " (" + why + ")" : ""));
     persist(); if (booth.open) renderBooth();
   }
@@ -5327,7 +5336,7 @@ body.vin.vin-cream .lcs-row[class*="drop"] .lcs-label, body.vin.vin-cream .drop-
     Object.keys(undo.snap).forEach(function (k) { if (undo.snap[k] === null) delete state[k]; else state[k] = undo.snap[k]; });
     undo.snap = null; $("bUndo").hidden = true; clearTimeout(undo.timer);
     booth.manual = false; booth.key = null;
-    if (/from switcher/.test($("bUndoT").textContent)) { swTrig.lock = ""; swTrig.lastAt = 0; try { localStorage.removeItem("st-swlock"); } catch (e) {} }
+    if (/from switcher/.test($("bUndoT").textContent)) { swTrig.lock = ""; swTrig.lastReal = 0; try { localStorage.removeItem("st-swlock"); } catch (e) {} }
     logTap("Undo"); ptLog("Undone"); persist(); compute(); renderBooth();
   });
   $("bRehEnd").addEventListener("click", function () { endRehearsal("ended in the booth"); });
@@ -6290,18 +6299,18 @@ body.vin.vin-cream .lcs-row[class*="drop"] .lcs-label, body.vin.vin-cream .drop-
     if (!t || !t.id || !t.at || String(t.id) === swTrig.last) return;
     swTrig.last = String(t.id); try { localStorage.setItem("st-swtrig", swTrig.last); } catch (e) {}
     // how long ago it was pressed: Firebase's clock since it arrived, plus the helper's own time before sending
-    var age = Date.now() + ((sync && sync.srvOff) || 0) - t.at + Math.min(10000, Math.max(0, +t.delay || 0));
-    if (age > 20000 || age < -5000) return;                    // old (e.g. read on page load) or nonsense
+    var age = Date.now() + ((sync && sync.srvOff) || 0) - t.at + Math.min(30000, Math.max(0, +t.delay || 0));
+    if (age > 45000 || age < -5000) return;                    // old (e.g. read on page load) or nonsense
     if (!booth.open || !lastCalc || lastCalc.program === "switch") return;
     renderBooth();
     var w = booth.msgWin, pressed = nowMs() - Math.max(0, age);
     if (!w || !booth.msgOcc || pressed < w.from || pressed > w.to) { ptLog("Switcher: message start ignored (outside Stagetime–HANDS)"); return; }
-    if (pressed - swTrig.lastAt < 30000) { ptLog("Switcher: repeat press ignored"); return; }
+    if (Date.now() - (swTrig.lastReal || 0) < 30000) { ptLog("Switcher: repeat press ignored"); return; }
     // once the message has really started (a press from 2 minutes before its planned time on), later presses don't move it:
     // going back to the message source mid-message must not restart the clock. Undo opens it up again.
     var plan = booth.msgOcc.t + lastCalc.msg * 1000, k = keyOf(booth.msgOcc) + (state.rehearsal ? "|reh" : "");
     if (swTrig.lock === k) { logTap("Switcher MSG pressed again (ignored)"); persist(); ptLog("Switcher: MSG pressed again, message already started"); return; }
-    swTrig.lastAt = pressed;
+    swTrig.lastReal = Date.now();   // real time: a rehearsal's shifted clock must not make a real press look like a repeat
     var snap = takeSnap(), late = Math.round((pressed - plan) / 1000);
     if (pressed >= plan - 120000) { swTrig.lock = k; try { localStorage.setItem("st-swlock", k); } catch (e) {} }
     state.cueShift = null;   // like Started Now: earlier cue taps no longer apply
@@ -6310,6 +6319,14 @@ body.vin.vin-cream .lcs-row[class*="drop"] .lcs-label, body.vin.vin-cream .drop-
     offerUndo("Message started (from switcher)", snap);
     ptLog("Switcher: message started");
   }
+  // Dec 24, before the first service: clear anything left on it by this morning's rehearsal test (once)
+  setTimeout(function () {
+    try {
+      if (state.fixReh1224 || state.rehearsal || !XMAS_ON) return;
+      var n = Date.now(); if (n < Date.parse("2026-12-24T06:00:00-06:00") || n > Date.parse("2026-12-24T12:58:00-06:00")) return;
+      state.fixReh1224 = true; if (state.msgLateKey) clearMsgAdj(state.msgLateKey); state.cueShift = null; persist(); if (booth.open) renderBooth();
+    } catch (e) {}
+  }, 3500);
   function runCommand(c) {
     if (c.type === "play") { ptStartNext(); return; }
     if (c.type === "stop") ptSend(MMC_STOP, "Stop (from a phone)");
