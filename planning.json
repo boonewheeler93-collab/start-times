@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-25T17:58:34Z",
+  "updated": "2026-12-26T17:00:13Z",
   "weekend": {
     "plan_id": "93135717",
     "title": "NO SATURDAY SERVICE",
@@ -363,39 +363,22 @@
     }
   },
   "christmas": {
-    "plan_id": "93362243",
-    "title": "Christmas 2026",
-    "series": "Christmas 2026",
-    "dates": "December 22, 23 & 24, 2026",
-    "sort_date": "2026-12-22T18:00:00Z",
+    "plan_id": "94276260",
+    "title": "Worship Night",
+    "series": "Worship Night",
+    "dates": "January 19, 2027",
+    "sort_date": "2027-01-19T18:30:00Z",
     "times": [
-      "2026-12-23T00:00:00Z",
-      "2026-12-23T23:30:00Z",
-      "2026-12-24T01:00:00Z",
-      "2026-12-24T19:00:00Z",
-      "2026-12-24T20:30:00Z",
-      "2026-12-24T22:00:00Z",
-      "2026-12-24T23:30:00Z"
+      "2027-01-20T00:30:00Z"
     ],
     "items": [
       {
-        "title": "NOTES",
+        "title": "Countdown",
         "type": "item",
         "section": "P R E - E X P E R I E N C E",
-        "length": 0,
-        "position": "during",
-        "description": "VOCALS: \nTara - 23 & 24\n",
-        "key": null,
-        "notes": [],
-        "lead": null
-      },
-      {
-        "title": "COUNTDOWN",
-        "type": "item",
-        "section": "P R E - E X P E R I E N C E",
-        "length": 298,
+        "length": 600,
         "position": "pre",
-        "description": "** START TIME // ",
+        "description": "** START TIME // 6:20",
         "key": null,
         "notes": [
           {
@@ -410,21 +393,10 @@
         "lead": null
       },
       {
-        "title": "Walk In: \"Santa, Can't You Hear Me\" - Kelly Clarkson & Ariana Grande",
+        "title": "!! - NOTES - !!",
         "type": "item",
-        "section": "WALK-IN",
-        "length": 235,
-        "position": "during",
-        "description": "+ Ana / Jill\n* BGVS",
-        "key": null,
-        "notes": [],
-        "lead": "Ana / Jill"
-      },
-      {
-        "title": "LC Begins Now",
-        "type": "item",
-        "section": "WORSHIP",
-        "length": 27,
+        "section": "P R E - E X P E R I E N C E",
+        "length": 30,
         "position": "during",
         "description": null,
         "key": null,
@@ -432,145 +404,147 @@
         "lead": null
       },
       {
-        "title": "Hark! The Herald / Thank God I'm Free",
-        "type": "song",
-        "section": "WORSHIP",
-        "length": 311,
-        "position": "during",
-        "description": "+ Ana (Hark)/ Tara (TGIF)\n\n- 128 bpm (Number Chart in Plan Files)",
-        "key": "E",
-        "notes": [],
-        "lead": "Ana (Hark)/ Tara (TGIF)"
-      },
-      {
-        "title": "The Joy / Joy To The World",
-        "type": "song",
-        "section": "WORSHIP",
-        "length": 289,
-        "position": "during",
-        "description": "+ Kari / Boone",
-        "key": "E",
-        "notes": [],
-        "lead": "Kari / Boone"
-      },
-      {
-        "title": "Pastoral Moment",
+        "title": "WELCOME",
         "type": "item",
-        "section": "WORSHIP",
-        "length": 7,
+        "section": "O P E N E R",
+        "length": 120,
         "position": "during",
-        "description": "+ Boone\n- Underscore (G#m) short",
+        "description": "+ MEGAN \n* BAND swell big underneath> out of time Chorus song 1",
         "key": null,
         "notes": [],
-        "lead": "Boone"
+        "lead": null
       },
       {
-        "title": "O Come O Come Emmanuel (The Lord Is With Me)",
+        "title": "I Thank God",
         "type": "song",
         "section": "WORSHIP",
-        "length": 273,
+        "length": 240,
         "position": "during",
-        "description": "+ Boone",
-        "key": "G#m",
+        "description": "+ Boone (Short Version)\n* Huge swells at top, Out of Time Chorus>Intro",
+        "key": "D",
         "notes": [],
-        "lead": "Boone"
+        "lead": "Boone (Short Version)"
       },
       {
-        "title": "O Come All Ye Faithful (His Name Shall Be)",
-        "type": "song",
-        "section": "WORSHIP",
-        "length": 199,
-        "position": "during",
-        "description": "+ Jill\n",
-        "key": "E",
-        "notes": [],
-        "lead": "Jill"
-      },
-      {
-        "title": "Offering + Stage Time",
+        "title": "INTRO | Boone",
         "type": "item",
-        "section": "S T A G E  T I M E",
+        "section": "S T A G E  T I M E (PAUSE PROTOOLS)",
         "length": 300,
         "position": "during",
-        "description": "** Promo Videos following Offering Prayer\r\n** Bands remain under Campus Pastor up until Offering Videos begin",
+        "description": "+ set up worship and go into Can’t Help But Praise\n* Underscore D",
         "key": null,
         "notes": [],
         "lead": null
       },
       {
-        "title": "Message •",
+        "title": "CAN’T HELP BUT PRAISE (D) ",
         "type": "item",
-        "section": "M E S S A G E",
-        "length": 1610,
+        "section": "WORSHIP",
+        "length": 270,
         "position": "during",
-        "description": "* Pastor Craig\n* Band walks out + Central keys (Resi Keys channel) underscore Craig: \"(Keys/band)\" after Philippians 2:9-11, \"...every knee should bow... every tongue acknowledge that Jesus Christ is Lord\" at 24:32 (Resi KEYS START 24:31.58)\n* Fire O Holy Night (ProTools) on Craig's last line: \"Jesus, You're worthy of my worship, worthy of my trust, worthy of my life.\" at 26:49 (Resi REPRISE 26:48.58; NKC-30 warning at 26:18.58)\n* Resi (Dec 23 sheet, from MSG START): KEYS START 24:31.58, NKC-30 26:18.58, REPRISE 26:48.58, MSG END 32:19.58, KEYS END 38:10.58",
+        "description": "+ Boone",
         "key": null,
-        "notes": [
-          {
-            "category": "LeadLight",
-            "content": "---"
-          },
-          {
-            "category": "Who",
-            "content": "Craig"
-          }
-        ],
+        "notes": [],
         "lead": null
       },
       {
-        "title": "O Holy Night (Full Band)",
+        "title": "What A God",
         "type": "song",
-        "section": "M E S S A G E",
-        "length": 134,
+        "section": "WORSHIP",
+        "length": 390,
         "position": "during",
-        "description": "+ Ana\n- Fall on your knees>\n* Executed locally: no click/MD from broadcast. Fire ProTools on Craig's last line (\"...worthy of my life.\")\n* Road map: \"Fall on your knees\" (low, reverent) > \"Fall on your knees\" (building) > \"Christ is the Lord\" (big/full) > \"His power and glory ever more proclaim\" tag x1",
-        "key": "G",
+        "description": "+ Ana / Boone",
+        "key": "A",
+        "notes": [],
+        "lead": "Ana / Boone"
+      },
+      {
+        "title": "MAKE ROOM (G)",
+        "type": "item",
+        "section": "WORSHIP",
+        "length": 360,
+        "position": "during",
+        "description": "+ Tara",
+        "key": null,
+        "notes": [],
+        "lead": null
+      },
+      {
+        "title": "COMMUNION",
+        "type": "item",
+        "section": "COMMUNION (PAUSE PROTOOLS)",
+        "length": 600,
+        "position": "during",
+        "description": "MIKE",
+        "key": null,
+        "notes": [],
+        "lead": null
+      },
+      {
+        "title": "At The Altar",
+        "type": "song",
+        "section": "COMMUNION (PAUSE PROTOOLS)",
+        "length": 437,
+        "position": "during",
+        "description": "+ Ana",
+        "key": "D",
         "notes": [],
         "lead": "Ana"
       },
       {
-        "title": "HANDS",
+        "title": "PRAYER TIME",
         "type": "item",
-        "section": "M E S S A G E",
-        "length": 60,
-        "position": "during",
-        "description": "+ Mike (Underscore Band in G)\n",
-        "key": null,
-        "notes": [],
-        "lead": "Mike (Underscore Band in G)"
-      },
-      {
-        "title": "SILENT NIGHT (G)",
-        "type": "item",
-        "section": "C L O S E",
+        "section": "COMMUNION (PAUSE PROTOOLS)",
         "length": 300,
         "position": "during",
-        "description": "+ Boone / Ana\n* Staff",
-        "key": null,
-        "notes": [],
-        "lead": "Boone / Ana"
-      },
-      {
-        "title": "Whoever Finds God Finds Life",
-        "type": "item",
-        "section": "C L O S E",
-        "length": 30,
-        "position": "during",
-        "description": "CP's",
+        "description": "+ Boone set up prayer around the room\n* Pastors/Team at front and sides praying over people.\n",
         "key": null,
         "notes": [],
         "lead": null
       },
       {
-        "title": "Lobby Playlist",
+        "title": "HOUSE OF PRAYER (D)",
         "type": "item",
-        "section": "C L O S E",
-        "length": 30,
+        "section": "WORSHIP",
+        "length": 360,
         "position": "during",
-        "description": "** Spotify ",
+        "description": "+ Boone",
         "key": null,
         "notes": [],
         "lead": null
+      },
+      {
+        "title": "REVELATION SONG (D)",
+        "type": "item",
+        "section": "WORSHIP",
+        "length": 480,
+        "position": "during",
+        "description": "+ Micle",
+        "key": null,
+        "notes": [],
+        "lead": null
+      },
+      {
+        "title": "Redemption Has Come",
+        "type": "song",
+        "section": "WORSHIP",
+        "length": 243,
+        "position": "during",
+        "description": "+ Tara",
+        "key": "D",
+        "notes": [],
+        "lead": "Tara"
+      },
+      {
+        "title": "CLOSE (During Goodbye Yesterday)",
+        "type": "item",
+        "section": "WORSHIP",
+        "length": 60,
+        "position": "during",
+        "description": "+ BEN\n* Band vamp underneath \n- Quickly go to Spotify",
+        "key": null,
+        "notes": [],
+        "lead": "BEN"
       }
     ],
     "service_type": {
