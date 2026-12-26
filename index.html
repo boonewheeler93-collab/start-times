@@ -2996,7 +2996,7 @@ body.watch-mode.vin #viewer > .vn-thin, body.watch-mode.vin.vin-night #viewer > 
     });
     return k !== null && e !== null && e > k ? e - k : null;
   }
-  var APP_BUILD = "v280";
+  var APP_BUILD = "v281";
   function alignCueHeads() {
     Array.prototype.forEach.call(document.querySelectorAll(".cue-h"), function (h) {
       var card = h.closest(".b-right") || h.closest("section") || h.parentElement, rail = card && card.querySelector(".lcs-rail");
@@ -6758,7 +6758,6 @@ body.watch-mode.vin #viewer > .vn-thin, body.watch-mode.vin.vin-night #viewer > 
     function fit(el) {
       if (!el || !el.offsetParent) return;
       el.style.fontSize = ""; el.style.whiteSpace = "nowrap"; el.style.maxWidth = "100%";
-      if (!document.body.classList.contains("theme-bridge")) return;
       var box = el.parentNode, bs = getComputedStyle(box), cs = getComputedStyle(el);
       var avail = Math.min(el.clientWidth, box.clientWidth - (parseFloat(bs.paddingLeft) || 0) - (parseFloat(bs.paddingRight) || 0)) - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0);
       var r = document.createRange(); r.selectNodeContents(el); var need = r.getBoundingClientRect().width;
