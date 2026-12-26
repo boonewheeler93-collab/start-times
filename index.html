@@ -2996,7 +2996,7 @@ body.watch-mode.vin #viewer > .vn-thin, body.watch-mode.vin.vin-night #viewer > 
     });
     return k !== null && e !== null && e > k ? e - k : null;
   }
-  var APP_BUILD = "v279";
+  var APP_BUILD = "v280";
   function alignCueHeads() {
     Array.prototype.forEach.call(document.querySelectorAll(".cue-h"), function (h) {
       var card = h.closest(".b-right") || h.closest("section") || h.parentElement, rail = card && card.querySelector(".lcs-rail");
@@ -6673,7 +6673,7 @@ body.watch-mode.vin #viewer > .vn-thin, body.watch-mode.vin.vin-night #viewer > 
     if (/^(bridge|xmas|off)$/i.test(q || "")) return q.toLowerCase() === "off" ? "" : q.toLowerCase();
     var ct = new Date(new Date(nowMs()).toLocaleString("en-US", { timeZone: "America/Chicago" })), m = ct.getMonth() + 1, d = ct.getDate();
     if (m === 12 && d >= 19 && d <= 21) return "bridge";
-    if (m === 12 && d >= 22 && d <= 26) return "xmas";
+    if (m === 12 && d >= 22 && d <= 25) return "xmas";
     return "";
   }
   function nightPref() {
