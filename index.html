@@ -11,6 +11,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<!-- true bold numbers for devices without Apple's font (Raspberry Pi, Windows, Android) -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@700;800;900&display=swap" rel="stylesheet">
 <style>
 :root {
   --bg: #060914;
@@ -2298,6 +2300,10 @@ body.watch-mode #viewer #vNextCd, body.watch-mode.theme-bridge #viewer #vNextCd 
 body.watch-mode #viewer #vNextCd .mono-d, body.watch-mode.theme-bridge #viewer #vNextCd .mono-d { width: 0.64em !important; } body.watch-mode #viewer #vNextCd .mono-c { margin: 0 !important; }
 body.watch-mode #viewer .vx-chip, body.watch-mode #viewer .vx-then { font-family: -apple-system, system-ui, "Helvetica Neue", Arial, sans-serif !important; }
 body.watch-mode.vin #viewer > .vn-thin, body.watch-mode.vin.vin-night #viewer > .vn-thin { display: none !important; }
+
+/* staff view: times use the same number font as every other view */
+body.staff-view:not(.vin) #staffV .sv-t, body.staff-view:not(.vin) #staffV .sv-times, body.staff-view:not(.vin) #staffV .sv-clock, body.staff-view:not(.vin) #staffV .sv-over b { font-family: var(--clockfont); font-variant-numeric: tabular-nums; }
+body.staff-view:not(.vin) #staffV .sv-cd { font-family: var(--clockfont); font-weight: 800; letter-spacing: -0.035em; }
 </style>
 </head>
 <body>
@@ -2999,7 +3005,7 @@ body.watch-mode.vin #viewer > .vn-thin, body.watch-mode.vin.vin-night #viewer > 
     });
     return k !== null && e !== null && e > k ? e - k : null;
   }
-  var APP_BUILD = "v282";
+  var APP_BUILD = "v283";
   function alignCueHeads() {
     Array.prototype.forEach.call(document.querySelectorAll(".cue-h"), function (h) {
       var card = h.closest(".b-right") || h.closest("section") || h.parentElement, rail = card && card.querySelector(".lcs-rail");
