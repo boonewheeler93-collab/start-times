@@ -2304,6 +2304,16 @@ body.watch-mode.vin #viewer > .vn-thin, body.watch-mode.vin.vin-night #viewer > 
 /* staff view: times use the same number font as every other view */
 body.staff-view:not(.vin) #staffV .sv-t, body.staff-view:not(.vin) #staffV .sv-times, body.staff-view:not(.vin) #staffV .sv-clock, body.staff-view:not(.vin) #staffV .sv-over b { font-family: var(--clockfont); font-variant-numeric: tabular-nums; }
 body.staff-view:not(.vin) #staffV .sv-cd { font-family: var(--clockfont); font-weight: 800; letter-spacing: -0.035em; }
+
+/* TV, regular look: big white numbers again; yellow, orange and red still come in as a cue gets close */
+body.tv2-mode:not(.theme-bridge) .bd-hero:not([data-imp]) .bd-cd, body.tv2-mode:not(.theme-bridge) .bd-hero[data-imp]:not([data-t="y"]):not([data-t="o"]):not([data-t="r"]) .bd-cd { color: #fff; text-shadow: none; }
+/* Raspberry Pi: a soft still glow on the current card. The moving light trail stays off: measured, it cost about a third of the frame rate */
+html.pi body.gr-mode:not(.vin) .bd-hero { box-shadow: 0 0 34px color-mix(in srgb, var(--g, #6fe3ee) 22%, transparent) !important; } html.pi body.gr-mode:not(.vin) .bd-row.cur { box-shadow: 0 0 22px color-mix(in srgb, var(--g, #6fe3ee) 38%, transparent) !important; }
+
+html.pi .pcomet { position: absolute; inset: 0; pointer-events: none; z-index: 2; } html.pi .pcomet i { position: absolute; overflow: hidden; display: block; } html.pi .pcomet b { position: absolute; display: block; will-change: transform; border-radius: 3px; }
+html.pi .pcomet .t, html.pi .pcomet .d { left: 12px; right: 12px; height: 3px; } html.pi .pcomet .t { top: -1px; } html.pi .pcomet .d { bottom: -1px; } html.pi .pcomet .l, html.pi .pcomet .r { top: 12px; bottom: 12px; width: 3px; } html.pi .pcomet .l { left: -1px; } html.pi .pcomet .r { right: -1px; }
+html.pi .pcomet .t b, html.pi .pcomet .d b { width: 150px; height: 3px; } html.pi .pcomet .l b, html.pi .pcomet .r b { height: 150px; width: 3px; }
+html.pi .pcomet .t b { background: linear-gradient(90deg, transparent, var(--g, #6fe3ee) 70%, #fff); } html.pi .pcomet .d b { background: linear-gradient(270deg, transparent, var(--g, #6fe3ee) 70%, #fff); } html.pi .pcomet .r b { background: linear-gradient(180deg, transparent, var(--g, #6fe3ee) 70%, #fff); } html.pi .pcomet .l b { background: linear-gradient(0deg, transparent, var(--g, #6fe3ee) 70%, #fff); }
 </style>
 </head>
 <body>
@@ -3005,7 +3015,7 @@ body.staff-view:not(.vin) #staffV .sv-cd { font-family: var(--clockfont); font-w
     });
     return k !== null && e !== null && e > k ? e - k : null;
   }
-  var APP_BUILD = "v283";
+  var APP_BUILD = "v285";
   function alignCueHeads() {
     Array.prototype.forEach.call(document.querySelectorAll(".cue-h"), function (h) {
       var card = h.closest(".b-right") || h.closest("section") || h.parentElement, rail = card && card.querySelector(".lcs-rail");
@@ -6540,6 +6550,18 @@ body.staff-view:not(.vin) #staffV .sv-cd { font-family: var(--clockfont); font-w
       el.insertAdjacentHTML("beforeend", cometSvg(r));
     });
   }, 100);
+  // Raspberry Pi comet: four short streaks, one per side, passed around the card. Only their position moves, so nothing is redrawn.
+  setInterval(function () {
+    if (!PI) return;
+    var el = document.querySelector("body.gr-mode .bd-row.cur"), old = document.querySelector(".pcomet"); if (!el || !el.offsetParent) { if (old) old.remove(); return; }
+    var w = el.offsetWidth, h = el.offsetHeight, k = w + "x" + h; if (old && old.parentNode === el && old._k === k) return; if (old) old.remove();
+    var c = document.createElement("span"); c.className = "pcomet"; c._k = k; c.setAttribute("aria-hidden", "true"); c.innerHTML = '<i class="t"><b></b></i><i class="r"><b></b></i><i class="d"><b></b></i><i class="l"><b></b></i>'; el.appendChild(c);
+    var L = 150, per = 2 * (w + h), T = 5200, at = 0;
+    [["t", w, "X", 1], ["r", h, "Y", 1], ["d", w, "X", -1], ["l", h, "Y", -1]].forEach(function (q) {
+      var b = c.querySelector("." + q[0] + " b"), len = q[1], f0 = at / per, f1 = Math.min(1, (at + len + L) / per), a = q[3] > 0 ? -L : len, z = q[3] > 0 ? len : -L, tr = function (v) { return "translate" + q[2] + "(" + v + "px)"; }; at += len;
+      var span = (len + L) / per; b.animate([{ transform: tr(a), offset: 0 }, { transform: tr(z), offset: Math.min(0.999, span) }, { transform: tr(z), offset: 1 }], { duration: T, iterations: Infinity, delay: -T + f0 * T, easing: GPU_ON ? "linear" : "steps(" + Math.round(T / 80) + ")" });
+    });
+  }, 500);
   // CUE SHEET COLORS: the band/Green Room palette on the booth's cue sheet, and the Spotify badge on Keys Start
   function cueGroup(row) {
     var n = (row.querySelector(".lcs-label") || {}).textContent || "", k = row.className;
@@ -6760,6 +6782,9 @@ body.staff-view:not(.vin) #staffV .sv-cd { font-family: var(--clockfont); font-w
     try { var q = new URLSearchParams(location.search).get("pi"); if (q === "1" || q === "0") localStorage.setItem("st-pi", q); var v = localStorage.getItem("st-pi"); if (v) return v === "1" && !LITE; } catch (e) {}
     return !LITE && /X11; Linux/i.test(navigator.userAgent || "");
   })();
+  // is a real graphics chip drawing this page? (Chrome on a Pi often falls back to the processor)
+  var GPU = "unknown", GPU_ON = false;
+  try { var gc = document.createElement("canvas").getContext("webgl"), gx = gc && gc.getExtension("WEBGL_debug_renderer_info"); GPU = gc ? String(gc.getParameter(gx ? gx.UNMASKED_RENDERER_WEBGL : gc.RENDERER)) : "none"; GPU_ON = !!gc && !/swiftshader|llvmpipe|softpipe|software|basic render/i.test(GPU); var gl0 = gc && gc.getExtension("WEBGL_lose_context"); if (gl0) gl0.loseContext(); } catch (e) {}
   if (PI) document.documentElement.classList.add("pi");
   if (LITE) document.documentElement.classList.add("lite");
   // FIT: in the seasonal looks the wide numerals can outgrow their space; shrink the booth's big clock and countdowns to fit
@@ -6828,7 +6853,7 @@ body.staff-view:not(.vin) #staffV .sv-cd { font-family: var(--clockfont); font-w
     (function tick(t) { frames++; if (t - t0 >= 2000) { fps = Math.round(frames * 1000 / (t - t0)); frames = 0; t0 = t; } requestAnimationFrame(tick); })(performance.now());
     setInterval(function () {
       d.textContent = "Window " + innerWidth + " x " + innerHeight + "  |  screen " + screen.width + " x " + screen.height + "  |  pixel ratio " + (devicePixelRatio || 1) +
-        "  |  frame rate " + fps + "/s  |  lite " + (LITE2 ? "2" : LITE ? "on" : "off") + "  |  full screen " + (!!(document.fullscreenElement || document.webkitFullscreenElement)) +
+        "  |  frame rate " + fps + "/s  |  graphics chip " + (GPU_ON ? "ON" : "OFF") + " (" + GPU.slice(0, 60) + ")  |  pi mode " + (PI ? "on" : "off") + "  |  lite " + (LITE2 ? "2" : LITE ? "on" : "off") + "  |  full screen " + (!!(document.fullscreenElement || document.webkitFullscreenElement)) +
         "  |  " + (navigator.userAgent || "").slice(0, 160);
     }, 1000);
   })();
@@ -7509,6 +7534,10 @@ body.staff-view:not(.vin) #staffV .sv-cd { font-family: var(--clockfont); font-w
     }
     var vf = viewPtFollow(focus, now); now = vf.now;
     var rows = viewRows(focus), nextI = -1, viewHeld = vf.held, viewReh = vf.reh;
+    if (document.body.classList.contains("watch-mode") && !viewReh && rows.length && now > rows[rows.length - 1].t + 3000) {
+      var after = occurrences(now).filter(function (o) { return o.t > focus.t && o.t > now && o.t - now < 12 * 3600000; })[0];   // only a later service today
+      if (after) { focus = after; rows = viewRows(focus); }
+    }
     document.body.classList.toggle("pt-held", viewHeld);
     if (/[?&]debug\b/.test(location.search)) {
       var dbg = $("vDebug"); if (!dbg) { dbg = document.createElement("pre"); dbg.id = "vDebug"; document.body.appendChild(dbg); }
@@ -8006,7 +8035,7 @@ body.staff-view:not(.vin) #staffV .sv-cd { font-family: var(--clockfont); font-w
       if (LITE && document.body.classList.contains("theme-bridge")) { xmasViz(); return; }   // low-power screens in the Christmas looks: string lights; everything else gets the full media player
       xmasVizOff();
       if (LITE) { liteViz(); return; }   // low-power screens: a smooth light sweep the graphics chip slides, instead of redrawing every frame
-      if (ts - last < (PI ? 48 : 33)) return;   // about 30 frames a second, Green Room only
+      if (ts - last < (PI && !GPU_ON ? 64 : 33)) return;   // about 30 frames a second, Green Room only
       last = ts;
       var w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return;
       if (LITE || PI) { w = Math.round(w / 2); h = Math.round(h / 2); }
@@ -8030,6 +8059,7 @@ body.staff-view:not(.vin) #staffV .sv-cd { font-family: var(--clockfont); font-w
       ctx.imageSmoothingEnabled = true; ctx.drawImage(off, 0, 0, w, h);
       if (gmOn) { ctx.save(); ctx.globalCompositeOperation = "screen"; ctx.globalAlpha = gmM; ctx.drawImage(gmLayer, 0, 0, w, h); ctx.restore(); }
 
+      if (PI) { var fs1 = Math.floor(Date.now() / 1000); if (frame.sec === fs1) return; frame.sec = fs1; }
       // the status line, seek bar and tempo
       var nowEl = $("xpNow"), tEl = $("xpTime");
       var label = ($("bdViz").classList.contains("has-msg") ? "\u2709 " : "") + (st.label || "Ready");
@@ -8050,6 +8080,7 @@ body.staff-view:not(.vin) #staffV .sv-cd { font-family: var(--clockfont); font-w
   function renderBand() {
     renderBand.at = Date.now();
     if (!document.body.classList.contains("band-mode")) return;
+    if (PI) { var ps = Math.floor(nowMs() / 1000); if (renderBand.ps === ps) return; renderBand.ps = ps; }   // Raspberry Pi: redraw once a second, right as the clock changes
     var now0 = nowMs(), cp = centralParts(now0);
     setHtml($("bdClock"), monoHtml(cp.t) + "<small>" + cp.ap + "</small>");
     if (!lastCalc || !lastCalc.svcs.length) { $("bdSvc").textContent = "No services scheduled"; return; }
