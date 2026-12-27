@@ -2970,10 +2970,13 @@ body.watch-mode.vin #viewer > .vn-thin, body.watch-mode.vin.vin-night #viewer > 
     { name: "Reprise Ends", at: "36:23" }
   ] };
   if (XMAS_ON) WEEK_RESI = XMAS_RESI;
-  if (D27_ON) WEEK_RESI = { id: "2026-12-27-resi0", newWeek: true, msgParts: [
+  if (D27_ON) WEEK_RESI = { id: "2026-12-27-resi1", newWeek: true, msgParts: [   // Resi (12/27 sheet, from MSG START): KEYS START 29:03, PRAYER START 32:43, NKC-30 34:27 (local warning), HANDS 34:57, MSG END 35:47, KEYS END 37:32
     { name: "Message Start", at: "0:00" },
-    { name: "Whoever Finds God Finds Life", at: "36:00" },
-    { name: "Lobby Playlist", at: "36:30" }
+    { name: "Central Keys", at: "29:03" },
+    { name: "Prayer Start", at: "32:43" },
+    { name: "HANDS", at: "34:57" },
+    { name: "Whoever Finds God Finds Life", at: "35:47" },
+    { name: "Lobby Playlist", at: "36:17" }
   ] };
   // Christmas: if this screen's message cues aren't the Christmas set (an older copy, or one synced from an older screen), put the Christmas set back
   if (XMAS_ON && Array.isArray(state.msgParts) && state.msgParts.map(function (x) { return x.name; }).join("|") !== XMAS_RESI.msgParts.map(function (x) { return x.name; }).join("|")) state.weekResi = "";
@@ -2996,7 +2999,7 @@ body.watch-mode.vin #viewer > .vn-thin, body.watch-mode.vin.vin-night #viewer > 
     });
     return k !== null && e !== null && e > k ? e - k : null;
   }
-  var APP_BUILD = "v281";
+  var APP_BUILD = "v282";
   function alignCueHeads() {
     Array.prototype.forEach.call(document.querySelectorAll(".cue-h"), function (h) {
       var card = h.closest(".b-right") || h.closest("section") || h.parentElement, rail = card && card.querySelector(".lcs-rail");
@@ -7628,6 +7631,8 @@ body.watch-mode.vin #viewer > .vn-thin, body.watch-mode.vin.vin-night #viewer > 
     songLd: { "Grace Upon Grace": [{ lead: "Boone" }] },   // a plain item in Planning Center, so its leader is set here
     toss: { "Pastoral Moment": { ld: "Boone", note: "Underscore, key of B" } },
     rename: {
+      "Central Keys": { n: "Central Keys", g: "cue", note: "Down the Resi Keys channel, under Craig" },
+      "Prayer Start": { n: "Prayer Start", g: "hands", ld: "Pastor Craig" },
       "Whoever Finds God Finds Life": { n: "Whoever Finds God Finds Life", g: "msg", ldBy: [{ lead: "CPs" }] },
       "Lobby Playlist": { n: "Lobby Playlist", g: "pre", note: "Spotify" }
     } };
