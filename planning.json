@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-27T17:32:52Z",
+  "updated": "2026-12-28T21:44:07Z",
   "weekend": {
     "plan_id": "93135717",
     "title": "NO SATURDAY SERVICE",
@@ -415,56 +415,12 @@
         "lead": null
       },
       {
-        "title": "I Thank God",
-        "type": "song",
-        "section": "WORSHIP",
-        "length": 240,
-        "position": "during",
-        "description": "+ Boone (Short Version)\n* Huge swells at top, Out of Time Chorus>Intro",
-        "key": "D",
-        "notes": [],
-        "lead": "Boone (Short Version)"
-      },
-      {
-        "title": "INTRO | Boone",
+        "title": "INTRO | ",
         "type": "item",
-        "section": "S T A G E  T I M E (PAUSE PROTOOLS)",
+        "section": "WORSHIP",
         "length": 300,
         "position": "during",
-        "description": "+ set up worship and go into Can’t Help But Praise\n* Underscore D",
-        "key": null,
-        "notes": [],
-        "lead": null
-      },
-      {
-        "title": "CAN’T HELP BUT PRAISE (D) ",
-        "type": "item",
-        "section": "WORSHIP",
-        "length": 270,
-        "position": "during",
-        "description": "+ Boone",
-        "key": null,
-        "notes": [],
-        "lead": null
-      },
-      {
-        "title": "What A God",
-        "type": "song",
-        "section": "WORSHIP",
-        "length": 390,
-        "position": "during",
-        "description": "+ Ana / Boone",
-        "key": "A",
-        "notes": [],
-        "lead": "Ana / Boone"
-      },
-      {
-        "title": "MAKE ROOM (G)",
-        "type": "item",
-        "section": "WORSHIP",
-        "length": 360,
-        "position": "during",
-        "description": "+ Tara",
+        "description": null,
         "key": null,
         "notes": [],
         "lead": null
@@ -481,17 +437,6 @@
         "lead": null
       },
       {
-        "title": "At The Altar",
-        "type": "song",
-        "section": "COMMUNION (PAUSE PROTOOLS)",
-        "length": 437,
-        "position": "during",
-        "description": "+ Ana",
-        "key": "D",
-        "notes": [],
-        "lead": "Ana"
-      },
-      {
         "title": "PRAYER TIME",
         "type": "item",
         "section": "COMMUNION (PAUSE PROTOOLS)",
@@ -501,50 +446,6 @@
         "key": null,
         "notes": [],
         "lead": null
-      },
-      {
-        "title": "HOUSE OF PRAYER (D)",
-        "type": "item",
-        "section": "WORSHIP",
-        "length": 360,
-        "position": "during",
-        "description": "+ Boone",
-        "key": null,
-        "notes": [],
-        "lead": null
-      },
-      {
-        "title": "REVELATION SONG (D)",
-        "type": "item",
-        "section": "WORSHIP",
-        "length": 480,
-        "position": "during",
-        "description": "+ Micle",
-        "key": null,
-        "notes": [],
-        "lead": null
-      },
-      {
-        "title": "Redemption Has Come",
-        "type": "song",
-        "section": "WORSHIP",
-        "length": 243,
-        "position": "during",
-        "description": "+ Tara",
-        "key": "D",
-        "notes": [],
-        "lead": "Tara"
-      },
-      {
-        "title": "CLOSE (During Goodbye Yesterday)",
-        "type": "item",
-        "section": "WORSHIP",
-        "length": 60,
-        "position": "during",
-        "description": "+ BEN\n* Band vamp underneath \n- Quickly go to Spotify",
-        "key": null,
-        "notes": [],
-        "lead": "BEN"
       }
     ],
     "service_type": {
