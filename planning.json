@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-31T19:08:10Z",
+  "updated": "2027-01-01T19:08:12Z",
   "weekend": {
     "plan_id": "94070227",
     "title": "Hunger for God",
@@ -256,6 +256,39 @@
         "position": "during",
         "description": "ProTools",
         "key": null,
+        "notes": [],
+        "lead": null
+      },
+      {
+        "title": "AMAZING!",
+        "type": "song",
+        "section": "Worship",
+        "length": 264,
+        "position": "during",
+        "description": "+ Boone",
+        "key": "G",
+        "notes": [],
+        "lead": "Boone"
+      },
+      {
+        "title": "Alleluia",
+        "type": "song",
+        "section": "Worship",
+        "length": 258,
+        "position": "during",
+        "description": null,
+        "key": "D",
+        "notes": [],
+        "lead": null
+      },
+      {
+        "title": "Trust In God",
+        "type": "song",
+        "section": "Worship",
+        "length": 446,
+        "position": "during",
+        "description": null,
+        "key": "C",
         "notes": [],
         "lead": null
       },
