@@ -2899,6 +2899,19 @@ html.pi .pcomet .t b { background: linear-gradient(90deg, transparent, var(--g, 
   function weekSvcs() { return XMAS_ON ? XMAS_SVCS : D27_ON ? D27_SVCS : null; }   // read when needed: XMAS_SVCS is defined further down
   if (XMAS_ON) WEEK = WEEK_XMAS;
   if (D27_ON) WEEK = WEEK_D27;
+  // !NKC.1.2-3 (30 fps, samples at 48 kHz): COUNTDOWN 0:00, COVER 4:58.000 (Eye Of The Tiger), BEGINS NOW 9:06.807, Standing In Victory 9:35.607, WASHED 13:51.607,
+  // Good Plans 17:34.341, Who Else 22:56.729, STAGE TOSS 27:14.376 (final downbeat; tracks fade out to END 27:24.965). No song after the message in the session.
+  var J2_ON = !XMAS_ON && !D27_ON;
+  if (J2_ON) WEEK = { id: "2027-01-02a", len: "27:14", target: "17:45", countdown: "4:58", mode: "song", msgAt: "23:00", stageLen: "5:00",
+    items: [
+      { t: "song", label: "Standing In Victory", len: "4:16" },
+      { t: "song", label: "WASHED", len: "3:43" },
+      { t: "song", label: "Good Plans", len: "5:22" },
+      { t: "song", label: "Who Else", len: "4:18" }
+    ],
+    endPause: { at: 1655.000, reset: true },   // 27:35: 10 s after the fade ends, back to 0:00
+    msgParts: [ { name: "Message Start", at: "0:00" }, { name: "Whoever Finds God Finds Life", at: "36:00" }, { name: "Lobby Playlist", at: "36:30" } ] };
+  if (J2_ON) state.b2f = "0:29";   // BEGINS NOW is 28.8 s before the first song this week
   if (WEEK.msgAt && state.weekMsg !== WEEK.id + "|" + WEEK.msgAt) { state.msg = WEEK.msgAt; state.stage = WEEK.stageLen || state.stage; state.weekMsg = WEEK.id + "|" + WEEK.msgAt; }
   if (WEEK.items && state.weekItems !== WEEK.id) {
     state.mode = WEEK.mode; state.items = JSON.parse(JSON.stringify(WEEK.items));
@@ -3005,6 +3018,8 @@ html.pi .pcomet .t b { background: linear-gradient(90deg, transparent, var(--g, 
   var DATA_VER = "2026-12-19a";
   if (XMAS_ON) DATA_VER = "2026-12-22b";
   if (D27_ON) DATA_VER = "2026-12-27a";
+  if (J2_ON) DATA_VER = "2027-01-02a";
+  if (J2_ON) WEEK_RESI = { id: "2027-01-02-resi0", newWeek: true, msgParts: [ { name: "Message Start", at: "0:00" }, { name: "Whoever Finds God Finds Life", at: "36:00" }, { name: "Lobby Playlist", at: "36:30" } ] };   // plan times; Resi times not in yet
   // how long Keys lasts (Keys to Keys End), from the message cues, or null
   function keysLasts() {
     var k = null, e = null;
@@ -3015,7 +3030,7 @@ html.pi .pcomet .t b { background: linear-gradient(90deg, transparent, var(--g, 
     });
     return k !== null && e !== null && e > k ? e - k : null;
   }
-  var APP_BUILD = "v285";
+  var APP_BUILD = "v286";
   function alignCueHeads() {
     Array.prototype.forEach.call(document.querySelectorAll(".cue-h"), function (h) {
       var card = h.closest(".b-right") || h.closest("section") || h.parentElement, rail = card && card.querySelector(".lcs-rail");
@@ -4667,6 +4682,9 @@ html.pi .pcomet .t b { background: linear-gradient(90deg, transparent, var(--g, 
     ]
   };
   if (XMAS_ON) MARKERS.weekend = XMAS_MARKERS;
+  if (J2_ON) MARKERS.weekend = [
+    { n: "Start", t: 0 }, { n: "Cover", t: 298.000 }, { n: "Begins Now", t: 546.807 }, { n: "Standing In Victory", t: 575.607 }, { n: "WASHED", t: 831.607 },
+    { n: "Good Plans", t: 1054.341 }, { n: "Who Else", t: 1376.729 }, { n: "Stage Toss", t: 1634.376 }, { n: "End", t: 1644.965 } ];
   if (D27_ON) MARKERS.weekend = [
     { n: "Start", t: 0 }, { n: "Cover", t: 298.000 }, { n: "Begins Now", t: 552.000 }, { n: "Grace Upon Grace", t: 577.600 },
     { n: "I Know A Name", t: 866.171 }, { n: "I Speak Jesus (Reprise)", t: 1209.427 }, { n: "Pastoral Moment", t: 1340.779 },
@@ -7662,6 +7680,10 @@ html.pi .pcomet .t b { background: linear-gradient(90deg, transparent, var(--g, 
       "Chorus 2": { n: "Chorus 2 \u00b7 Full Band", g: "worship", line: "\u2026worthy of all my praise" }
     } };
   if (XMAS_ON) BAND_WEEK = XMAS_BAND;
+  if (J2_ON) BAND_WEEK = { week: "2027-01-02a", extra: [], songLd: {}, toss: {}, rename: {
+      "Whoever Finds God Finds Life": { n: "Whoever Finds God Finds Life", g: "msg", ldBy: [{ lead: "CPs" }] },
+      "Lobby Playlist": { n: "Lobby Playlist", g: "pre", note: "Spotify" }
+    } };
   if (D27_ON) BAND_WEEK = { week: "2026-12-27a", extra: [],
     songLd: { "Grace Upon Grace": [{ lead: "Boone" }] },   // a plain item in Planning Center, so its leader is set here
     toss: { "Pastoral Moment": { ld: "Boone", note: "Underscore, key of B" } },
